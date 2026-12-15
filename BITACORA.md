@@ -194,3 +194,16 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - Comando: `python seg/train.py --config subset_v1` → `weights/subset_v1/<set>/seed{0-4}.pt` (fuera de git). Log en `results/seg/train_subset_v1.log`. Unos 115 ms por iteración y ~5 min por modelo, ~2.5 h los 30 modelos. Se puede relanzar: omite los pesos que ya existen.
 - Evaluación preparada: `python seg/evaluate.py --config subset_v1` → `results/seg/subset_v1/{predictions.csv,summary.json}`. Pide las imágenes de test **vía Replay** y lee las etiquetas solo para puntuar.
 - **Dataset completo extraído** (sin entrenar): `python -I seg/prepare_full.py data/hcci_full/HCCI_Dataset.zip data/full` → 774 `.npy` de imagen a frame completo + 12 etiquetas por región + `data/full/index.csv` (3.7 GB, fuera de git). Todas las PNG son RGBA en escala de grises. Comprobado: el recorte central de 1024 de las etiquetas e imágenes completas es **idéntico** al subset del starter en las 12 regiones (máscara y 4 vistas).
+
+### 2026-12-15 19:30 · rule_policy y entorno secuencial, congelados ANTES de ver test
+- `agent/env.py` implementa la sesión por región con las herramientas comunes `request_view`, `segment`, `compare_views` y `decide`, más la traza.
+  - `ReplaySession` (test): las imágenes llegan solo vía `Replay` y la segmentación usa el ensemble del fold, con un assert de que el espécimen de la región no está en el conjunto de entrenamiento. La caché de segmentación no contiene etiquetas (`results/seg/<cfg>/cache/`).
+  - `TableSession` reproduce la misma interfaz desde predicciones cross-fit de especímenes de entrenamiento, para ajustar umbrales.
+- `eval/rule_policy.py` define la **rule_policy**, la mejor regla sin LLM con las señales del agente.
+  - Funcionamiento: bse_low → aceptar si la std del ensemble ≤ t_std; si no, pedir la siguiente vista de `order` y aceptar si su std ≤ t_std o si el acuerdo con la vista anterior ≤ t_agree; si se agotan las vistas, abstenerse o aceptar.
+  - Rejilla de 2880 combinaciones: order (6 permutaciones), max_views 1-4, t_std {0.5, 1, 2, 3, 5, ∞} pp, t_agree {off, 2, 3, 5, 8} pp, fallback y combine (min_std / mean). Si una vista no cabe en el presupuesto, se salta.
+- **Objetivo declarado** (el mismo que se le dará al agente): utilidad = +1 por aceptación con |err| ≤ 5 pp, −2 por wrong stop, 0 por abstención, − λ·coste/C, donde C = coste de una vista de 10 µs en 1024² (10 485 760). λ ∈ {0, 0.05, 0.1, 0.25, 0.5} da los puntos de la curva error-coste-cobertura. Con −2/+1, aceptar solo compensa si P(acierto) > 2/3.
+  - Por qué este objetivo: penaliza los wrong stops (el foco del reto), no premia abstenerse por sistema (0 frente a +1) y el coste entra de forma explícita y barrida.
+- Ajuste por fold: solo con las filas cross-fit entre los dos especímenes de entrenamiento (8 ROIs). **Es muy poco: la regla puede sobreajustar.** Se dirá en el resumen, pero es la misma información que tendrá el agente.
+- `eval/run_policies.py` ejecuta en test: los controles U-Net always_low, always_high y random_up@{0.25, 0.5, 0.75} (semillas 0-19); rule_policy@λ; unet_random_matched@λ (mismo coste extra total por fold que la regla, vistas al azar, semillas 0-19); y training_mean. Puntúa con `summarize` del starter.
+- Prueba de humo con datos sintéticos: el ajuste tarda unos 1.5 s por λ y el presupuesto se respeta.

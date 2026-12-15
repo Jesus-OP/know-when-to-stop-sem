@@ -1,0 +1,115 @@
+# BITÁCORA · MicHackathon-3.19
+
+Memoria detallada del proyecto para Claude. CLAUDE.md tiene lo esencial; aquí va todo lo demás. **Se añaden entradas al final de "Registro", nunca se borran.**
+
+Datos del hackathon: web https://kaliningroup.github.io/mic_hackathon_3/ · retos https://github.com/KalininGroup/2026_ML_for_Microscopy · Slack #challenge-3-19 · contacto del reto: Bashir Kazimi (FZ Jülich).
+Starter del reto: docs clave en starter/docs/ (challenge.md, evaluation.md, baseline-results.md, plan.md) y starter/data/README.md.
+
+Aclaración del organizador por Slack (15 dic): se puede usar el dataset completo para entrenar, excluyendo todas las vistas del espécimen held-out del entrenamiento y del ajuste. Hay que mantener la evaluación estándar del starter, listar las imágenes extra usadas e incluir un resultado entrenado solo con el subset de entrenamiento del starter.
+
+Lo que solo puede hacer Jesús: crear la clave de la API de Claude (créditos del equipo, org "MicroSapiens", llegan en 1-2 días; mientras tanto puede usar una clave personal con 5-10 $), la cuenta de Valency y la configuración de su MCP, y el login de DTMicroscope (descartado).
+
+---
+## 1. Veredicto: 3.19 sí
+
+| | 3.19 Saber cuándo parar | 1.21 Aceros (SKKU) |
+|---|---|---|
+| Datos | 48 imágenes: 12 regiones × 3 especímenes × {SE, BSE} × {low, high dwell}, ~290 MiB, descargador automático (Zenodo 21931379, CC BY). Además, **dataset completo (774 pares) permitido para entrenar** excluyendo el espécimen held-out | 170 pares SEM-máscara (Zenodo 11224127) |
+| Starter | Sí, público y funcional. Lo he instalado y ejecutado en modo demo sintético: corre en CPU, sin errores. Los datos reales no los he podido bajar desde aquí (Zenodo bloqueado en mi red); hazlo en tu máquina | No hay starter de código; el enlace a "Instructions" del README apunta a la carpeta 1.22 (roto) |
+| Métrica | Muy definida: MAE de fracción (pp), cobertura aceptada, wrong-stop rate, coste acumulado, 3 folds por espécimen, random con 20 semillas | Exige comparar B1 investigador, B2 un LLM, B3 varios LLM + esfuerzo humano. Solo, el B1 te come el tiempo |
+| Encaje con el premio de Anthropic | Es un reto de "Active Experiment": el agente decide adquisiciones en un replay del microscopio | Agente de AutoML, menos "instrumento" |
+| Margen | Enorme: **la media de entrenamiento (14,3 pp) gana a todos los métodos con imagen** y el quality gate no supera al random. Cualquier segmentador decente ya mejora | Baseline del paper ya fuerte |
+
+Riesgos reales de 3.19, sin maquillar:
+- Solo 12 regiones de test y 3 especímenes. Ninguna conclusión estadística fuerte es posible; hay que decirlo y enseñar trazas por región.
+- Las máscaras son aproximadas (WEKA + corrección).
+- El riesgo que ya conocías: que una regla con umbral sobre la incertidumbre iguale al LLM. El diseño de abajo lo convierte en un experimento explícito en lugar de esconderlo.
+
+## 2. Diseño del agente
+
+### Idea central
+El baseline solo decide "subir a BSE high sí/no" en lote. Hay **cuatro vistas** y tres acciones (aceptar, pedir vista, abstenerse). La decisión rica es **qué vista pedir y por qué**, y eso depende de cosas que un umbral no ve: el ataque químico (Nital vs Vilella), el estado del espécimen (bruto de colada, temple 980 °C), el tipo de fallo visible (contraste invertido, ruido, relieve del ataque) y si la fracción es físicamente plausible. Ahí es donde un LLM con herramientas puede aportar.
+
+### Herramientas (tool use de la API de Claude)
+1. `segment(view)` → fracción, mapa de incertidumbre y resumen numérico. Modelo: U-Net 2D (o nnU-Net 2D, que dominas) por fold, entrenado con el dataset completo menos el espécimen held-out, con incertidumbre por ensemble de 3-5 semillas o TTA. Devuelve media, desviación de la fracción entre miembros y fracción de píxeles inciertos. Entrenar también la versión "solo subset del starter" (lo exige el organizador).
+2. `request_view(view)` → envoltorio del `Replay` del starter: devuelve la imagen, cobra el coste dwell y nunca expone etiquetas.
+3. `compare_views()` → acuerdo entre detectores/dwell: diferencia de fracción, IoU entre máscaras predichas de dos vistas.
+4. `look(view)` → miniatura de la imagen y del mapa de incertidumbre para que Claude la vea (visión). Útil para "el contraste está invertido" o "el relieve del ataque confunde los bordes".
+5. `literature(query)` → Valency (MCP). Uso concreto: priors de fracción de carburos eutécticos en fundición blanca alta en cromo por estado (bruto / templado), contraste BSE de carburos M7C3 ricos en Cr frente a matriz, efecto de Nital vs Vilella en SE. Se cachean las respuestas al principio (una llamada por pregunta, no por región) y se citan en el resumen. Esto es lo que el premio de Valency valora: que la literatura cambie decisiones, no el número de búsquedas.
+6. `decide(action, fraction, confidence, rationale)` → final, registra la traza.
+
+Metadatos que recibe el agente: estado del espécimen, ataque, Overview/Detail, coste de cada vista, presupuesto restante. Nunca la máscara.
+
+### Bucle por región (secuencial, no en lote)
+`bse_low` gratis → segment → el agente razona → acepta / pide una vista concreta / se abstiene → repetir hasta aceptar, abstenerse o agotar presupuesto. Todo queda en un JSON de trazas (lo que dice el README: "decision trace").
+
+### Evaluación que demuestra (o refuta) el valor del LLM
+Mismos folds, mismos presupuestos declarados, misma tolerancia de 5 pp, fijados antes de ver test.
+- Controles del starter: training mean, always low, always high, random (semillas 0-19, distribución), quality gate.
+- **Baseline fuerte sin LLM (clave)**: la mejor regla con las mismas herramientas numéricas (umbral sobre la desviación del ensemble + desacuerdo entre vistas + orden fijo de vistas), con umbrales ajustados en los especímenes de entrenamiento. Si el agente no supera esto, el LLM es decorativo y hay que decirlo.
+- Ablaciones del agente: sin visión, sin Valency, sin metadatos.
+- Métricas: MAE (pp), cobertura aceptada, wrong-stop rate, coste, por espécimen y macro-media. Curva error-coste-cobertura con varios presupuestos.
+- Más casos de evaluación: recortar cada región 1024² en 4 teselas de 512² → 48 decisiones por presupuesto (correlacionadas, decláralo). Mantener también el resultado estándar de 12.
+- Repetir cada ejecución del agente 3 veces (no es determinista) y dar media y rango.
+
+Un resultado honesto tipo "el agente iguala a la regla en error pero elige SE en las regiones Vilella y ahorra X de coste", o incluso "no la supera, y aquí está por qué", es entregable. Lo que no vale es comparar solo contra el random del starter.
+
+### Stretch (solo si el jueves a mediodía todo está hecho)
+DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro instrumento y te dispersa. Mejor pulir vídeo y resumen.
+
+## 3. Lo que solo puedes hacer tú
+- **Clave API de Claude.** Los créditos del equipo (org "MicroSapiens") tardan 1-2 días. No bloquea: hoy y mañana por la mañana el trabajo es datos, segmentación y evaluación, sin LLM. Si quieres probar el agente antes, crea una clave en tu propia cuenta de Console con 5-10 $ de prepago: una pasada de 12 regiones con Sonnet son céntimos; las 3 repeticiones × ablaciones con visión, unos pocos dólares. Usa Sonnet para iterar y Opus solo para la ejecución final.
+- **Valency**: crear cuenta y clave/configuración del MCP.
+- **DTMicroscope**: login con email universitario (solo si hicieras el stretch).
+- Claude Code con tu Pro sirve para programar todo hoy; ojo con el límite de uso de Pro (ventanas de 5 h). Lánzalo en una carpeta nueva y deja que trabaje mientras das clase.
+
+## 4. Plan hora a hora (Madrid)
+
+**Martes 15**
+- Ahora, antes de irte: pega el prompt de la sección 5 en Claude Code y déjalo trabajando.
+- 19:00-21:00: revisa lo que haya hecho. Mira las 4 vistas de 2-3 regiones con tus ojos (¿BSE oscuro en carburos? ¿SE engaña con el relieve?). Confirma que los números de los baselines cuadran con docs/baseline-results.md.
+- 21:00-24:00: descarga del dataset completo e inventario (qué especímenes, voltajes, detectores). Lanza por la noche el entrenamiento del segmentador por fold en la 3060.
+
+**Miércoles 16**
+- 09:00-12:00: resultados del segmentador (subset vs completo). Incertidumbre por ensemble/TTA. Comprobar que la desviación de la fracción se correlaciona con el error en los folds de entrenamiento.
+- 12:00-14:00: herramientas (`segment`, `request_view`, `compare_views`, `look`) y la regla fuerte sin LLM.
+- 15:00-19:00: bucle del agente con la API (tu clave o la del equipo). Consultas a Valency, cacheadas.
+- 19:00-23:00: arnés de evaluación completo, primera tabla. Mándale una duda al organizador por Slack si algo de la evaluación no está claro (hay soporte hasta las 23:00).
+
+**Jueves 17**
+- 09:00-13:00: ablaciones, 3 repeticiones, teselas 512. Congelar resultados a las 13:00.
+- 13:00-17:00: figuras (curva error-coste-cobertura, 2-3 trazas de decisión: una mejora útil, un error confiado, una abstención correcta).
+- 17:00-20:00: resumen de 1-2 páginas con limitaciones.
+- 20:00-23:00: vídeo de 2 min, README del repo, entrega. Margen hasta las 05:59 para imprevistos.
+
+## 5. Lo que he comprobado y lo que no
+- Comprobado: README de 3.19 y 1.21; starter público, instalado y ejecutado en modo demo (todas las políticas producen salida); API del `Replay` y del benchmark; resultados de baseline publicados.
+- No comprobado: descarga de datos reales (Zenodo no es accesible desde mi entorno), ni el dataset de 1.21. Qué es exactamente Valency y cómo se configura su MCP: depende de tu cuenta.
+
+---
+
+## Resultados clave (actualizar aquí la tabla viva)
+
+| Política | Presupuesto | MAE (pp) | Cobertura | Wrong-stop | Coste | Notas |
+|---|---|---|---|---|---|---|
+| training_mean (starter, publicado) | — | 14,26 | 1,00 | | | baseline-results.md |
+| always_low fitted / otsu (publicado) | — | 20,06 / 15,67 | 1,00 | | | |
+| always_high fitted / otsu (publicado) | — | 20,97 / 14,41 | 1,00 | | | |
+| random seed 17 fitted / otsu (publicado) | 0,5 | 19,48 / 14,43 | 1,00 | | | |
+| quality_gate fitted / otsu (publicado) | 0,5 | 22,35 / 15,09 | 1,00 | | | |
+
+## Registro
+
+### 2026-12-15 16:45 · Preparación (fuera del repo)
+- Se revisaron los README de 3.19 y 1.21 y se eligió 3.19.
+- Starter instalado y ejecutado en modo demo sintético en otra máquina: todo correcto. Los datos reales aún no se han descargado.
+- Siguiente paso: fase 1 (entorno, datos y reproducir los baselines).
+
+### 2026-12-15 17:05 · Fase 1, pasos 1-2: repo, starter y entorno
+- `git init -b main` en la raíz. `.gitignore` excluye `data/`, `*.npy/npz/zip`, pesos (`*.pt/pth/ckpt`, `weights/`, `checkpoints/`), y en `results/` solo pngs/npy/raw/preds/cache (los csv/json pequeños sí se versionan).
+- Starter clonado en `starter/` y registrado como **submódulo git** (commit `9521d94`). Así queda importado sin copiar ni modificar su código. Sus datos (`starter/data/raw`, `starter/data/processed`) y `starter/results/` quedan ignorados por el propio `.gitignore` del starter, por lo que el submódulo sigue limpio.
+- Entorno conda `mic319` (Python 3.11.18): `pip install -r starter/requirements.txt` (instala `reliable_sem` en modo editable con extras dev), `torch 2.6.0+cu124` / `torchvision 0.21.0+cu124` (índice cu124), `segmentation-models-pytorch 0.6.0` (con timm 1.0.32), `pandas 3.1.2`, `matplotlib 3.11.2`, `numpy 2.4.6`, `scipy 1.17.1`.
+- `torch.cuda.is_available()` → **True**, NVIDIA GeForce RTX 3060, driver 610.88, CUDA 12.4.
+- Tests del starter: 22 passed.
+- `requirements-lock.txt` en la raíz con el `pip freeze` exacto.
+- Decisión: submódulo en vez de copiar el starter, porque la regla es "no modificarlo, importarlo" y así queda fijado el commit.

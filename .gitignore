@@ -1,0 +1,27 @@
+# Datos y artefactos pesados (fuera de git)
+data/
+*.npy
+*.npz
+*.zip
+*.pt
+*.pth
+*.ckpt
+*.onnx
+weights/
+checkpoints/
+runs/
+# results grandes: se versionan solo resúmenes pequeños (csv/json/md)
+results/**/*.png
+results/**/*.npy
+results/**/raw/
+results/**/preds/
+results/**/cache/
+# Python / editor
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+.env
+.claude/settings.local.json

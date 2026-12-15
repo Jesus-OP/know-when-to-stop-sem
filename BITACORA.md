@@ -133,3 +133,20 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - Coste proxy medio por ROI: low = 419 430 (0.3-0.5 µs × 1024²), low+high = 10 905 190; con fracción 0.5 → 5 662 310.
 - Copia en `results/baselines/{fitted,otsu}/` (roi_results.csv + summary.json).
 - **Error por vista y ROI (pilot_diagnostics, solo evaluador)**, fitted, pp: ninguna vista domina. BSE low ≤5 pp en 4/12 ROIs. SE high rescata a Q980_0h_WC Vilella (Detail 28→7, Overview 29→3), donde BSE falla. AsCast_Detail_Nital da ~50 pp en ambas BSE (fitted y otsu) y 1-15 pp en SE: **fallo sistemático de BSE en esa región**, no ruido. Otsu-SE es mucho peor que otsu-BSE salvo en AsCast_Detail_Nital (SE high 1.2 pp). Esto sugiere que "qué vista pedir" depende del espécimen y del ataque, como suponía el diseño, pero con 12 regiones es anecdótico.
+
+### 2026-12-15 17:35 · Fase 1, paso 4: distribución de random_upgrade (semillas 0-19)
+- Script `eval/random_sweep.py`. Importa `Dataset`, `ThresholdModel`, `QualityGate`, `Replay` y `budget_matched_random` del starter. Ajusta cada fold una sola vez (en lugar de llamar al CLI 60 veces) y pide las imágenes vía `Replay`. **Validación:** la semilla 17 a 0.5 da 19.48 (fitted) y 14.43 (otsu), igual que el starter.
+- Comandos: `python eval/random_sweep.py --method fitted` y `--method otsu` → `results/random_sweep/{fitted,otsu}/{random_sweep.csv,summary.json,config.json}`. Figura: `python eval/plot_random_sweep.py` → `figures/random_sweep.png`.
+- MAE macro (pp), 20 semillas, media ± sd [min-max]:
+
+| fracción | random fitted | gate fitted | random otsu | gate otsu |
+|---|---|---:|---|---:|
+| 0.25 | 20.40 ± 0.71 [18.81-21.10] | 20.15 | 15.47 ± 0.41 [14.52-15.71] | 15.34 |
+| 0.50 | 20.34 ± 1.00 [19.26-21.77] | 22.35 | 14.97 ± 0.57 [14.43-15.62] | 15.09 |
+| 0.75 | 20.86 ± 1.05 [19.93-22.22] | 21.00 | 14.84 ± 0.54 [14.37-15.55] | 14.13 |
+
+- Conclusiones honestas:
+  - **La semilla 17 publicada es de las afortunadas**: con fitted a 0.5 da 19.48 frente a una media de 20.34. Hay que comparar siempre con la distribución.
+  - Con fitted a 0.5, el quality gate es peor que las 20 semillas. Con otsu está en medio de la distribución, salvo a 0.75 (14.13), donde es el único método con imagen que gana a training_mean (14.26), por solo 0.13 pp.
+  - La distribución es discreta, porque con 4 ROIs por fold hay pocos subconjuntos posibles. Con 12 regiones, las diferencias de <1 pp no significan nada.
+  - Training mean (14.26) sigue ganando a todo lo demás. **Ese es el listón real para el segmentador.**

@@ -75,9 +75,23 @@ class Ensemble:
             m.load_state_dict(ck["state_dict"])
             self.models.append(m.to(device).eval())
 
+    batched = False  # True: las 8 transformaciones TTA en un lote (solo entradas cuadradas)
+
     @torch.no_grad()
     def _member_prob(self, model, x):
         """TTA diédrica (8 transformaciones), devuelve prob media."""
+        if self.batched and x.shape[2] == x.shape[3]:
+            ts = [torch.flip(torch.rot90(x, k, (2, 3)), (3,)) if f else torch.rot90(x, k, (2, 3))
+                  for k in range(4) for f in (False, True)]
+            with torch.autocast("cuda", dtype=torch.float16):
+                ys = torch.sigmoid(model(torch.cat(ts)).float())
+            acc = torch.zeros_like(x)
+            for i, (k, f) in enumerate([(k, f) for k in range(4) for f in (False, True)]):
+                y = ys[i:i + 1]
+                if f:
+                    y = torch.flip(y, (3,))
+                acc += torch.rot90(y, -k, (2, 3))
+            return acc / 8
         acc = torch.zeros_like(x)
         n = 0
         for k in range(4):

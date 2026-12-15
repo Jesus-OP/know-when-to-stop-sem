@@ -241,3 +241,20 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
   3. **Tolerancia más estricta (2 pp)** como análisis de sensibilidad declarado post hoc. Es lo más barato, pero el más débil por la regla 4.
   4. **Recortes de 512 (48 casos)**: más casos y errores por tesela mayores, así que habría más decisiones no triviales. Estaba en el plan y es compatible con 1-3.
 - Tampoco se ha entrenado full_v1. Con 2.37 pp del subset, su valor principal sería la robustez a otros SEM y kV, es decir, la opción 1.
+
+### 2026-12-15 23:05 · Decisión de Jesús: opción 1 (cambio de dominio) + opción 4 (teselas 512). Pre-registro
+- Instrucción: definir el split y las políticas, incluida una regla fuerte sin LLM recalibrada, y hacer commit antes de mirar test. El resultado del starter sigue siendo el principal declarado. Lanzar full_v1.
+- **full_v1 lanzado** (`python seg/train.py --config full_v1`, log en `results/seg/train_full_v1.log`). Unos 6 min por modelo compartiendo GPU, ~3 h para los 30.
+- **Pre-registro completo en `eval/PREREG_domain_shift.md`.** Commiteado ANTES de cualquier inferencia de test del escenario; a esa hora solo corría la segmentación cross-fit de especímenes de entrenamiento. Resumen:
+  - Split `eval/ds_manifest.py` → `results/domain_shift/manifest.json`: 544 episodios (región × SEM × kV × tesela de 512 del recorte central de 1024). Todos empiezan con bse_low, por lo que solo entran 136 de 143 condiciones. Estratos: in_domain (NanoLab a 10 kV, 48), starter_tiles (los mismos 48 con las 4 vistas del starter, que es la opción 4 sobre la evaluación estándar), shifted (496) y llm_subset (48 episodios shifted, uno por región y tesela, elegidos con semilla 0).
+  - Segmentadores: `subset_v1` (análisis principal de la extensión: el cambio de instrumento es real) y `full_v1` (mitigación).
+  - Objetivo idéntico al estándar (+1/−2/0 − λ·coste/C, con C = una vista de 10 µs en 512²).
+  - **Regla fuerte recalibrada `calibrated_rule@λ`**:
+    - Una logística, ajustada solo con cross-fit, estima P(|err| ≤ 5) a partir de la std del ensemble, los píxeles inciertos, la fracción, el acuerdo con bse_low, el detector, el dwell, los kV y el SEM.
+    - Acepta si P ≥ 2/3, el equilibrio de la utilidad.
+    - Pide una vista según el valor esperado myope con priors cross-fit por (SEM, kV, vista).
+  - Además: rule_policy@λ generalizada (rejilla de 960, orden aprendido) y los controles always_low/high, random_up@0.5, random_matched@λ, training_mean y oracle_view.
+  - Agente LLM pre-registrado: llm_subset, λ = 0.1, 3 repeticiones y ablaciones. Criterio: utilidad@0.1 > máx(calibrated_rule, rule_policy). **No hay `ANTHROPIC_API_KEY` en el entorno**, así que el agente queda pendiente.
+- Cambio técnico: `Ensemble.batched` mete las 8 transformaciones de TTA en un solo lote (solo entradas cuadradas). Es unas 2× más rápido y difiere ≤ 5e-4 en prob del bucle. Los resultados ya publicados de subset_v1 en el escenario estándar se calcularon con el bucle y no cambian.
+- Pruebas de humo con datos sintéticos: la calibración tarda 0.1 s y la rejilla 13 s por fold. Al subir λ, la regla calibrada reduce el coste.
+- Lanzado `python eval/ds_segment.py --config subset_v1 --roles crossfit` (log en `results/domain_shift/seg_crossfit_subset_v1.log`).

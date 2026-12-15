@@ -97,6 +97,12 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 | always_high fitted / otsu (publicado) | — | 20,97 / 14,41 | 1,00 | | | |
 | random seed 17 fitted / otsu (publicado) | 0,5 | 19,48 / 14,43 | 1,00 | | | |
 | quality_gate fitted / otsu (publicado) | 0,5 | 22,35 / 15,09 | 1,00 | | | |
+| quality_gate fitted / otsu (reproducido) | 0,5 | 22,35 / 15,09 | 1,00 | | 5 662 310 | idéntico al publicado |
+| random fitted / otsu, semillas 0-19 (media [min-max]) | 0,5 | 20,34 [19,26-21,77] / 14,97 [14,43-15,62] | 1,00 | | 5 662 310 | la semilla 17 es de las buenas |
+| **U-Net subset_v1 · always bse_low** | — | **2,37** | 1,00 | **0,00** | 419 430 | 12/12 dentro de 5 pp |
+| U-Net subset_v1 · always bse_high | — | 1,34 | 1,00 | 0,00 | 10 905 190 | 26× coste |
+| U-Net · random bse_high (20 semillas) | 0,25 / 0,5 / 0,75 | 2,03 / 1,76 / 1,60 | 1,00 | 0,00 | 3,0 M / 5,7 M / 8,3 M | |
+| rule_policy@λ (todos los λ) | — | 2,37 | 1,00 | 0,00 | 515 550 | ≈ always_low |
 
 ## Registro
 
@@ -207,3 +213,31 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - Ajuste por fold: solo con las filas cross-fit entre los dos especímenes de entrenamiento (8 ROIs). **Es muy poco: la regla puede sobreajustar.** Se dirá en el resumen, pero es la misma información que tendrá el agente.
 - `eval/run_policies.py` ejecuta en test: los controles U-Net always_low, always_high y random_up@{0.25, 0.5, 0.75} (semillas 0-19); rule_policy@λ; unet_random_matched@λ (mismo coste extra total por fold que la regla, vistas al azar, semillas 0-19); y training_mean. Puntúa con `summarize` del starter.
 - Prueba de humo con datos sintéticos: el ajuste tarda unos 1.5 s por λ y el presupuesto se respeta.
+
+### 2026-12-15 22:10 · Resultados del segmentador U-Net subset_v1 y de la rule_policy (test)
+- Los 30 modelos están entrenados (unos 4.8 min cada uno, 2 h 25 min en total; pérdida final entre 0.07 y 0.37 según el batch). Pesos en `weights/subset_v1/`.
+- **Control de fuga:** los `train_items` de los 30 checkpoints solo contienen los especímenes de su conjunto de entrenamiento (verificado por script). El ensemble de test es siempre el de la pareja sin el held-out, con un assert en `ReplaySession`.
+- `python seg/evaluate.py --config subset_v1` → `results/seg/subset_v1/{predictions.csv,summary.json}`. Figura: `python eval/plot_seg_results.py` → `figures/seg_subset_v1.png`.
+- **MAE de test (pp) por vista, macro por espécimen:** bse_low **2.37**, bse_high **1.34**, se_low 5.69 y se_high 2.18.
+
+| vista | AsCast | Q980_0h_WC | Q980_9h_AC | macro | ROIs ≤5 pp | IoU macro |
+|---|---:|---:|---:|---:|---:|---:|
+| bse_low | 2.76 | 2.22 | 2.12 | 2.37 | 12/12 | 0.869 |
+| bse_high | 1.62 | 1.29 | 1.12 | 1.34 | 12/12 | 0.903 |
+| se_low | 8.31 | 0.91 | 7.83 | 5.69 | 6/12 | 0.740 |
+| se_high | 5.06 | 0.68 | 0.81 | 2.18 | 10/12 | 0.871 |
+
+  - Como referencia, starter bse_low: 20.06 (fitted) y 15.67 (Otsu); training mean: 14.26. **La U-Net entrenada solo con 8 ROIs del starter reduce el error unas 6 veces.** AsCast_Detail_Nital, que fallaba ~50 pp con umbral, queda en 2.4 pp: el modelo aprende a no confundir los surcos de ataque con carburo.
+  - El peor caso con bse_low es 4.5 pp (Q980_0h_WC_Overview_Nital), y otras tres ROIs están entre 3.8 y 4.0 pp. Están cerca de la tolerancia, pero todas por debajo.
+  - Cross-fit (modelos de 1 espécimen, más débiles): bse_low 3.78 pp con el 83 % de las ROIs dentro de tolerancia, bse_high 1.74 (96 %), se_high 4.51 (71 %) y se_low 8.24 (46 %).
+- **La incertidumbre sí informa:** Spearman(std de fracción, |error|) = 0.64 en cross-fit y 0.63 en test; con píxeles inciertos, 0.66 y 0.74. En la figura, con std ≤ ~1 pp casi todo error es < 5 pp. Los errores > 5 pp aparecen con std ≳ 1.5 pp, sobre todo en SE. Hay **un error confiado** claro: una se_low cross-fit con std ≈ 0.02 pp y error ≈ 21 pp. Es un buen ejemplo para el vídeo.
+- `python eval/run_policies.py --config subset_v1` → `results/policies/subset_v1/` (roi_results.csv, summary.json, rule_params.json con los parámetros ajustados por fold y λ, traces.jsonl). La rule_policy ajustada en cross-fit acaba siendo casi always_low: acepta bse_low con std ≤ 1-2 pp y, en el fold AsCast, pide se_low pero se queda con bse_low (min_std). En test da 2.37 pp, cobertura 1.0, 0 wrong stops y un coste medio de 515 550. **λ no cambia nada**, porque la precisión domina la utilidad. El comparador aleatorio de igual coste da lo mismo (2.37).
+
+#### Conclusión honesta y decisión abierta (para Jesús)
+- **Con la tolerancia pre-registrada de 5 pp y este segmentador, el problema de decisión del subset es casi trivial: aceptar bse_low siempre ya da 0 wrong stops con cobertura 1.0.** Ninguna política, con o sin LLM, puede mejorar en wrong stops ni en cobertura. Solo cabe bajar el MAE pagando vistas caras (always_high: 1.34 pp a 26× coste; random 50 %: 1.76 pp). El LLM no tiene margen para ganar a la rule_policy en el criterio principal. Hay que decirlo así, no esconderlo.
+- **No se ha cambiado la tolerancia ni nada tras ver test.** Opciones para que la parte de decisión tenga contenido (hay que elegir antes de seguir; cualquiera se declara como extensión o análisis post hoc, nunca sustituye al resultado pre-registrado):
+  1. **Desplazamiento de dominio con el dataset completo** (recomendada). Tomar como "primera vista" adquisiciones del held-out de otros SEM o kV (VEGA3, 5/20 kV), donde el modelo no ha visto ese aspecto, dejando el replay con las vistas registradas. Ahí bse_low probablemente falla y decidir sí importa. Requiere un split o manifest nuevo, que el starter admite como extensión. Encaja con "Know when to stop" y con el premio de Anthropic (decisiones sobre el instrumento).
+  2. **Régimen de pocos datos**: usar el ensemble de 1 espécimen (83 % dentro de tolerancia con bse_low) como segmentador del agente. El problema de decisión existe, pero es artificial.
+  3. **Tolerancia más estricta (2 pp)** como análisis de sensibilidad declarado post hoc. Es lo más barato, pero el más débil por la regla 4.
+  4. **Recortes de 512 (48 casos)**: más casos y errores por tesela mayores, así que habría más decisiones no triviales. Estaba en el plan y es compatible con 1-3.
+- Tampoco se ha entrenado full_v1. Con 2.37 pp del subset, su valor principal sería la robustez a otros SEM y kV, es decir, la opción 1.

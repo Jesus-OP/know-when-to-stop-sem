@@ -21,20 +21,43 @@ import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reliable_sem.core import Dataset  # noqa: E402
-from seg.common import ROOT, VIEWS, build_model, load_config, member_paths, normalize, train_set_tag  # noqa: E402
+from seg.common import ROOT, VIEWS, build_model, load_config, member_paths, train_set_tag  # noqa: E402
 
 
-def load_training_pairs(specimens):
-    """(imagen normalizada, máscara) de TODAS las vistas de las ROIs de los especímenes dados."""
-    ds = Dataset(ROOT / "starter/data/processed")
-    regions = [r for r in ds.regions if r["specimen"] in specimens]
-    assert regions and {r["specimen"] for r in regions} == set(specimens)
-    pairs = []
-    for r in regions:
-        m = ds.label(r["roi"]).astype(np.float32)
-        for v in VIEWS:
-            pairs.append((normalize(ds.image(r["roi"], v)), m, f"{r['roi']}__{v}"))
-    return pairs
+def _item(raw_uint8, mask, name):
+    """Imagen en uint8 + percentiles 1/99 de la imagen COMPLETA; se normaliza por parche
+    (idéntico a normalizar la imagen entera y luego recortar)."""
+    lo, hi = np.percentile(raw_uint8, [1, 99])
+    return {"img": raw_uint8, "lo": float(lo), "hi": float(max(hi - lo, 1e-6) + lo), "msk": mask, "name": name}
+
+
+def load_training_pairs(specimens, source="starter_subset"):
+    """Ítems de entrenamiento SOLO de los especímenes dados (regla 1).
+
+    starter_subset: las 4 vistas (recorte 1024) de las ROIs del starter.
+    full: todas las adquisiciones a frame completo del dataset HCCI (data/full), filtrando por Sample.
+    """
+    items = []
+    if source == "starter_subset":
+        ds = Dataset(ROOT / "starter/data/processed")
+        regions = [r for r in ds.regions if r["specimen"] in specimens]
+        assert regions and {r["specimen"] for r in regions} == set(specimens)
+        for r in regions:
+            m = ds.label(r["roi"])
+            for v in VIEWS:
+                items.append(_item(ds.image(r["roi"], v), m, f"{r['roi']}__{v}"))
+    elif source == "full":
+        import pandas as pd
+        idx = pd.read_csv(ROOT / "data/full/index.csv")
+        idx = idx[idx.Sample.isin(specimens)]
+        assert set(idx.Sample) == set(specimens)
+        labels = {reg: np.load(ROOT / f"data/full/labels/{reg}.npy") for reg in idx.region.unique()}
+        for row in idx.itertuples():
+            items.append(_item(np.load(ROOT / f"data/full/images/{row.file_id}.npy"), labels[row.region],
+                               f"{row.region}__{row.file_id}"))
+    else:
+        raise ValueError(source)
+    return items
 
 
 def gaussian_blur(x, sigma):
@@ -50,13 +73,15 @@ def sample_batch(pairs, cfg, rng, device):
     P, A = cfg["patch"], cfg["augment"]
     xs, ys = [], []
     for _ in range(cfg["batch"]):
-        img, msk, _ = pairs[rng.integers(len(pairs))]
+        it = pairs[rng.integers(len(pairs))]
+        img, msk = it["img"], it["msk"]
         scale = rng.uniform(*A["scale_range"]) if rng.random() < A["scale_p"] else 1.0
         src = int(round(P * scale))
         src = min(src, img.shape[0], img.shape[1])
         y0, x0 = rng.integers(img.shape[0] - src + 1), rng.integers(img.shape[1] - src + 1)
-        xi = torch.from_numpy(img[y0:y0 + src, x0:x0 + src].copy())[None, None]
-        yi = torch.from_numpy(msk[y0:y0 + src, x0:x0 + src].copy())[None, None]
+        patch = (img[y0:y0 + src, x0:x0 + src].astype(np.float32) - it["lo"]) / (it["hi"] - it["lo"])
+        xi = torch.from_numpy(np.clip(patch, 0, 1))[None, None]
+        yi = torch.from_numpy(msk[y0:y0 + src, x0:x0 + src].astype(np.float32))[None, None]
         if src != P:
             xi = F.interpolate(xi, size=(P, P), mode="bilinear", align_corners=False)
             yi = (F.interpolate(yi, size=(P, P), mode="bilinear", align_corners=False) > 0.5).float()
@@ -118,7 +143,7 @@ def train_member(cfg, cfg_name, specimens, seed, pairs, out_path, device="cuda")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": model.state_dict(), "config": cfg, "config_name": cfg_name,
                 "train_specimens": sorted(specimens), "seed": seed,
-                "train_items": [n for _, _, n in pairs], "log": log}, out_path)
+                "train_items": [it["name"] for it in pairs], "log": log}, out_path)
     return log
 
 
@@ -133,7 +158,7 @@ def main():
     sets = [a.train] if a.train else cfg["train_sets"]
     seeds = a.seeds if a.seeds is not None else cfg["seeds"]
     for specimens in sets:
-        pairs = load_training_pairs(specimens)
+        pairs = load_training_pairs(specimens, cfg.get("source", "starter_subset"))
         print(f"== {train_set_tag(specimens)}: {len(pairs)} imágenes de entrenamiento", flush=True)
         for seed, path in zip(seeds, member_paths(a.config, specimens, seeds)):
             if path.exists() and not a.force:
@@ -142,7 +167,7 @@ def main():
             log = train_member(cfg, a.config, specimens, seed, pairs, path)
             meta = path.with_suffix(".json")
             meta.write_text(json.dumps({"train_specimens": sorted(specimens), "seed": seed,
-                                        "train_items": [n for _, _, n in pairs], "log": log}, indent=1))
+                                        "train_items": [it["name"] for it in pairs], "log": log}, indent=1))
 
 
 if __name__ == "__main__":

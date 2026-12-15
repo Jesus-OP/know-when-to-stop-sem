@@ -113,3 +113,23 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - Tests del starter: 22 passed.
 - `requirements-lock.txt` en la raíz con el `pip freeze` exacto.
 - Decisión: submódulo en vez de copiar el starter, porque la regla es "no modificarlo, importarlo" y así queda fijado el commit.
+
+### 2026-12-15 17:25 · Fase 1, paso 3: datos del subset y baselines reproducidos
+- `python scripts/download_data.py` (modo HTTP Range) **falló con HTTP 504 de Zenodo** a mitad (7 de 48 imágenes). En vez de reintentar, se usó el zip completo descargado para el paso 6 (`data/hcci_full/HCCI_Dataset.zip`, 4 300 445 667 bytes, **MD5 `ecd4e3bf92ebdf75b201f2ebd1b3e7ee` = el publicado**) con la vía oficial: `python scripts/download_data.py --archive "<ruta>/HCCI_Dataset.zip"` → 98 miembros, "Prepared 12 ROIs / 48 images". La salida es idéntica a la de la vía por rangos (mismo `prepare`).
+- Baselines (desde `starter/`):
+  - `python scripts/run_baseline.py --data data/processed --output results/public --abstain`
+  - `python scripts/run_baseline.py --data data/processed --output results/public_otsu --method otsu --abstain`
+- **Coinciden al centésimo con docs/baseline-results.md**:
+
+| Política | fitted (pp) | otsu (pp) |
+|---|---:|---:|
+| training_mean | 14.26 | 14.26 |
+| always_low | 20.06 | 15.67 |
+| always_high | 20.97 | 14.41 |
+| random_upgrade s17 @0.5 | 19.48 | 14.43 |
+| quality_gate @0.5 | 22.35 | 15.09 |
+| quality_gate_abstain | 50.90 (cob. 1/12 = 0.08) | 35.33 (cob. 4/12 = 0.33) |
+
+- Coste proxy medio por ROI: low = 419 430 (0.3-0.5 µs × 1024²), low+high = 10 905 190; con fracción 0.5 → 5 662 310.
+- Copia en `results/baselines/{fitted,otsu}/` (roi_results.csv + summary.json).
+- **Error por vista y ROI (pilot_diagnostics, solo evaluador)**, fitted, pp: ninguna vista domina. BSE low ≤5 pp en 4/12 ROIs. SE high rescata a Q980_0h_WC Vilella (Detail 28→7, Overview 29→3), donde BSE falla. AsCast_Detail_Nital da ~50 pp en ambas BSE (fitted y otsu) y 1-15 pp en SE: **fallo sistemático de BSE en esa región**, no ruido. Otsu-SE es mucho peor que otsu-BSE salvo en AsCast_Detail_Nital (SE high 1.2 pp). Esto sugiere que "qué vista pedir" depende del espécimen y del ataque, como suponía el diseño, pero con 12 regiones es anecdótico.

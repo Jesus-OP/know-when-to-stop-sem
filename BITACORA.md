@@ -164,3 +164,21 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
     4. *AsCast_Overview_Vilella SE*: hay un **rectángulo más oscuro** (contaminación o carga de un barrido previo) en la esquina inferior derecha de las dos SE. Es un artefacto de adquisición que la vista `look()` del agente podría detectar.
   - Fracciones de referencia: AsCast 0.33-0.62, Q980_0h_WC 0.22-0.42 y Q980_9h_AC 0.19-0.28. Hay un orden por estado, pero dentro de un espécimen las Detail tienen más carburo que las Overview, así que el prior por estado de la literatura tendría que ser ancho.
 - Implicaciones para el diseño: (a) un segmentador aprendido tiene que distinguir los surcos de ataque y los secundarios, no solo umbralizar; (b) el valor de SE es específico de cada caso (ayuda en Q980_0h_WC y en AsCast_Detail_Nital y perjudica en Q980_9h_AC). Una regla por espécimen no transfiere, y ahí es donde el agente podría aportar o no.
+
+### 2026-12-15 18:05 · Fase 1, paso 6: dataset HCCI completo descargado e inventariado
+- Descarga: `curl -L -C - --retry 10 -o data/hcci_full/HCCI_Dataset.zip "https://zenodo.org/api/records/21931379/files/HCCI%20Dataset%20.zip/content"` (unos 12 min). Son 4 300 445 667 bytes y el **MD5 coincide** con `source.json`. Queda en `data/` (fuera de git) y **sin extraer**: el inventario se lee directamente del zip.
+- Scripts: `python -I eval/inventory_full.py data/hcci_full/HCCI_Dataset.zip` → `results/inventory/{full_inventory.csv,summary.md}`; `python -I eval/inventory_regions.py ...` → `results/inventory/full_inventory_regions.csv` (con el hash de la máscara de carburo y la fracción a frame completo para cada imagen).
+- Contenido del zip: 777 filas de metadatos, de las que **774 tienen imagen y máscara** (faltan los IDs 10, 20 y 30). También hay 8 ficheros basura `._*.png` de macOS en Images/ y Masks/, además de `__MACOSX/`, que hay que ignorar. Columnas: File Name, SEM, Detector, Gun, Voltage, Magnification, Etching, Sample, Kind, Pixel Size, Beam Current, Dwell Time, Dwell Time cat, Chamber Pressure y Working Distance.
+- Inventario (pares):
+  - Especímenes: AsCast 260, Q980_0h_WC 258, Q980_9h_AC 256. **Solo hay 3 especímenes**, los mismos del starter.
+  - Microscopios: Helios G4 PFIB CXe 212, Helios NanoLab 215, VEGA3 XMH 135 y Zeiss Gemini 212.
+  - Voltajes: 5, 10 y 20 kV, unos 86 por espécimen y voltaje.
+  - Detectores: BSE 277, SE 283, InLens 212 (solo Helios y Zeiss) y ABS 2 (solo los IDs 443 y 444).
+  - Dwell: low de 0.3/0.32/0.5 µs (Zeiss 1.25-1.67 µs) y high de 10 µs (PFIB también 5 µs; Zeiss 9.7-25.7 µs).
+  - Ataque y tipo de región equilibrados (unos 130 Nital/Vilella y Detail/Overview por espécimen).
+- **Hallazgo clave: el dataset completo son las MISMAS 12 regiones del starter**, cada una adquirida en unas 60-66 condiciones (4 SEM × 3 kV × detectores × 2 dwell). Cada región tiene **una sola máscara de carburo** (`n_mask_variants = 1` en las 12) y un único tamaño de fotograma registrado (por ejemplo, AsCast_Detail_Nital 1920×2515). No hay microestructuras nuevas.
+  - Consecuencia 1: entrenar con el dataset completo sobre el fold de un espécimen held-out añade **diversidad de adquisición** (otros SEM, kV y detectores) y **área etiquetada** (el frame completo mide unos 4.3-5.5 Mpx frente al recorte de 1 Mpx), pero siguen siendo **8 geometrías de máscara** por fold. Se aprovecha como un aumento de datos "físico", no como más muestras independientes. Hay que decirlo así en el resumen.
+  - Consecuencia 2 (regla 1): excluir el espécimen held-out significa excluir sus 4 regiones completas, es decir, unas 256-260 imágenes en todas las condiciones. Con filtrar por `Sample` basta y es seguro.
+  - Consecuencia 3: la fracción a frame completo difiere mucho de la del recorte de 1024. Por ejemplo, AsCast_Detail_Nital da 0.304 a frame completo frente a 0.620 en el recorte. La evaluación se hace sobre el recorte del starter, así que los priors de fracción, de la literatura o del training mean, valen poco a escala de recorte: la variabilidad espacial dentro de un mismo espécimen es enorme.
+  - Nota: las regiones de entrenamiento del subset del starter también se pueden usar a frame completo (`--crop 0`) sin tocar el held-out. Esa es una opción intermedia entre "solo el subset del starter" y "todo el dataset".
+- No se ha entrenado nada con el dataset completo.

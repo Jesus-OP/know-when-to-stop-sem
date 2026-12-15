@@ -49,7 +49,7 @@ def run_rule(session, p):
     seen = []
     for v in views:
         if session.cost + (0 if v in session.requested else session.available_views[v]) > session.budget + 1e-8:
-            break
+            continue  # vista fuera de presupuesto: probar la siguiente (p. ej. se_low es barata)
         session.request_view(v)
         s = session.segment(v)
         seen.append((v, s))

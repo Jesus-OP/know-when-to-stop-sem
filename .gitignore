@@ -25,3 +25,8 @@ __pycache__/
 .venv/
 .env
 .claude/settings.local.json
+
+# resultados grandes del cambio de dominio: se versiona la versión .gz
+results/domain_shift/**/episode_results.csv
+results/domain_shift/**/traces.jsonl
+results/agent/**/dev/

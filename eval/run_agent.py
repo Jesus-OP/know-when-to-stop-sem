@@ -116,8 +116,8 @@ def main():
                        "seconds": round(time.time() - t0, 1), "usage": log.usage, "served_models": log.served_models,
                        "stop_reasons": log.stop_reasons, "error": log.error, "trace": s.trace, "messages": log.messages}
                 fh.write(json.dumps(rec, default=str) + "\n"); fh.flush()
-                print(f"[rep{rep}] {e['roi']:55s} {dec['action']:7s} "
-                      f"err={'—' if rec['error_pp'] is None else f'{rec['error_pp']:.1f}'} "
+                err_s = "—" if rec["error_pp"] is None else f"{rec['error_pp']:.1f}"
+                print(f"[rep{rep}] {e['roi']:55s} {dec['action']:7s} err={err_s} "
                       f"U@{a.lam}={rec[f'utility@{a.lam}']:+.2f} views={';'.join(dec['views'])}", flush=True)
 
 

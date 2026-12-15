@@ -268,3 +268,22 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
   - `MockClient` reproduce la calibrated_rule con la misma interfaz de mensajes, para probar sin API.
 - `eval/run_agent.py`: `--split dev` usa 24 episodios shifted de especímenes de entrenamiento con el ensemble de un espécimen, para iterar el prompt sin tocar test; dev es optimista y no se reporta. `--split test` usa el llm_subset pre-registrado. Se puede reanudar: omite los episodios ya hechos.
 - **Pendiente de Jesús**: (1) `ANTHROPIC_API_KEY`, que no está en el entorno; (2) Valency (cuenta y MCP). Sin caché de literatura, la herramienta `literature` responde "unavailable". **No he inventado notas de literatura**: `agent/literature_cache.json` se rellenará con respuestas reales de Valency y sus citas.
+
+### 2026-12-16 01:40 · Extensión cambio de dominio, subset_v1: resultados de las políticas pre-registradas
+- Comandos: `python eval/ds_segment.py --config subset_v1` (cross-fit 5960 vistas + test 3172, label-free) y `python eval/ds_policies.py --config subset_v1` → `results/domain_shift/subset_v1/{episode_results.csv, summary.json, calibration.json, traces.jsonl}`.
+- Prueba del agente con el MockClient en 3 episodios dev: la fontanería funciona de principio a fin (request → segment → request → decide), incluida la puntuación. `look()` también funciona. Ejemplo: VEGA3 a 10 kV, bse_low: la imagen es casi ruido puro y el ensemble discrepa mucho.
+- **Resultados, utilidad media@λ (macro por espécimen):**
+
+| conjunto | always_low | always_high | random_matched@0.1 | rule_policy@0.1 | **calibrated_rule@0.1** | oracle (cota) |
+|---|---:|---:|---:|---:|---:|---:|
+| starter_tiles (48, opción 4) | +0.50 (MAE 2.69, ws 17 %) | +0.77 (1.54) | +0.69 | +0.45 | **+0.81** (MAE 1.56, ws 2 %, cob. 1.0) | +0.93 |
+| shifted (496) | −0.29 (MAE 12.2, ws 43 %) | **+0.25** (3.99, ws 21 %) | +0.01 | +0.22 | +0.20 (cob. 0.64, ws 11 %) | +0.74 |
+| llm_subset (48) | −0.20 | **+0.44** | +0.14 | +0.18 | +0.34 (cob. 0.71, ws 8 %) | +0.80 |
+
+- Lectura honesta:
+  1. **Teselas de 512 in-domain (opción 4):** la decisión ya no es trivial, porque bse_low comete un 17 % de wrong stops por tesela. La calibrated_rule gana a todos los controles (+0.81 frente a +0.77 de always_high y +0.69 del aleatorio de igual coste). **El "know when to stop" funciona aquí.**
+  2. **Con cambio de instrumento**, bse_low se hunde (12.2 pp de MAE y 43 % de wrong stops). Hay mucho margen: el oráculo llega a +0.74.
+  3. **Las dos reglas pre-registradas pierden contra el control trivial always_high** en shifted (+0.20/+0.22 frente a +0.25) y en llm_subset (+0.34 frente a +0.44). Como se anticipó en el pre-registro, la calibración con modelos de un solo espécimen la hace demasiado conservadora: en shifted acepta solo el 64 %.
+  4. **Por microscopio (shifted, U@0.1):** en el VEGA3 la calibrated_rule casi siempre se abstiene (cobertura 16-22 %) y saca ≈ 0, frente a −1.49 de always_high a 5 kV. Ahí "sabe parar". En los Helios y en el Zeiss a 20 kV es demasiado prudente: Helios NanoLab a 20 kV da +0.11 frente a +0.65 de always_high, y PFIB a 20 kV da −0.01 frente a +0.49. La rule_policy también falla, pero de otra forma.
+- **Para el agente** (criterio pre-registrado: superar a máx(calibrated, rule_policy)@0.1 = +0.34 en llm_subset): debe también superar a always_high (+0.44) para que el resultado signifique algo. Lo diré así aunque el pre-registro solo nombre las reglas. Hay un hueco claro: abstenerse donde la imagen es ruido (VEGA3) y aceptar donde la imagen se ve bien aunque el calibrador pesimista dude.
+- **No he cambiado ninguna regla tras ver esto.** Una regla recalibrada post hoc (por ejemplo, con un umbral menor de 2/3 o un calibrador ajustado de otra forma) solo podría reportarse como análisis post hoc separado.

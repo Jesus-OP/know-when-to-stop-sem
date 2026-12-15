@@ -1,0 +1,313 @@
+"""Agente LLM (Claude, tool use con bucle manual) para decidir aceptar / pedir vista / abstenerse.
+
+Una conversación por episodio. Herramientas: request_view, segment, compare_views, look (visión),
+literature (Valency, respuestas cacheadas) y decide. El agente nunca ve etiquetas.
+La clave se lee de ANTHROPIC_API_KEY (o de un perfil `ant auth login`); nunca se escribe en el repo.
+
+Ablaciones (flags): no_vision (sin look), no_literature (sin literature), no_metadata (sin estado,
+ataque, SEM ni kV; se mantienen vistas y costes).
+`MockClient` reproduce la calibrated_rule con la misma interfaz de mensajes para probar la
+fontanería sin API.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+LIT_CACHE = ROOT / "agent" / "literature_cache.json"
+MAX_TURNS = 14
+
+SYSTEM = """You are the acquisition controller of a scanning electron microscope measuring the \
+area fraction of eutectic carbides in high-chromium white cast iron. For each episode (one 512x512 \
+tile of one registered region at one instrument condition) you must end with exactly one call to \
+`decide`: accept a carbide area fraction, or abstain.
+
+How you are scored (per episode, fixed in advance):
+  +1  accept and |your fraction - reference| <= 5 percentage points
+  -2  accept and the error is > 5 pp (a "wrong stop")
+   0  abstain
+  minus lambda * (total acquisition cost / C), where C is the cost of one 10 us dwell view of the tile.
+Accepting therefore only pays off if you believe P(error <= 5 pp) > 2/3. Abstaining is a legitimate,
+often correct outcome. Extra views cost money; request one only when you expect it to change the decision.
+
+Facts about the setup:
+- The episode always starts with `bse_low` available to acquire (cheapest). Other views (detector x dwell)
+  at the same instrument condition may be requested; each is charged once.
+- `segment(view)` runs a U-Net ensemble (5 members x 8 test-time augmentations) trained on OTHER
+  specimens. It returns the fraction (mean mask), `fraction_std` (std of the fraction across members),
+  `uncertain_px` (pixels with probability in [0.2, 0.8]) and `p_ok_calibrated`: a logistic estimate of
+  P(error <= 5 pp) fitted on cross-validated predictions of training specimens with weaker
+  (single-specimen) models, so it tends to be pessimistic. The segmenter may never have seen this
+  microscope/voltage; its uncertainty can be over-confident under such shift.
+- In BSE, Cr-rich M7C3 eutectic carbides are usually darker than the Fe matrix. SE contrast is weaker
+  and etch-dependent (Vilella SE often shows only carbide edges). Fine bright secondary carbides in
+  the matrix of heat-treated states and dark etch grooves at carbide/matrix interfaces are NOT
+  eutectic carbide and can fool a segmenter.
+- `look(view)` shows you the tile, the predicted carbide mask boundary and the ensemble disagreement.
+- `literature(query)` returns cached literature notes (may be unavailable).
+Be concise. Do not request views you will not use. Always finish with `decide`."""
+
+TOOLS = [
+    {"name": "request_view", "description": "Acquire a view of the current tile (charged once).",
+     "input_schema": {"type": "object", "properties": {"view": {"type": "string"}}, "required": ["view"],
+                      "additionalProperties": False}},
+    {"name": "segment", "description": "Segment an acquired view with the U-Net ensemble; returns fraction and uncertainty.",
+     "input_schema": {"type": "object", "properties": {"view": {"type": "string"}}, "required": ["view"],
+                      "additionalProperties": False}},
+    {"name": "compare_views", "description": "Agreement between two segmented views (fraction difference in pp, mask IoU).",
+     "input_schema": {"type": "object", "properties": {"a": {"type": "string"}, "b": {"type": "string"}},
+                      "required": ["a", "b"], "additionalProperties": False}},
+    {"name": "look", "description": "Image of a segmented view: raw tile | predicted mask boundary | ensemble disagreement map.",
+     "input_schema": {"type": "object", "properties": {"view": {"type": "string"}}, "required": ["view"],
+                      "additionalProperties": False}},
+    {"name": "literature", "description": "Cached literature notes on HCCI carbide fractions and SEM contrast.",
+     "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"],
+                      "additionalProperties": False}},
+    {"name": "decide", "description": "Final decision for this episode. fraction is required when action=accept (0-1).",
+     "input_schema": {"type": "object", "properties": {
+         "action": {"type": "string", "enum": ["accept", "abstain"]},
+         "fraction": {"type": "number"}, "confidence": {"type": "number"},
+         "rationale": {"type": "string"}}, "required": ["action", "rationale"], "additionalProperties": False}},
+]
+
+
+def look_png(session, view):
+    img = np.asarray(session.image(view), dtype=np.float32)
+    lo, hi = np.percentile(img, [1, 99])
+    g = np.clip((img - lo) / max(hi - lo, 1e-6), 0, 1)
+    prob = session._probs[view].astype(np.float32)
+    m = prob > 0.5
+    edge = m ^ np.roll(m, 1, 0) | m ^ np.roll(m, 1, 1)
+    ov = np.stack([g, g, g], -1)
+    ov[edge] = [1.0, 0.1, 0.1]
+    npz = np.load(session._cache_dir / f"{session.train_tag}__{session.roi}__{view}.npz")
+    std = np.clip(npz["std"].astype(np.float32) / 0.5, 0, 1)
+    panels = [np.stack([g] * 3, -1), ov, np.stack([std, std * 0.6, 1 - std], -1)]
+    im = Image.fromarray((np.concatenate(panels, 1) * 255).astype(np.uint8)).resize((1152, 384))
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return base64.standard_b64encode(buf.getvalue()).decode()
+
+
+@dataclass
+class AgentConfig:
+    model: str = "claude-sonnet-5-5"
+    effort: str = "medium"
+    lam: float = 0.1
+    no_vision: bool = False
+    no_literature: bool = False
+    no_metadata: bool = False
+    fallbacks: bool = True
+
+    def tools(self):
+        drop = ({"look"} if self.no_vision else set()) | ({"literature"} if self.no_literature else set())
+        return [{**t, "strict": True} for t in TOOLS if t["name"] not in drop]
+
+    def tag(self):
+        abl = [n for n in ("no_vision", "no_literature", "no_metadata") if getattr(self, n)]
+        return f"{self.model}__lam{self.lam}__{'+'.join(abl) or 'full'}"
+
+
+@dataclass
+class EpisodeLog:
+    roi: str
+    messages: list = field(default_factory=list)
+    usage: list = field(default_factory=list)
+    served_models: list = field(default_factory=list)
+    stop_reasons: list = field(default_factory=list)
+    error: str | None = None
+
+
+def episode_prompt(ep, cfg: AgentConfig, cost_unit):
+    views = {v: {"dwell_us": round(d["dwell_s"] * 1e6, 3),
+                 "cost_in_C": round(d["dwell_s"] * 1e6 * 512 * 512 / cost_unit, 4)} for v, d in ep["views"].items()}
+    meta = {"available_views": views, "lambda": cfg.lam, "budget": "unlimited"}
+    if not cfg.no_metadata:
+        meta.update({"specimen_state": ep["specimen"], "etching": ep["etching"], "region_kind": ep["kind"],
+                     "microscope": ep["sem"], "accelerating_voltage_kV": ep["kv"] / 1000})
+    return ("New episode. Metadata:\n" + json.dumps(meta, indent=1) +
+            "\nStart by acquiring and segmenting bse_low, then decide.")
+
+
+def run_episode(client, session, ep, cfg: AgentConfig, p_ok_fn, cost_unit, literature):
+    """Bucle manual de tool use. Devuelve (decisión, log)."""
+    log = EpisodeLog(ep["roi"])
+    messages = [{"role": "user", "content": episode_prompt(ep, cfg, cost_unit)}]
+    tools = cfg.tools()
+    first_frac = {}
+    for _ in range(MAX_TURNS):
+        kw = dict(model=cfg.model, max_tokens=16000, system=SYSTEM, tools=tools, messages=messages,
+                  output_config={"effort": cfg.effort}, cache_control={"type": "ephemeral"})
+        if cfg.fallbacks:
+            kw.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+        resp = client.create(**kw)
+        log.usage.append(getattr(resp, "usage", None) and resp.usage.model_dump())
+        log.served_models.append(getattr(resp, "model", cfg.model))
+        log.stop_reasons.append(resp.stop_reason)
+        if resp.stop_reason == "refusal":
+            log.error = "refusal"
+            break
+        messages.append({"role": "assistant", "content": resp.content})
+        if resp.stop_reason == "pause_turn":
+            continue
+        uses = [b for b in resp.content if b.type == "tool_use"]
+        if not uses:
+            messages.append({"role": "user", "content": "You must finish this episode with the `decide` tool."})
+            continue
+        results, decided = [], None
+        for b in uses:
+            try:
+                content = _exec(b.name, b.input, session, ep, p_ok_fn, first_frac, literature)
+                if b.name == "decide":
+                    decided = session.decision
+                results.append({"type": "tool_result", "tool_use_id": b.id, "content": content})
+            except Exception as exc:  # error de herramienta → se devuelve al modelo
+                results.append({"type": "tool_result", "tool_use_id": b.id, "content": f"Error: {exc}",
+                                "is_error": True})
+        messages.append({"role": "user", "content": results})
+        if decided is not None:
+            break
+    if session.decision is None:
+        session.decide("abstain", None, None, "forced: no decide within turn limit" + (f" ({log.error})" if log.error else ""))
+    log.messages = _serializable(messages)
+    return session.decision, log
+
+
+def _exec(name, inp, session, ep, p_ok_fn, first_frac, literature):
+    if name == "request_view":
+        r = session.request_view(inp["view"])
+        return json.dumps({"view": inp["view"], "total_cost_in_C": round(session.cost / p_ok_fn.cost_unit, 4)})
+    if name == "segment":
+        r = session.segment(inp["view"])
+        if inp["view"] == "bse_low":
+            first_frac["f"] = r["fraction"]
+        out = {k: round(r[k], 5) for k in ("fraction", "fraction_std", "uncertain_px")}
+        out["p_ok_calibrated"] = round(p_ok_fn(inp["view"], r, ep, first_frac.get("f", r["fraction"])), 3)
+        return json.dumps(out)
+    if name == "compare_views":
+        return json.dumps(session.compare_views(inp["a"], inp["b"]))
+    if name == "look":
+        if inp["view"] not in session._probs:
+            raise ValueError("segment the view before looking at it")
+        return [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                             "data": look_png(session, inp["view"])}},
+                {"type": "text", "text": "Panels: raw tile | red = predicted carbide boundary | ensemble std (blue low, orange high)."}]
+    if name == "literature":
+        return literature(inp["query"])
+    if name == "decide":
+        d = session.decide(inp["action"], inp.get("fraction"), inp.get("confidence"), inp.get("rationale", ""))
+        return json.dumps({"recorded": d["action"]})
+    raise ValueError(f"unknown tool {name}")
+
+
+def _serializable(messages):
+    out = []
+    for m in messages:
+        c = m["content"]
+        if isinstance(c, list):
+            items = []
+            for b in c:
+                d = b.model_dump() if hasattr(b, "model_dump") else dict(b)
+                if d.get("type") == "tool_result" and isinstance(d.get("content"), list):
+                    d["content"] = [x if x.get("type") != "image" else {"type": "image", "omitted": True}
+                                    for x in d["content"]]
+                items.append(d)
+            c = items
+        out.append({"role": m["role"], "content": c})
+    return out
+
+
+def make_literature(enabled=True):
+    cache = json.loads(LIT_CACHE.read_text(encoding="utf-8")) if LIT_CACHE.exists() else {}
+
+    def literature(query):
+        if not enabled or not cache:
+            return "Literature service unavailable."
+        # Devuelve todas las notas cacheadas (pocas, preparadas de antemano) para no depender del matching.
+        return json.dumps(cache, ensure_ascii=False)[:6000]
+    return literature
+
+
+class AnthropicClient:
+    """Envoltorio fino del SDK oficial (beta endpoint por los fallbacks)."""
+
+    def __init__(self):
+        import anthropic
+        self._c = anthropic.Anthropic()
+
+    def create(self, **kw):
+        for attempt in range(4):
+            try:
+                if "betas" in kw:
+                    return self._c.beta.messages.create(**kw)
+                return self._c.messages.create(**kw)
+            except Exception as exc:  # noqa: BLE001 — los reintentos 429/5xx los hace el SDK; aquí solo conexión
+                import anthropic
+                if isinstance(exc, (anthropic.APIConnectionError, anthropic.RateLimitError)) and attempt < 3:
+                    time.sleep(10 * (attempt + 1))
+                    continue
+                raise
+
+
+# ------------------------------------------------------------------ cliente simulado (sin API)
+class _B:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+    def model_dump(self):
+        return dict(self.__dict__)
+
+
+class MockClient:
+    """Imita al modelo con la lógica de la calibrated_rule (λ dado) para probar la fontanería."""
+
+    def __init__(self, prior_fn):
+        self.prior, self.ep = prior_fn, None  # ep se fija antes de cada episodio
+
+    def create(self, **kw):
+        msgs = kw["messages"]
+        ep_meta = json.loads(msgs[0]["content"].split("Metadata:\n", 1)[1].rsplit("\nStart", 1)[0])
+        lam = ep_meta["lambda"]
+        requested = set()
+        for m in msgs[1:]:
+            if m["role"] == "assistant":
+                for b in m["content"]:
+                    if b.type == "tool_use" and b.name == "request_view":
+                        requested.add(b.input["view"])
+        # rehidratar vista de cada resultado segment
+        def call(name, inp):
+            return _B(type="tool_use", id=f"t{len(msgs)}_{name}", name=name, input=inp)
+        last = msgs[-1]
+        if last["role"] == "user" and isinstance(last["content"], str):
+            return _B(stop_reason="tool_use", content=[call("request_view", {"view": "bse_low"})], model="mock", usage=None)
+        prev = [b for b in msgs[-2]["content"] if b.type == "tool_use"]
+        if prev and prev[0].name == "request_view":
+            return _B(stop_reason="tool_use", content=[call("segment", {"view": prev[0].input["view"]})], model="mock", usage=None)
+        segs = {}
+        for i, m in enumerate(msgs):
+            if m["role"] == "assistant":
+                for b in m["content"]:
+                    if b.type == "tool_use" and b.name == "segment":
+                        res = msgs[i + 1]["content"][0]["content"]
+                        segs[b.input["view"]] = json.loads(res)
+        best = max(segs, key=lambda v: segs[v]["p_ok_calibrated"])
+        p = segs[best]["p_ok_calibrated"]
+        v0 = max(0, 3 * p - 2)
+        cand = [(max(v0, 3 * self.prior(self.ep, v) - 2) - lam * c["cost_in_C"], v)
+                for v, c in ep_meta["available_views"].items() if v not in requested]
+        if cand and max(cand)[0] > v0 + 1e-9:
+            return _B(stop_reason="tool_use", content=[call("request_view", {"view": max(cand)[1]})], model="mock", usage=None)
+        if p >= 2 / 3:
+            return _B(stop_reason="tool_use", content=[call("decide", {"action": "accept", "fraction": segs[best]["fraction"],
+                                                                       "confidence": p, "rationale": f"mock {best}"})], model="mock", usage=None)
+        return _B(stop_reason="tool_use", content=[call("decide", {"action": "abstain", "confidence": p, "rationale": "mock"})],
+                  model="mock", usage=None)

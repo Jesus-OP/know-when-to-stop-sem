@@ -258,3 +258,13 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - Cambio técnico: `Ensemble.batched` mete las 8 transformaciones de TTA en un solo lote (solo entradas cuadradas). Es unas 2× más rápido y difiere ≤ 5e-4 en prob del bucle. Los resultados ya publicados de subset_v1 en el escenario estándar se calcularon con el bucle y no cambian.
 - Pruebas de humo con datos sintéticos: la calibración tarda 0.1 s y la rejilla 13 s por fold. Al subir λ, la regla calibrada reduce el coste.
 - Lanzado `python eval/ds_segment.py --config subset_v1 --roles crossfit` (log en `results/domain_shift/seg_crossfit_subset_v1.log`).
+
+### 2026-12-15 23:45 · Agente LLM: código preparado (sin ejecutar contra la API)
+- `agent/agent.py` usa un bucle manual de tool use con el SDK oficial (`anthropic` 2.21.0). Elijo bucle manual y no tool runner para controlar la traza, las ablaciones y el cliente simulado.
+  - Herramientas: request_view, segment (devuelve fraction, fraction_std, uncertain_px y `p_ok_calibrated`, la misma logística de la calibrated_rule), compare_views, look (imagen PNG de 1152×384 con tesela | contorno de la máscara | std del ensemble) y literature y decide.
+  - Prompt de sistema fijo y cacheable, con el objetivo +1/−2/0 − λ·coste/C.
+  - Ablaciones: no_vision, no_literature y no_metadata.
+  - Modelos: `claude-sonnet-5-5` para iterar y `claude-opus-5-5` para la ejecución final, con effort `medium` por defecto. Activo `fallbacks: "default"` ante rechazos y **registro en la traza qué modelo respondió** (`served_models`), por si un fallback cambia el modelo evaluado.
+  - `MockClient` reproduce la calibrated_rule con la misma interfaz de mensajes, para probar sin API.
+- `eval/run_agent.py`: `--split dev` usa 24 episodios shifted de especímenes de entrenamiento con el ensemble de un espécimen, para iterar el prompt sin tocar test; dev es optimista y no se reporta. `--split test` usa el llm_subset pre-registrado. Se puede reanudar: omite los episodios ya hechos.
+- **Pendiente de Jesús**: (1) `ANTHROPIC_API_KEY`, que no está en el entorno; (2) Valency (cuenta y MCP). Sin caché de literatura, la herramienta `literature` responde "unavailable". **No he inventado notas de literatura**: `agent/literature_cache.json` se rellenará con respuestas reales de Valency y sus citas.

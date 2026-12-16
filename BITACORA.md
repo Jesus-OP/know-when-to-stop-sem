@@ -562,4 +562,4 @@ README (new section "Round 2"), `docs/SUMMARY.md` (section 4 and conclusions) an
 - **`.gitignore`** rewritten in English. It now also excludes key and secret files (`.env*`, `*.key`, `*.pem`, `*key*.txt`, `*secret*`, `*credentials*`, `anthropic_key*`) and more weight and data formats. No tracked file matches the new rules.
 - **MIT license** added (`LICENSE`). The README notes that the starter keeps its own license and that the data (Zenodo, CC BY) are not redistributed.
 - **Secret check:** the full history (`git log --all -p`) and the current tree were searched for Anthropic, GitHub, AWS, Slack and Google key patterns and for files named like keys or credentials. Nothing was found; the only match is the loader `agent/keyfile.py`, which contains no key. The user's email address does not appear either.
-- Translation cost: below 3 USD.
+- Translation cost: 2.74 USD (measured).

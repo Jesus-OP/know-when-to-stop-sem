@@ -320,3 +320,18 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
   4. Para el agente: el listón real es always_high en llm_subset (+0.44 con subset_v1 y +0.51 con full_v1). Hay margen hasta el oráculo (+0.80 / +0.87).
 - Figuras: `figures/domain_shift_full_v1.png` y `figures/domain_shift_subset_v1.png`.
 - **Pendiente:** ejecutar el agente LLM. Necesita `ANTHROPIC_API_KEY`; el `/login` de Claude Code no crea una clave de API para el SDK.
+
+### 2026-12-16 ~09:30 · ANÁLISIS POST HOC (diseñado después de ver test): regla `high_gate@t`
+- Instrucción de Jesús: añadir una regla recalibrada a posteriori **solo como análisis separado**, etiquetada como "diseñada después de ver test". El resultado principal y el pre-registro no cambian.
+- Diseño (motivado por lo visto en test): always_high gana en shifted pero se hunde en el VEGA3, donde la calibrated_rule acierta al abstenerse. `high_gate@t` adquiere bse_low y bse_high, y acepta bse_high si P(ok|bse_high) ≥ t según la logística **pre-registrada** del fold (cross-fit, sin held-out). Si no, se abstiene. Barro t ∈ {0, 0.1, …, 2/3} y reporto la curva entera. No elijo t con test.
+- Comandos: `python eval/posthoc/posthoc_rule.py --config {subset_v1,full_v1}` → `results/domain_shift/<cfg>/posthoc/summary.json`; `python eval/posthoc/plot_posthoc.py` → `figures/posthoc_high_gate.png` (título en rojo: POST HOC).
+- Utilidad@0.1 (macro). t = 0 equivale a always_high; t = 2/3 es el umbral de equilibrio, que no se ajusta:
+
+| conjunto | subset_v1 t=0 | t=0.4 | t=2/3 | full_v1 t=0 | t=0.4 | t=2/3 |
+|---|---:|---:|---:|---:|---:|---:|
+| starter_tiles | +0.77 | +0.77 | +0.77 | +0.90 | +0.85 | +0.81 |
+| shifted | +0.25 | +0.45 | +0.43 | +0.38 | +0.47 | +0.50 |
+| llm_subset | +0.44 | +0.55 | +0.49 | +0.51 | +0.57 | +0.53 |
+
+- Lectura: **combinar la vista buena (bse_high) con el calibrador solo como puerta de abstención** gana a always_high y a las reglas pre-registradas en shifted, con los dos segmentadores y en todo el rango 0.2-2/3. Lo que fallaba de la calibrated_rule era sobre todo la elección de vista (priors pesimistas), no la puerta. Con t = 2/3, que no tiene nada ajustado, sigue ganando en shifted. **Pero es post hoc**: la idea salió de mirar test. Si el agente LLM no supera esta curva, la conclusión honesta será que una regla simple de dos pasos basta.
+- Para el reporte del agente: se comparará con el criterio pre-registrado (máx de las reglas pre-registradas) y, por separado y con la etiqueta post hoc, con high_gate@2/3.

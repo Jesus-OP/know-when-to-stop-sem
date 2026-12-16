@@ -1,0 +1,143 @@
+# Know when to stop: an SEM acquisition agent for carbide fractions in HCCI
+
+Microscopy Hackathon 3, challenge 3.19 ("Know when to stop"). One-person project.
+Everything here is reproducible from the scripts. The full lab notebook (in Spanish) is [`BITACORA.md`](BITACORA.md); it records every number, decision and correction with its date.
+
+## The problem
+
+We want the **area fraction of eutectic carbides** in SEM images of high-chromium white cast iron (HCCI). For each region the controller:
+1. always starts with the cheapest view, `bse_low`;
+2. may buy more views, each costing dwell (µs) × pixels;
+3. must end by **accepting** a fraction or **abstaining**.
+
+A wrong accepted answer (more than 5 pp from the reference mask) is worse than abstaining. The challenge asks whether an agent can learn *when to stop*.
+
+- **Data.** [Zenodo 21931379](https://zenodo.org/records/21931379): 3 specimens (as-cast and two 980 °C heat treatments) × 4 regions × registered views. The full dataset re-images the same 12 regions under about 60 instrument conditions: 4 SEMs, 3 kV, BSE/SE/InLens detectors and 2 dwell times.
+- **Rules followed.**
+  - Folds are by specimen. Nothing from the held-out specimen (images or masks) is used to train or tune anything: thresholds, gates, calibrators, prompts.
+  - At evaluation time, images come only through the starter's `Replay`.
+  - Tolerance, objective, grids, seeds and the LLM test set were **pre-registered before any test inference** ([`eval/PREREG_domain_shift.md`](eval/PREREG_domain_shift.md)).
+
+## Main result: the starter's standard evaluation (declared primary result)
+
+A U-Net (resnet34, 1 channel) ensemble: 5 seeds × 8 dihedral test-time augmentations, giving a fraction plus uncertainty (std across members, uncertain pixels). Configs are frozen in [`seg/configs/`](seg/configs).
+
+| method | MAE, `bse_low` (pp) | MAE, `bse_high` (pp) | regions within 5 pp |
+|---|---:|---:|---:|
+| starter: training mean | 14.26 | – | – |
+| starter: fitted threshold / Otsu | 20.06 / 15.67 | 20.97 / 14.41 | – |
+| **U-Net `subset_v1`** (starter subset only) | **2.37** | **1.34** | 12/12 |
+| U-Net `full_v1` (full dataset minus the held-out specimen) | 1.81 | 1.25 | 12/12 |
+
+- The extra images used by `full_v1` are listed per fold in `results/inventory/extra_images_by_fold.csv` (482-486 images).
+- **Honest consequence.** With this segmenter, the decision problem in the standard setting is nearly trivial. Accepting `bse_low` always gives 0 wrong stops at full coverage, so no policy (LLM or not) can improve on that. We report it as found and did not change the tolerance.
+- **Uncertainty is informative.** Spearman(std, |error|) = 0.64 on cross-fit data and 0.63 on test, with one notable exception (below).
+
+![segmentation](figures/seg_subset_v1.png)
+
+## Extension: instrument domain shift (pre-registered, 512 px tiles)
+
+To give the decision problem real content, every region is tiled into 512 px tiles under **other microscopes and voltages**: 544 episodes in total. A segmenter trained only on Helios NanoLab at 10 kV then faces real shift.
+
+All rules are calibrated **only on cross-fit predictions of the training specimens**. The utility per episode is:
+- +1 if accepted within 5 pp;
+- −2 for a wrong stop;
+- 0 for abstaining;
+- minus λ·cost/C, with λ = 0.1.
+
+Values are macro-averaged over specimens. The `llm_subset` column covers 48 shifted episodes, one per region and tile.
+
+| policy (U@λ=0.1) | in-domain tiles | shifted (496) | llm_subset (48) |
+|---|---:|---:|---:|
+| always `bse_low` (subset_v1) | +0.50 | −0.29 (MAE 12.2 pp, 43 % wrong stops) | −0.20 |
+| always `bse_high` (subset_v1) | +0.77 | **+0.25** | **+0.44** |
+| rule_policy (grid of 960, cross-fit) | +0.45 | +0.22 | +0.18 |
+| **calibrated_rule** (logistic P(ok) + myopic value of information) | **+0.81** | +0.20 | +0.34 |
+| oracle best view (not feasible) | +0.93 | +0.74 | +0.80 |
+
+Findings:
+- **In domain, knowing when to stop works.** The calibrated rule beats every control, including the equal-cost random control.
+- **Under instrument shift, both pre-registered rules lose to the trivial `always_high` control.** The calibrator was fit with single-specimen models. With `subset_v1` it is too cautious; with `full_v1` it becomes over-confident. *Confidence calibrated across specimens does not transfer* when there are only 3 specimens.
+- **Training on the full dataset mitigates the shift.** `bse_low` MAE under shift drops from 12.2 pp to 5.1 pp ([figure](figures/domain_shift_full_v1.png)).
+
+![domain shift](figures/domain_shift_subset_v1.png)
+
+**Post hoc, designed after seeing test (reported separately, never as the main result).**
+- The rule `high_gate@t` buys `bse_high` and abstains if the pre-registered calibrator gives P(ok) < t.
+- At the untuned break-even t = 2/3 it reaches +0.43 / +0.49 (shifted / llm_subset) with `subset_v1`, and +0.50 / +0.53 with `full_v1`. That beats `always_high`.
+- What failed in the calibrated rule was mostly *which view to buy*, not the abstention gate ([figure](figures/posthoc_high_gate.png)).
+
+## The LLM agent (Claude)
+
+- **Loop.** A manual tool-use loop with the Anthropic SDK ([`agent/agent.py`](agent/agent.py)), one conversation per episode.
+- **Tools:**
+  - `request_view` (through `Replay`);
+  - `segment` (ensemble fraction, std, uncertain pixels and the calibrated P(ok));
+  - `compare_views`;
+  - `look` (vision: the tile, the predicted carbide tinted red, and the ensemble disagreement map);
+  - `literature` (cached notes from Valency, with citations);
+  - `decide`.
+- **Context.** All context comes **only from training specimens**: the segmenter's training conditions, reference fractions of similar training regions, and the cross-fit accuracy of each view at this microscope and voltage.
+- **Prompt.** It includes microscopist heuristics. Where a heuristic conflicts with measured accuracy, the prompt says to trust the measurement. This happens with the "never use SE with Vilella" heuristic: with this U-Net, SE high is the best view on the 980 °C specimens in cross-fit.
+- **Pre-registered test.** `llm_subset`, λ = 0.1, 3 repetitions. Ablations: no vision, no literature, no metadata. Sonnet 5.5 on the dev split (training specimens only), Opus 5.5 for the final run.
+- **Success criterion.** Beat the best LLM-free rule (+0.34 with `subset_v1`). We will also report against `always_high` (+0.44) and, with its post hoc label, `high_gate@2/3` (+0.49), because beating only the pre-registered rules would be a weak claim.
+
+> **Agent result: pending.** API credits had not arrived at the time of writing. *(Placeholder: table and figure `figures/agent_subset_v1.png`.)*
+
+## Error analysis
+
+- **A confident failure the ensemble cannot see** ([figure](figures/error_confident.png)).
+  - On cross-fit, a model trained only on the as-cast specimen predicts 0.0 % carbide on SE low of a 980 °C region. The reference is 20.9 %; std across members is 0.02 pp.
+  - All 5 members fail the same way. Ensemble spread measures seed disagreement, not domain error.
+  - Label-free signals do expose it: a 14.5 pp disagreement with `bse_low`, and a fraction far outside similar training regions. The agent gets both, through `compare_views` and its context.
+- **Nital etch grooves** ([figure](figures/error_nital_grooves.png)). On as-cast Nital, the starter's global threshold misses 50 pp of carbide.
+  - Measured, the error is mostly *missed* carbide (53 % of the image), not grooves taken for carbide (2.8 %).
+  - The black grooves take the dark end of the intensity range. The grey carbide, which is the continuous phase here, falls above a threshold calibrated on specimens where carbide is the dark minority.
+  - The U-Net gets this region within 0.3 pp.
+
+## Reproduce
+
+Tested on Windows 11, Python 3.11, RTX 3060 12 GB. Exact packages are in `requirements-lock.txt`. The starter is a git submodule and is imported, never modified.
+
+```powershell
+git submodule update --init
+pip install -r requirements-lock.txt ; pip install -e starter
+# data: starter downloader (subset) + full archive
+# download HCCI_Dataset.zip (Zenodo 21931379) to data/hcci_full/, then:
+cd starter ; python scripts/download_data.py --archive ../data/hcci_full/HCCI_Dataset.zip ; cd ..   # starter subset
+python -I seg/prepare_full.py data/hcci_full/HCCI_Dataset.zip data/full                               # full dataset
+
+# standard evaluation (main result)
+python seg/train.py --config subset_v1 ; python seg/evaluate.py --config subset_v1
+python eval/run_policies.py --config subset_v1
+bash eval/pipeline_full_v1.sh                      # full_v1: train 30 models, evaluate, domain shift
+
+# domain-shift extension (pre-registered)
+python eval/ds_manifest.py
+python eval/ds_segment.py --config subset_v1 ; python eval/ds_policies.py --config subset_v1
+python eval/plot_domain_shift.py --config subset_v1
+python eval/posthoc/posthoc_rule.py --config subset_v1   # POST HOC analysis
+
+# error analysis
+python eval/error_analysis.py
+
+# LLM agent: one command (needs ANTHROPIC_API_KEY in the environment; never stored in the repo)
+python eval/estimate_cost.py                        # cost estimate: ~57 USD typical for the mandatory runs
+python eval/run_campaign.py --max-usd 100           # dev (Sonnet) -> test (Opus: full + 3 ablations, x3) -> summary + figure
+python eval/rehearse.py --i 0 --calls "[]"         # play the agent by hand on a dev episode (prompt debugging)
+```
+
+## Layout
+
+- `seg/`: U-Net training and inference (ensemble + TTA).
+- `agent/`: agent, tools, context, literature cache.
+- `eval/`: policies, splits, pre-registration, campaigns and figures.
+- `results/`: small summaries (large files are git-ignored).
+- `figures/`: figures.
+- `starter/`: the challenge starter, as a submodule.
+
+## Limitations
+
+- Only 3 specimens and 12 distinct regions, and tiles and conditions are strongly correlated. We report macro averages per specimen and no per-episode significance tests.
+- The reference masks are approximate (WEKA + manual correction).
+- The domain-shift extension was decided after seeing that the standard setting is nearly trivial. That motivation is post hoc and is declared as such.

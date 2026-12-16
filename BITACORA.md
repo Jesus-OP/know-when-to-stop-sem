@@ -563,3 +563,6 @@ README (new section "Round 2"), `docs/SUMMARY.md` (section 4 and conclusions) an
 - **MIT license** added (`LICENSE`). The README notes that the starter keeps its own license and that the data (Zenodo, CC BY) are not redistributed.
 - **Secret check:** the full history (`git log --all -p`) and the current tree were searched for Anthropic, GitHub, AWS, Slack and Google key patterns and for files named like keys or credentials. Nothing was found; the only match is the loader `agent/keyfile.py`, which contains no key. The user's email address does not appear either.
 - Translation cost: 2.74 USD (measured).
+
+## 2026-12-16 ~20:15 · CLAUDE.md removed from the public repo
+At the user's request, `CLAUDE.md` (local assistant instructions) is no longer tracked and is now in `.gitignore`. The local file is unchanged. It still exists in older commits, because the history was not rewritten.

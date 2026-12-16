@@ -266,7 +266,7 @@ class AnthropicClient:
 
     def __init__(self):
         import anthropic
-        self._c = anthropic.Anthropic()
+        self._c = anthropic.Anthropic(max_retries=8)  # 429/5xx con backoff del SDK
 
     def create(self, **kw):
         for attempt in range(4):

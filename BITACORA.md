@@ -359,3 +359,36 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
   5. La regla 1 no se podía aplicar sin saber las condiciones de entrenamiento. → Añadidas al contexto.
 - Prueba de humo con el mock: funciona de principio a fin, también con `--no-metadata`.
 - Mi utilidad@0.1 en estos 4 episodios: ≈ −0.32 (always_high habría sacado ≈ −1.3). Con n = 4 y dev, **no significa nada y no se reporta**.
+
+### 2026-12-16 ~12:00 · Agente listo para lanzarse con un solo comando + estimación de coste
+- **Comando único** (en cuanto exista la clave): `python eval/run_campaign.py`, con `--max-usd 100` por defecto y `--optional` para los tramos extra.
+  1. `estimate_cost.py --exact`: cuenta el prefijo real con el endpoint de token counting.
+  2. **dev** con Sonnet 5.5, ×1 (24 episodios). Le sigue una **puerta de fontanería, no de rendimiento**: se detiene si más del 10 % de los episodios acaban con error, refusal o sin `decide`. No miro la utilidad de dev para decidir si seguir, para no ajustar nada con dev de forma implícita.
+  3. **test subset_v1 con Opus 5.5**: full, no_vision, no_literature y no_metadata, ×3 cada uno (576 episodios). Con `--optional`, además full_v1 Opus ×3 y subset_v1 Sonnet ×3.
+  4. Al final, `summarize_agent.py` y `plot_agent.py` → `results/agent/<cfg>/test/summary.{json,md}` y `figures/agent_<cfg>.png`.
+  - Antes de cada tramo mide el gasto real en las trazas (`usage`) y se detiene si supera `--max-usd`. Es reanudable.
+- `run_agent.py`:
+  - `--workers 4` (hilos; la API es el cuello de botella).
+  - Precalienta la caché de segmentación (label-free), así que los hilos no tocan la GPU.
+  - El cliente usa `max_retries=8` con el backoff del SDK.
+  - Prueba de humo con el mock: 6 episodios × 2 repeticiones con 3 hilos, reanudación incluida. OK.
+- `summarize_agent.py`, por repetición:
+  - Macro-media por espécimen, como en el pre-registro, y media / mín / máx sobre repeticiones.
+  - Tokens y USD.
+  - Herramientas usadas por episodio y `served_models`, para detectar fallbacks.
+  - **Cambio de decisión pareado entre full y cada ablación**: si quitar `literature` no cambia acciones ni vistas, Valency no aportó, y se dirá.
+  - Compara con el listón pre-registrado y los controles. Muestra también, con su etiqueta, la post hoc high_gate@0.67.
+- **Estimación de coste** (`python eval/estimate_cost.py`; precios de la doc oficial a 2026-12-16):
+  - Opus 5.5: $4 entrada / $5 escritura de caché / $0.20 lectura / $20 salida por MTok.
+  - Sonnet 5.5: $2 / $2.5 / $0.10 / $10.
+  - Prefijo ≈ 2.6k tokens (estimado a 3 caracteres/token), imagen ≈ 590 tokens, literature ≈ 1.1k.
+  - Escenarios por episodio: bajo (4 turnos, 1 imagen, 200 tokens de salida por turno), típico (7, 2, 400) y alto (10, 3, 900).
+
+| tramo | episodios | USD bajo | típico | alto |
+|---|---:|---:|---:|---:|
+| dev Sonnet ×1 | 24 | 0.40 | 1.16 | 3.27 |
+| test subset_v1 Opus, 4 configuraciones ×3 | 576 | 19.3 | 55.4 | 156.9 |
+| **total obligatorio** | 600 | **19.7** | **56.6** | **160.2** |
+| opcionales (full_v1 Opus ×3 + Sonnet ×3) | 288 | 7.2 | 20.8 | 58.9 |
+
+  - El coste lo domina la **salida** (razonamiento con effort medium). La mayor incertidumbre es cuánto razona Opus por turno. Tras los primeros episodios de dev, el gasto medido calibra la estimación. Con `--max-usd 100` el tramo alto no se completaría: habría que bajar a `--effort low` o recortar ablaciones (no_metadata primero).

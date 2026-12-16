@@ -546,4 +546,4 @@ README (nueva sección "Round 2"), `docs/SUMMARY.md` (sección 4 y conclusiones)
   - Titular: "high_gate@2/3 is confirmed on new data; learned policies do not transfer across specimens".
   - Ronda 1 y ronda 2 en una sola tabla. high_gate aparece como post hoc en la ronda 1 y como fijada de antemano en la ronda 2.
   - El análisis por fold queda marcado como exploratorio.
-- **`docs/VIDEO_SCRIPT.md` v3:** empieza por el titular, no por el agente. Orden: titular → tarea → por qué es difícil → ronda 1 → ronda 2 → cierre. Unas 280 palabras (~2 min). Las notas de producción piden rotular high_gate y el análisis por fold en pantalla.
+- **`docs/VIDEO_SCRIPT.md` v3:** empieza por el titular, no por el agente. Orden: titular → tarea → por qué es difícil → ronda 1 → ronda 2 → cierre. 243 palabras de narración (~1:45 a 140 palabras/min, con margen para pausas). Las notas de producción piden rotular high_gate y el análisis por fold en pantalla.

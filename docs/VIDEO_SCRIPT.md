@@ -1,6 +1,6 @@
 # Video script: v3 (target 2:00)
 
-Rewritten on 2026-12-16 after round 2. It now opens with the headline result, not the agent. Narration is ~140 words/min, about 280 words in total. Times are cumulative; v1 and v2 are in git history.
+Rewritten on 2026-12-16 after round 2. It now opens with the headline result, not the agent. Narration is ~140 words/min, 243 words of narration (~1:45), leaving room for pauses. Times are cumulative; v1 and v2 are in git history.
 
 ---
 

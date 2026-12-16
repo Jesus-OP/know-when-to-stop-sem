@@ -49,3 +49,19 @@ Todas se calibran por fold **solo** con predicciones cross-fit: el ensemble de u
 
 ## 6. Qué no se hará
 No se cambiarán la tolerancia, el objetivo, la rejilla, las semillas, el estrato ni el conjunto LLM después de ver resultados de test. Cualquier cambio posterior se reportará como análisis post hoc separado.
+
+## 7. Adenda · Congelación del agente (2026-12-16 ~16:30, antes de cualquier llamada del agente sobre test)
+- El prompt se iteró **solo en dev**: 24 episodios shifted de especímenes de entrenamiento, con modelos de un solo espécimen, Sonnet 5.5, ×1. Hubo 3 iteraciones, con un máximo de 3 fijado de antemano. Utilidad@0.1 en dev: +0.11 → +0.30 → +0.43. Controles en dev: always_high −0.24, mejor vista según el prior cross-fit +0.02.
+- Archivos congelados (sha256):
+  - `agent/agent.py` 42fd8002a4137149e4fa71905335f2d936946134348bc24510a82c654e8f6852
+  - `agent/context.py` 2335c65e004598e3f93ad6e5d437c9a69cbe3cd8bd47039b138d9888177488cb
+  - `agent/literature_cache.json` 748b86d7f293be7001b6c9de09783a6d84aa43bde8c0d1e34aed2955d8f59499
+  - `eval/run_agent.py` aeed25088ffdfad90253ddfc7a8c3023917bc0df48a3bcb01e60d5cd5de8cd8b
+- Ejecución de test: `python eval/run_campaign.py --optional --max-usd 100`.
+  - Principal: subset_v1 con Opus 5.5 (effort medium, λ = 0.1, 3 repeticiones), con full, no_vision, no_literature y no_metadata.
+  - Secundarios: full_v1 con Opus full ×3 y subset_v1 con Sonnet full ×3.
+- Comparaciones que se reportarán, todas en llm_subset @0.1 y macro por espécimen:
+  - (a) **criterio pre-registrado**: máx(calibrated_rule, rule_policy) = +0.34 (subset_v1) / +0.28 (full_v1);
+  - (b) always_high: +0.44 / +0.51;
+  - (c) high_gate@2/3, **POST HOC, diseñada tras ver test**: +0.49 / +0.53.
+- El resultado se reporta tal cual salga. No se retoca el prompt tras ver test.

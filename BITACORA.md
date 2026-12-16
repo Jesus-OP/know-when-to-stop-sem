@@ -424,3 +424,20 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
   - **Cada configuración de test con Opus ×3 (144 episodios): 5.1 / 14.3 / 40.0 USD.**
   - Las 4 configuraciones obligatorias: 20.7 / 58.5 / 163 USD.
   - La medida real del primer dev sustituirá a esta estimación.
+
+### 2026-12-16 ~16:30 · Agente en dev: 3 iteraciones del prompt (solo dev) y congelación
+- `python eval/run_agent.py --split dev --model claude-sonnet-5-5 --reps 1` (24 episodios). Nuevo `eval/dev_baselines.py`: controles sobre los mismos episodios dev, con etiquetas de entrenamiento, que están permitidas. El mock no sirve de control en dev: su calibrador incluye esos episodios, así que su +0.74 es optimista.
+- **Controles en dev**: always_low −1.01, always_high −0.24, mejor vista según el prior cross-fit +0.02, oráculo +0.88. Dev es más duro que test porque usa modelos de un solo espécimen.
+
+| iteración | cambio | U@0.1 | cobertura | wrong stops | coste (C) | USD |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | prompt con las reglas de experto (estado de las 12:00) | +0.11 | 0.38 | 8 % | 0.37 | 0.35 |
+| 2 | "desconfiar implica comprar una vista mejor, no abstenerse", con valor de una vista ≈ λ·coste frente a +1; abstenerse sin comprar solo si hay ruido o ninguna vista es buena; campo `condition_seen_by_segmenter` | +0.30 | 0.60 | 8 % | 0.55 | ~0.43 |
+| 3 | regla 1 operativa: con condición no vista, no aceptar bse_low sola; confirmar con una segunda vista buena, preferiblemente de otro detector | **+0.43** | 0.62 | 4 % | 0.74 | ~0.42 |
+
+- Diagnóstico de la iteración 1: el agente se abstenía tras bse_low **sin comprar otra vista** en 9 episodios donde alguna vista acertaba. Aplicaba "desconfía" (regla 1) como "abstente". También confundió el Helios G4 PFIB con el NanoLab de entrenamiento ("conditions match"); de ahí el campo booleano.
+- Diagnóstico de la iteración 2: hubo 2 wrong stops. El primero, el PFIB a 5 kV t0, es el mismo episodio que me engañó en el ensayo: aceptó bse_low sola diciendo "unseen conditions, moderate confidence". El segundo, AsCast Detail Vilella PFIB a 10 kV, falla por 5.1 pp con todas las vistas entre 4 y 5 pp: mala suerte, no un error de razonamiento. Sigue fallando en la iteración 3, como se esperaba.
+- **Uso de herramientas** (iteración 3, por episodio): 1.9 request_view, 1.9 segment, 0.54 look y **0 literature**. El agente **no consultó la literatura nunca** en dev. No he añadido instrucciones para forzarla, porque eso solo inflaría el número de llamadas. Lo que aporte se verá en la ablación no_literature; si sale nula, se dirá. Las reglas de experto del prompt ya recogen parte de esa literatura.
+- Tokens medidos por episodio (Sonnet, iteración 3): 3.5 turnos; 4.4k de escritura de caché, 9.8k de lectura de caché y 0.55k de salida. **0.017 USD por episodio.** Con los mismos tokens en Opus serían 0.035 USD, unos 5 USD por configuración ×3 (144 episodios). Mi estimación "típica" de 14 USD sobrestimaba la salida. **Estimación para test**: 4 configuraciones obligatorias ≈ 20-30 USD; los opcionales (full_v1 con Opus y subset_v1 con Sonnet) ≈ 8-10 USD.
+- Ruido: una sola repetición en dev, así que la diferencia entre iteraciones incluye variación de muestreo. No hice más iteraciones para no sobreajustar a 24 episodios.
+- **Congelado**: hashes y plan de test en `eval/PREREG_domain_shift.md` §7. Decisión: lanzar también los secundarios (`--optional`), porque caben de sobra en el tope de 100 USD.

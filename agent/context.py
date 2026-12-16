@@ -37,7 +37,8 @@ def episode_context(ep, train_specimens, config, cal=None):
     t = _ref_table()
     sim = {s: sorted(t[(s, ep["etching"], ep["kind"])]) for s in train_specimens}
     allv = [v for vs in sim.values() for v in vs]
-    out = {"segmenter_training_conditions": TRAIN_CONDITIONS[config],
+    seen = (ep["sem"] == "Helios NanoLab" and ep["kv"] == 10000) if config == "subset_v1" else True
+    out = {"segmenter_training_conditions": TRAIN_CONDITIONS[config], "condition_seen_by_segmenter": seen,
             "similar_training_regions": {
                 "what": (f"reference carbide fraction of the four 512 tiles of {ep['etching']}-etched {ep['kind']} "
                          "regions in each training specimen (different heat-treatment states; tiles vary a lot)"),

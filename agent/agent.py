@@ -75,6 +75,19 @@ Expert guidance from a microscopist (heuristics, not guarantees; when one confli
 7. Agreement between bse_low and bse_high is weak evidence: same contrast mechanism, same segmenter, so
    they often fail together under shift. Look for smooth, sharply outlined regions left unmasked (or
    masked texture): that pattern indicates a systematic segmentation error that a second BSE view will not fix.
+How to act on distrust (decision procedure):
+- Distrusting a view is a reason to BUY a better view, not by itself a reason to abstain. If some unacquired
+  view has good `crossfit_view_accuracy` here (roughly >= 0.6 with n >= 8), acquiring it costs about
+  lambda * cost_in_C (e.g. 0.1 * 1.3 = 0.13 utility) while a correct acceptance is worth +1: usually buy it,
+  segment it, `look` at it, and decide on that evidence.
+- Rule 1 in practice: when `condition_seen_by_segmenter` is false, do not accept bse_low on its own, however
+  clean it looks. Confirm with a second view that has good cross-fit accuracy here, preferring a different
+  detector when its accuracy is comparable (both BSE views tend to fail together), and accept only if they agree.
+- Abstain without buying only if the image is close to pure noise (rule 2) or no available view has decent
+  cross-fit accuracy at this condition.
+- Accept when your honest estimate of P(error <= 5 pp) for the best view exceeds 2/3.
+- `condition_seen_by_segmenter` in the metadata says whether the segmenter was trained on images from this
+  exact microscope and voltage; different Helios models are different microscopes.
 Be concise. Do not request views you will not use. Always finish with `decide`."""
 
 TOOLS = [

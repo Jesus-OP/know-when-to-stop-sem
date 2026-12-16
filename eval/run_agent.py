@@ -24,6 +24,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agent.agent import AgentConfig, AnthropicClient, MockClient, make_literature, run_episode  # noqa: E402
+from agent.context import episode_context  # noqa: E402
 from eval.ds_common import TILE_COST_UNIT, load_episodes, make_loader, pair_for, session, tile_label  # noqa: E402
 from eval.ds_policies import crossfit_data, features, fit_calibrated, prior, utility  # noqa: E402
 from seg.common import ROOT, SPECIMENS, Ensemble  # noqa: E402
@@ -107,7 +108,8 @@ def main():
                 if a.mock:
                     cl = MockClient(lambda ep, v, cal=cal: prior(cal, ep, v)); cl.ep = e
                 t0 = time.time()
-                dec, log = run_episode(cl, s, e, cfg, p_ok, TILE_COST_UNIT, literature)
+                ctx = None if a.no_metadata else episode_context(e, list(train), a.config, cal)
+                dec, log = run_episode(cl, s, e, cfg, p_ok, TILE_COST_UNIT, literature, ctx)
                 ref = float(tile_label(e).mean())  # puntuación tras decidir
                 rec = {"roi": e["roi"], "specimen": e["specimen"], "sem": e["sem"], "kv": e["kv"], "split": a.split,
                        "train": train, "decision": dec, "reference_fraction": ref,

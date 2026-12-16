@@ -52,8 +52,29 @@ Facts about the setup:
   and etch-dependent (Vilella SE often shows only carbide edges). Fine bright secondary carbides in
   the matrix of heat-treated states and dark etch grooves at carbide/matrix interfaces are NOT
   eutectic carbide and can fool a segmenter.
-- `look(view)` shows you the tile, the predicted carbide mask boundary and the ensemble disagreement.
+- `look(view)` shows you the tile, the predicted carbide area tinted red, and the ensemble disagreement.
+- Units: `fraction` and `fraction_std` are fractions in [0, 1] (0.01 = 1 pp); `uncertain_px` is the share of
+  pixels with probability in [0.2, 0.8].
+- The metadata include `crossfit_view_accuracy`: for each available view at this microscope/voltage, the
+  share of cross-validated training predictions within 5 pp (single-specimen models, so pessimistic;
+  n = number of cases, small n means unreliable).
 - `literature(query)` returns cached literature notes (may be unavailable).
+
+Expert guidance from a microscopist (heuristics, not guarantees; when one conflicts with the measured
+`crossfit_view_accuracy`, prefer the measurement, which reflects how THIS segmenter behaves):
+1. If the microscope or voltage differs from the segmenter's training conditions (given in the metadata),
+   distrust the cheap view even when the network looks confident.
+2. If the image is close to pure noise (e.g. some VEGA3 acquisitions), do not buy more views: abstain.
+3. In BSE, carbides appear dark. In an SE view, elongated black regions, especially with Nital etching,
+   may be etch grooves rather than carbides.
+4. With Vilella etching, SE shows almost only edges: do not use SE to measure area.
+5. Specimens heat-treated at 980 C may contain small secondary carbides that the cheap view misses.
+   If the fraction comes out low, consider requesting bse_high.
+6. If the network is confident but the fraction is far from that of similar training regions (given in
+   the metadata), suspect a confident error and request another view.
+7. Agreement between bse_low and bse_high is weak evidence: same contrast mechanism, same segmenter, so
+   they often fail together under shift. Look for smooth, sharply outlined regions left unmasked (or
+   masked texture): that pattern indicates a systematic segmentation error that a second BSE view will not fix.
 Be concise. Do not request views you will not use. Always finish with `decide`."""
 
 TOOLS = [
@@ -88,6 +109,7 @@ def look_png(session, view):
     m = prob > 0.5
     edge = m ^ np.roll(m, 1, 0) | m ^ np.roll(m, 1, 1)
     ov = np.stack([g, g, g], -1)
+    ov[m] = 0.6 * ov[m] + 0.4 * np.array([1.0, 0.15, 0.15])  # carburo predicho = tinte rojo
     ov[edge] = [1.0, 0.1, 0.1]
     npz = np.load(session._cache_dir / f"{session.train_tag}__{session.roi}__{view}.npz")
     std = np.clip(npz["std"].astype(np.float32) / 0.5, 0, 1)
@@ -127,21 +149,23 @@ class EpisodeLog:
     error: str | None = None
 
 
-def episode_prompt(ep, cfg: AgentConfig, cost_unit):
+def episode_prompt(ep, cfg: AgentConfig, cost_unit, context=None):
     views = {v: {"dwell_us": round(d["dwell_s"] * 1e6, 3),
                  "cost_in_C": round(d["dwell_s"] * 1e6 * 512 * 512 / cost_unit, 4)} for v, d in ep["views"].items()}
     meta = {"available_views": views, "lambda": cfg.lam, "budget": "unlimited"}
     if not cfg.no_metadata:
         meta.update({"specimen_state": ep["specimen"], "etching": ep["etching"], "region_kind": ep["kind"],
                      "microscope": ep["sem"], "accelerating_voltage_kV": ep["kv"] / 1000})
+        meta.update(context or {})
     return ("New episode. Metadata:\n" + json.dumps(meta, indent=1) +
             "\nStart by acquiring and segmenting bse_low, then decide.")
 
 
-def run_episode(client, session, ep, cfg: AgentConfig, p_ok_fn, cost_unit, literature):
-    """Bucle manual de tool use. Devuelve (decisión, log)."""
+def run_episode(client, session, ep, cfg: AgentConfig, p_ok_fn, cost_unit, literature, context=None):
+    """Bucle manual de tool use. Devuelve (decisión, log). `context`: metadatos derivados SOLO de
+    especímenes de entrenamiento (condiciones del segmentador, fracciones de regiones parecidas)."""
     log = EpisodeLog(ep["roi"])
-    messages = [{"role": "user", "content": episode_prompt(ep, cfg, cost_unit)}]
+    messages = [{"role": "user", "content": episode_prompt(ep, cfg, cost_unit, context)}]
     tools = cfg.tools()
     first_frac = {}
     for _ in range(MAX_TURNS):
@@ -200,7 +224,7 @@ def _exec(name, inp, session, ep, p_ok_fn, first_frac, literature):
             raise ValueError("segment the view before looking at it")
         return [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
                                              "data": look_png(session, inp["view"])}},
-                {"type": "text", "text": "Panels: raw tile | red = predicted carbide boundary | ensemble std (blue low, orange high)."}]
+                {"type": "text", "text": f"Panels: raw tile | predicted carbide tinted red (fraction {session._seg[inp['view']]['fraction']:.3f}) | ensemble std (blue low, orange high)."}]
     if name == "literature":
         return literature(inp["query"])
     if name == "decide":

@@ -335,3 +335,27 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 
 - Lectura: **combinar la vista buena (bse_high) con el calibrador solo como puerta de abstención** gana a always_high y a las reglas pre-registradas en shifted, con los dos segmentadores y en todo el rango 0.2-2/3. Lo que fallaba de la calibrated_rule era sobre todo la elección de vista (priors pesimistas), no la puerta. Con t = 2/3, que no tiene nada ajustado, sigue ganando en shifted. **Pero es post hoc**: la idea salió de mirar test. Si el agente LLM no supera esta curva, la conclusión honesta será que una regla simple de dos pasos basta.
 - Para el reporte del agente: se comparará con el criterio pre-registrado (máx de las reglas pre-registradas) y, por separado y con la etiqueta post hoc, con high_gate@2/3.
+
+### 2026-12-16 ~10:30 · Reglas de experto en el prompt + ensayo del prompt sin API (NO es resultado)
+- **Reglas de experto de Jesús** añadidas al SYSTEM (`agent/agent.py`) como reglas 1-6, tal cual, traducidas al inglés como el resto del prompt. Avisos honestos:
+  - **Regla 2 (VEGA3 = ruido → abstenerse):** el ruido del VEGA3 ya se había visto en dev con el mock (entrada de 01:40), pero la idea de que abstenerse allí paga vino de **mirar resultados de test** (el VEGA3 en shifted). Es una posible contaminación leve del prompt con test. La ablación natural (quitar la regla 2) se puede correr si sobra presupuesto.
+  - **Regla 4 (Vilella → no usar SE) contradice los datos cross-fit de este segmentador** (subset_v1, solo especímenes de entrenamiento). Porcentaje dentro de 5 pp: se_high 77 % con Vilella frente a 66 % con Nital. En Q980_0h_WC y Q980_9h_AC, se_high es la **mejor** vista (90 % y 87 %, frente a 82 % y 78 % de bse_high). La regla vale para umbralizar intensidades (ver d' en la entrada de exploración), pero el U-Net aprende de los bordes. **La mantengo, pero añado al prompt que, si una heurística choca con `crossfit_view_accuracy`, prevalece la medida.** Pendiente de que Jesús lo confirme.
+  - Regla 6 ("fracción muy distinta de muestras parecidas"): para que sea aplicable, el contexto ahora incluye `similar_training_regions`, las fracciones de referencia de las 4 teselas de regiones con el mismo ataque y tipo en los especímenes de ENTRENAMIENTO del segmentador. Son etiquetas de entrenamiento, y el código asserta que el espécimen del episodio no está entre ellos. Varían mucho entre teselas (0.00-0.71), así que es un prior débil.
+- **Nuevo `agent/context.py`**, contexto derivado solo de entrenamiento: `segmenter_training_conditions` (necesario para la regla 1), `similar_training_regions` y `crossfit_view_accuracy` (la tasa cross-fit de acierto por vista en ese SEM y kV, con n). Es **la misma señal que usa la calibrated_rule** para elegir vista, así que la comparación es justa. Con `--no-metadata` no se pasa nada de contexto.
+- **Ensayo (`eval/rehearse.py`)**: hice de agente en los episodios dev 0-3, con exactamente el prompt, las herramientas y las imágenes del agente real. La referencia solo se revela después de decidir (`--reveal`).
+
+| ep | condición | mi decisión | resultado |
+|---|---|---|---|
+| 0 | AsCast Nital Overview, Zeiss 10 kV | bse_low P(ok)=0.57 → pido bse_high (P=0.84, std 1.6 pp) → acepto 0.377 | error 1.35 pp ✓ |
+| 1 | Q980_9h_AC Vilella Detail, VEGA3 10 kV | ruido, P=0.09 → me abstengo | ref = 0.00; bse_low (0.03) habría acertado por suerte; bse_high habría fallado (5.3 pp) |
+| 2 | Q980_9h_AC Vilella Overview, PFIB 5 kV | P=0.73 pero kV no visto → pido bse_high: coincide (Δ 0.27 pp, IoU 0.92, P=0.88) → acepto 0.205 | **error 7.5 pp ✗: wrong stop confiado** |
+| 3 | AsCast Nital Detail, VEGA3 5 kV | ruido, f = 0.95 absurda → me abstengo | ref = 0.67 ✓ (bse_high también falla: 0.91) |
+
+- **Dónde razoné mal o me faltó información, y qué cambié:**
+  1. **El contorno rojo de `look` engaña:** con f = 0.95 (ep. 3) dibujaba los *huecos* y parecía una máscara pequeña. No sabía de qué lado estaba el carburo. → Ahora el carburo predicho se tiñe de rojo y el texto da la fracción. Con el relleno, el fallo del ep. 2 se ve: regiones lisas y claras con forma de carburo quedan sin máscara.
+  2. **Tomé el acuerdo bse_low/bse_high como confirmación (ep. 2).** Es evidencia débil: mismo mecanismo de contraste y mismo segmentador. → Añadida la regla 7: el acuerdo entre las dos BSE es débil; busca regiones lisas bien delimitadas sin máscara.
+  3. **No sabía qué vista suele funcionar en cada microscopio y kV**, y pedí bse_high por costumbre. El mock (la lógica de calibrated_rule) acertó el ep. 2 con se_low (1.8 pp) gracias a esas tasas. → Añadida `crossfit_view_accuracy`.
+  4. **Unidades:** `fraction_std` = 0.038 se lee mal (es 3.8 pp). → Unidades explicadas en el prompt.
+  5. La regla 1 no se podía aplicar sin saber las condiciones de entrenamiento. → Añadidas al contexto.
+- Prueba de humo con el mock: funciona de principio a fin, también con `--no-metadata`.
+- Mi utilidad@0.1 en estos 4 episodios: ≈ −0.32 (always_high habría sacado ≈ −1.3). Con n = 4 y dev, **no significa nada y no se reporta**.

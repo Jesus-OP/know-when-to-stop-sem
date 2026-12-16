@@ -103,6 +103,9 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 | U-Net subset_v1 · always bse_high | — | 1,34 | 1,00 | 0,00 | 10 905 190 | 26× coste |
 | U-Net · random bse_high (20 semillas) | 0,25 / 0,5 / 0,75 | 2,03 / 1,76 / 1,60 | 1,00 | 0,00 | 3,0 M / 5,7 M / 8,3 M | |
 | rule_policy@λ (todos los λ) | — | 2,37 | 1,00 | 0,00 | 515 550 | ≈ always_low |
+| **U-Net full_v1 · always bse_low** | — | **1,81** | 1,00 | 0,00 | 419 430 | dataset completo sin el held-out |
+| U-Net full_v1 · always bse_high | — | 1,25 | 1,00 | 0,00 | 10 905 190 | |
+| rule_policy@0.1 (full_v1) | — | 1,40 | 0,75 | 0,00 | 515 550 | se abstiene sin necesidad |
 
 ## Registro
 
@@ -298,3 +301,22 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
   - Solapamiento de niveles de gris entre carburo y matriz (Gercek et al. 2025, arXiv:2511.11485).
   - Para los **rangos de fracción de carburo eutéctico en HCCI no encontré una fuente específica**, así que la caché lo dice explícitamente y no se inventa un prior.
 - Decisiones que pueden cambiar, y que medirá la ablación `no_literature`: desconfiar del segmentador en microscopios o kV distintos de los de entrenamiento (Goetz), preferir BSE a kV alto frente a bajo (Aoyama) y sospechar falsos positivos en Q980 (Guitar). Que la literatura ayude a decidir se medirá comparando las decisiones con y sin `literature`, no contando búsquedas.
+
+### 2026-12-16 ~06:00 · full_v1 entrenado y evaluado (estándar y cambio de dominio)
+- Pipeline `bash eval/pipeline_full_v1.sh`: los 30 modelos (unos 7-13 min cada uno, compartiendo GPU), después `seg/evaluate.py`, `eval/run_policies.py`, `eval/ds_segment.py` y `eval/ds_policies.py`. Imágenes extra por fold listadas en `results/inventory/extra_images_by_fold.csv` (482-486).
+- **Evaluación estándar del starter (resultado principal):** MAE con bse_low **1.81 pp** (subset_v1: 2.37) y con bse_high 1.25 (1.34). Por vista: se_high 2.74 y se_low 4.41. ROIs ≤ 5 pp: 12/12 en BSE y 9/12 en SE. Spearman std-error: 0.58 en cross-fit y 0.55 en test. La rule_policy@0.1 se abstiene en el 25 % sin necesidad (MAE 1.40 en los aceptados, 0 wrong stops), así que en utilidad queda por debajo de always_low.
+- **Cambio de dominio (utilidad@0.1, macro):**
+
+| conjunto | always_low | always_high | rule_policy@0.1 | calibrated_rule@0.1 | random_matched@0.1 | oracle |
+|---|---:|---:|---:|---:|---:|---:|
+| starter_tiles | +0.62 (ws 12 %) | **+0.90** | +0.62 | +0.40 (ws 17 %) | +0.50 | +0.93 |
+| shifted | +0.11 (MAE 5.1, ws 29 %) | **+0.38** | +0.35 | +0.13 (cob. 0.89, ws 23 %) | +0.13 | +0.74 |
+| llm_subset | −0.01 | **+0.51** | +0.28 | −0.03 | +0.03 | +0.87 |
+
+- Lectura honesta:
+  1. **El dataset completo sirve como mitigación del cambio de instrumento:** en shifted, el MAE con bse_low baja de 12.2 a 5.1 pp y los wrong stops del 43 % al 29 %.
+  2. **La calibrated_rule no es robusta.** Con subset_v1 es demasiado prudente; con full_v1, demasiado confiada. Su calibrador se ajusta con modelos de un solo espécimen, cuyo error no se parece al del modelo de dos especímenes. Es un hallazgo en sí mismo: **calibrar la confianza entre especímenes con 3 especímenes no transfiere**, que es justo lo que el README del reto pide estudiar.
+  3. **always_high es el control más difícil de batir** en casi todos los conjuntos y con los dos segmentadores. Solo la calibrated_rule con subset_v1 en starter_tiles lo supera (+0.81 frente a +0.77).
+  4. Para el agente: el listón real es always_high en llm_subset (+0.44 con subset_v1 y +0.51 con full_v1). Hay margen hasta el oráculo (+0.80 / +0.87).
+- Figuras: `figures/domain_shift_full_v1.png` y `figures/domain_shift_subset_v1.png`.
+- **Pendiente:** ejecutar el agente LLM. Necesita `ANTHROPIC_API_KEY`; el `/login` de Claude Code no crea una clave de API para el SDK.

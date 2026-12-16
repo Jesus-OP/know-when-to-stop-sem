@@ -287,3 +287,14 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
   4. **Por microscopio (shifted, U@0.1):** en el VEGA3 la calibrated_rule casi siempre se abstiene (cobertura 16-22 %) y saca ≈ 0, frente a −1.49 de always_high a 5 kV. Ahí "sabe parar". En los Helios y en el Zeiss a 20 kV es demasiado prudente: Helios NanoLab a 20 kV da +0.11 frente a +0.65 de always_high, y PFIB a 20 kV da −0.01 frente a +0.49. La rule_policy también falla, pero de otra forma.
 - **Para el agente** (criterio pre-registrado: superar a máx(calibrated, rule_policy)@0.1 = +0.34 en llm_subset): debe también superar a always_high (+0.44) para que el resultado signifique algo. Lo diré así aunque el pre-registro solo nombre las reglas. Hay un hueco claro: abstenerse donde la imagen es ruido (VEGA3) y aceptar donde la imagen se ve bien aunque el calibrador pesimista dude.
 - **No he cambiado ninguna regla tras ver esto.** Una regla recalibrada post hoc (por ejemplo, con un umbral menor de 2/3 o un calibrador ajustado de otra forma) solo podría reportarse como análisis post hoc separado.
+
+### 2026-12-16 ~04:00 · Literatura vía Valency (MCP conectado en la sesión)
+- Valency quedó accesible en esta sesión de Claude Code a través del conector de claude.ai. Hice 4 consultas `semantic_search_papers`; las consultas solo contienen términos científicos, sin datos del proyecto ni personales.
+- `agent/literature_cache.json` contiene notas **parafraseadas solo de los abstracts**, cada una con su cita:
+  - Contraste BSE frente a kV (Aoyama et al. 2016, doi:10.1093/jmicro/dfv026): a más kV, más contraste Z; a bajo kV dominan la canalización y la topografía.
+  - Contraste BSE por densidad de defectos (Sato et al. 2016, doi:10.1093/jmicro/dfv022).
+  - **Carburos secundarios en HCCI desestabilizada a 980 °C** (Guitar et al. 2023, Sci. Rep., doi:10.1038/s41598-023-36364-1, del grupo de Mücklich, el mismo que el del dataset; Wiengmoon 2021; Xiong 2024).
+  - **Transferencia de segmentadores entre ataques y modalidades** (Goetz et al. 2021, arXiv:2107.13841, también del grupo de Mücklich y Müller): el mIoU cae de 82 % a 61 % y a 50 % sin adaptación de dominio.
+  - Solapamiento de niveles de gris entre carburo y matriz (Gercek et al. 2025, arXiv:2511.11485).
+  - Para los **rangos de fracción de carburo eutéctico en HCCI no encontré una fuente específica**, así que la caché lo dice explícitamente y no se inventa un prior.
+- Decisiones que pueden cambiar, y que medirá la ablación `no_literature`: desconfiar del segmentador en microscopios o kV distintos de los de entrenamiento (Goetz), preferir BSE a kV alto frente a bajo (Aoyama) y sospechar falsos positivos en Q980 (Guitar). Que la literatura ayude a decidir se medirá comparando las decisiones con y sin `literature`, no contando búsquedas.

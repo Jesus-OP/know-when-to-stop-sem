@@ -124,7 +124,18 @@ The first design session failed on the client, before sending anything: the SDK 
 
 ## 9. Note on the English translation (2026-12-16, after all evaluations)
 - This document, the lab notebook, comments, docstrings, printed messages and figure labels were translated from Spanish to English before publishing the repository. The Spanish originals of this pre-registration and of the lab notebook are kept verbatim in `docs/original_es/`.
-- Translating comments changes the sha256 of files frozen in §7 and §8. **The frozen versions are the ones in the commits named there:** 57dcf7d for the agent, 8c7eacb and 1d4f3cd for round 2. Every reported run used those versions.
+- Translating comments changes the sha256 of files frozen in §7 and §8. **The frozen versions are the ones in the commits named there:** a8ea68c for the agent, 674ec1b and 881f3f8 for round 2. Every reported run used those versions.
 - **Code behaviour did not change.** For every translated Python file, the syntax tree with string literals masked is identical before and after.
   - In `agent/agent.py`, `agent/env.py`, `agent/context.py`, `eval/round2/design_policy.py` and `eval/round2/sandbox_runner.py`, only comments and docstrings were translated. Every other string is byte-identical, so the text a model sees is unchanged.
   - Two cost-scenario labels in `eval/estimate_cost.py` were renamed (bajo/típico/alto → low/typical/high), and one figure title was wrapped onto two lines.
+
+## 10. Note on the history rewrite (2026-12-16, after publication)
+On the same day the repository was published, its history was rewritten to remove one file, `CLAUDE.md` (local assistant instructions), from every commit (`git filter-branch --index-filter 'git rm --cached --ignore-unmatch CLAUDE.md'`). No other file and no commit content changed: commit messages, dates, order and every other file are identical. Only commit IDs changed. The references in this document and in the lab notebook were updated; the Spanish originals in `docs/original_es/` keep the old IDs verbatim. The file sha256 hashes in §7-§8 are content hashes and are unaffected.
+
+| old commit | new commit |
+|---|---|
+| `57dcf7d` | `a8ea68c` |
+| `8c7eacb` | `674ec1b` |
+| `1d4f3cd` | `881f3f8` |
+| `3996cb3` | `6c0ecd7` |
+| `505cc2e` | `eaf533e` |

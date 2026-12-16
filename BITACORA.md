@@ -418,7 +418,7 @@ DTMicroscope via MCP: I don't recommend it. It requires university login, it's a
 ### 2026-12-16 ~15:00 · API credits: the key is read from a file outside the repo
 - Instruction from Jesús: the key is in `D:\Proyectos\anthropic_key.txt`, outside the repo. The scripts read it only when they run; it is never printed, never copied into the project and not exported in the Claude session.
 - New `agent/keyfile.py`. `make_client()` reads the file only when creating the client and passes the key to the SDK as `api_key=`, without touching `os.environ`. It rejects a key file that is inside the repo. If `ANTHROPIC_API_KEY` existed in the environment, it would take priority, although I don't use it. It is used by `AnthropicClient`, `estimate_cost.py --exact` and `run_campaign.py`, the latter to check that the key exists. CLAUDE.md and README updated. I have not read or displayed the contents of the file: I have only checked that it exists.
-- Tasks 1 (post hoc rule) and 2 (expert rules in the prompt) of the new list **were already done** in the 09:30 and 10:30 entries (commits 505cc2e and 3996cb3). I am not repeating them.
+- Tasks 1 (post hoc rule) and 2 (expert rules in the prompt) of the new list **were already done** in the 09:30 and 10:30 entries (commits eaf533e and 6c0ecd7). I am not repeating them.
 - **Cost estimate with real token counting** (`python eval/estimate_cost.py --exact`): prefix of 3 011 tokens (2.53 characters/token; I had previously assumed 3.0).
   - **dev with Sonnet ×1 (24 episodes): 0.42 / 1.19 / 3.33 USD** (low / typical / high).
   - **Each test configuration with Opus ×3 (144 episodes): 5.1 / 14.3 / 40.0 USD.**
@@ -443,7 +443,7 @@ DTMicroscope via MCP: I don't recommend it. It requires university login, it's a
 - **Frozen**: hashes and test plan in `eval/PREREG_domain_shift.md` §7. Decision: also launch the secondary ones (`--optional`), because they fit comfortably within the 100 USD cap.
 
 ### 2026-12-16 ~19:00 · AGENT RESULT ON TEST (pre-registered, reported as is)
-- Command: `python eval/run_campaign.py --optional --max-usd 100`. The dev gate passed (0/24 errors). **Total measured spend: 26.85 USD**: dev 0.42 + Opus 5.8 / 4.4 / 5.8 / 3.7 + full_v1 4.9 + Sonnet 1.8. There were 0 errors and 0 refusals, and `served_models` = always the requested model, with no fallbacks. The frozen files (`agent/`, `eval/run_agent.py`) have not changed since commit 57dcf7d (empty `git diff`).
+- Command: `python eval/run_campaign.py --optional --max-usd 100`. The dev gate passed (0/24 errors). **Total measured spend: 26.85 USD**: dev 0.42 + Opus 5.8 / 4.4 / 5.8 / 3.7 + full_v1 4.9 + Sonnet 1.8. There were 0 errors and 0 refusals, and `served_models` = always the requested model, with no fallbacks. The frozen files (`agent/`, `eval/run_agent.py`) have not changed since commit a8ea68c (empty `git diff`).
 - **llm_subset, U@0.1, macro per specimen; mean [min, max] over 3 repetitions:**
 
 | run | U@0.1 | coverage | MAE accepted | wrong stops | cost (C) | change vs full |
@@ -566,3 +566,9 @@ README (new section "Round 2"), `docs/SUMMARY.md` (section 4 and conclusions) an
 
 ## 2026-12-16 ~20:15 · CLAUDE.md removed from the public repo
 At the user's request, `CLAUDE.md` (local assistant instructions) is no longer tracked and is now in `.gitignore`. The local file is unchanged. It still exists in older commits, because the history was not rewritten.
+
+## 2026-12-16 ~20:30 · History rewritten to remove CLAUDE.md
+- With the user's agreement, `CLAUDE.md` was removed from every commit with `git filter-branch --index-filter`, then pushed with a force push.
+- Before the rewrite, a full backup bundle was saved outside the repo (`D:\Proyectos\MicHackaton-3.19_backup_before_rewrite.bundle`).
+- Checks: same 37 commits, with the same messages, dates and order, and no commit in `main` touches `CLAUDE.md`.
+- Commit references in this lab notebook and in the pre-registration were updated (old → new table in PREREG §10, full map in `docs/original_es/commit_id_map.txt`). The Spanish originals keep the old IDs verbatim.

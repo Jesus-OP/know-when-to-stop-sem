@@ -392,3 +392,19 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 | opcionales (full_v1 Opus ×3 + Sonnet ×3) | 288 | 7.2 | 20.8 | 58.9 |
 
   - El coste lo domina la **salida** (razonamiento con effort medium). La mayor incertidumbre es cuánto razona Opus por turno. Tras los primeros episodios de dev, el gasto medido calibra la estimación. Con `--max-usd 100` el tramo alto no se completaría: habría que bajar a `--effort low` o recortar ablaciones (no_metadata primero).
+
+### 2026-12-16 ~13:00 · Análisis de errores: fallo confiado y surcos de Nital (descriptivo)
+- `python eval/error_analysis.py` → `figures/error_confident.png`, `figures/error_nital_grooves.png` y `results/exploration/error_analysis.json`. Las etiquetas se usan solo para describir fallos ya ocurridos; no se ajusta nada.
+- **A) Fallo confiado** (evaluación estándar, cross-fit): el modelo entrenado solo con AsCast, sobre Q980_9h_AC_Overview_Nital en se_low.
+  - Predice f = 0.0003 frente a la referencia 0.209: **error de 20.8 pp con std de 0.02 pp** y uncertain_px = 0.05 %.
+  - Los 5 miembros dan entre 0.0000 y 0.0005: **fallan todos igual**, así que la std del ensemble no lo puede detectar. Es un fallo de dominio compartido (SE low de un estado tratado visto por modelos que solo vieron AsCast), no ruido entre semillas.
+  - En la misma región, bse_low da 0.145 (std 3.2 pp, error 6.3).
+  - **Señales sin etiquetas que sí lo delatan:** (1) la discrepancia con bse_low, 14.5 pp; (2) una fracción ≈ 0 en una región Overview, cuyas regiones parecidas de entrenamiento valen 0.09-0.31. Son exactamente lo que miden `compare_views` y las reglas 6 y 7 del prompt, y la característica `agree_first` de la logística.
+  - En la figura de dispersión std–error (todas las predicciones de subset_v1) es el único punto con error > 5 pp y std < 0.5 pp. La correlación general se mantiene: los errores grandes vienen con std ≳ 1.5 pp, sobre todo en SE.
+- **B) Surcos de Nital** (AsCast_Detail_Nital, el fold del held-out AsCast): umbral "fitted" del starter, ajustado en Q980, frente al U-Net subset_v1 del fold.
+  - bse_high: el umbral da f = 0.12 frente a la referencia 0.62 (**error de 50 pp**); el U-Net, 0.62 (**0.3 pp**).
+  - se_high: el umbral da 0.48 (14 pp de error); el U-Net, 0.66 (3.5 pp).
+  - **Corrección de la entrada de exploración (2026-12-15).** Allí escribí que "un umbral global en BSE confunde surco con carburo y falla unos 50 pp". Medido ahora, **el error es casi todo carburo perdido, no surcos tomados por carburo**: falsos negativos en el 53 % de la imagen y falsos positivos en el 2.8 %.
+  - El mecanismo: la banda negra del surco y los bordes ocupan el extremo oscuro tras la normalización 1-99 %. El carburo, gris medio y fase continua (62 %), queda por encima del umbral 0.55, calibrado en Q980, donde el carburo es la fase minoritaria y oscura. Los píxeles de surco (proxy: < percentil 5 en una franja de 6 px junto al borde, fuera del carburo) son pocos (0.4 %); el umbral los marca todos como carburo, y el U-Net el 66 % en BSE y el 9 % en SE.
+  - Lectura: la confusión con los surcos existe, pero es un efecto de segundo orden en el área. Lo que rompe el umbral es el **cambio de fracción y fase continua entre estados**, que el U-Net resuelve por forma y textura.
+- Implicación para el agente: la regla 3 del experto (las zonas negras alargadas en SE con Nital pueden ser surcos) es correcta como descripción, pero su efecto en el área es pequeño con el U-Net. Los datos cross-fit de subset_v1 (solo entrenamiento) muestran SE peor con Nital que con Vilella (se_high: 66 % frente a 77 % dentro de 5 pp), lo que encaja con la dirección de la regla.

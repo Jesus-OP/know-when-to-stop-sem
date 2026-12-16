@@ -56,6 +56,16 @@ def build():
         llm.add(g[(g["sem"] == sem) & (g["kv"] == kv)]["roi"].item())
     for e in episodes:
         e["llm_subset"] = e["roi"] in llm
+    # Ronda 2 (pre-registrada el 2026-12-16, PREREG §8): por cada (región, tesela), UNA condición shifted
+    # distinta de la del llm_subset, al azar con semilla 2. Se añade después; no altera llm_subset.
+    rng2 = np.random.default_rng(2)
+    r2 = set()
+    for (region, tile), g in df[(df.stratum == "shifted") & (~df["roi"].isin(llm))].groupby(["region", "tile"]):
+        conds = sorted(set(zip(g["sem"], g["kv"])))
+        sem, kv = conds[int(rng2.integers(len(conds)))]
+        r2.add(g[(g["sem"] == sem) & (g["kv"] == kv)]["roi"].item())
+    for e in episodes:
+        e["round2_subset"] = e["roi"] in r2
     return episodes
 
 
@@ -67,4 +77,7 @@ if __name__ == "__main__":
     df = pd.DataFrame(eps)
     print(len(df), "episodios;", df.groupby("stratum").size().to_dict(), "; llm_subset", int(df.llm_subset.sum()))
     print(df[df["llm_subset"]].groupby(["sem", "kv"]).size())
+    print("round2_subset", int(df.round2_subset.sum()), "; solapamiento con llm_subset",
+          int((df.round2_subset & df.llm_subset).sum()))
+    print(df[df["round2_subset"]].groupby(["sem", "kv"]).size())
     print(df.groupby(["specimen", "stratum"]).size().unstack())

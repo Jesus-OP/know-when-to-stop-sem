@@ -476,3 +476,19 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - Trazas de ejemplo elegidas por regla fija (primer episodio, primer wrong stop y primera abstención de rep0): `eval/agent_traces.py` → `results/agent/subset_v1/test/claude-opus-5-5__lam0.1__full/example_traces.md`. El primer episodio es un buen ejemplo genuino: a 5 kV, el agente descarta bse_low porque "contó los bordes de surco como carburo", compra SE (cross-fit 0.97) y acepta con un error de 3.4 pp.
 - Figuras: `figures/agent_subset_v1.png` y `figures/agent_full_v1.png`.
 - No se retoca nada tras ver test. Cualquier mejora (por ejemplo, suavizar la regla 1 cuando la vista de alta precisión cross-fit coincide) sería post hoc.
+
+---
+
+## 2026-12-16 ~17:00 · RONDA 2 PRE-REGISTRADA Y CONGELADA (sin evaluar nada sobre ella)
+**Qué:** segunda ronda con 48 episodios shifted nuevos (`round2_subset`, semilla 2, sin solapamiento con `llm_subset`), decidida tras la ronda 1 para probar las ideas 1 (Claude diseña la regla en código) y 3 (Valency medible: brazos con y sin notas de literatura). La idea 2 (híbrido) se descarta porque nació de ver test. La ronda 1 sigue siendo el resultado declarado. Detalle completo en `eval/PREREG_domain_shift.md` §8.
+**Cambios:**
+- `eval/ds_manifest.py` añade `round2_subset`. Se comprobó que el resto del manifiesto queda idéntico.
+- `eval/run_agent.py` acepta `--split round2`.
+- Nuevos: `eval/round2/{design_policy.py, sandbox_runner.py, eval_round2.py}`.
+**Decisiones:**
+- **Diseña Claude por la API en sesiones limpias, no yo**, porque esta sesión ya vio la ronda 1. El prompt es neutral y está congelado por hash.
+- El diseñador solo ve datos cross-fit de los 2 especímenes de entrenamiento del fold. Evalúa sus borradores con validación cruzada entre ellos y nunca ve el held-out.
+- 3 diseños × 2 brazos × 3 folds = 18 sesiones de Opus 5.5 (effort medium, como el agente). Tope de 30 USD.
+- **Lo que ya se ha visto se declara:** agregados de shifted (que incluyen estos 48), segmentaciones sin etiquetas y `high_gate`. `high_gate@2/3` pasa a ser confirmatoria.
+**Validación del evaluador** (en la ronda 1, sin tocar la ronda 2): una política de código always_high da +0.44, y las referencias reproducen la ronda 1 (+0.44 / +0.49 / agente Sonnet +0.41).
+**Siguiente:** lanzar los 18 diseños y el agente Sonnet ×3, versionar los diseños, evaluar una vez y, en paralelo, escribir el resumen de 1-2 páginas.

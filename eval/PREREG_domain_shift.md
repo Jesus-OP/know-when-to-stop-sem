@@ -65,3 +65,56 @@ No se cambiarán la tolerancia, el objetivo, la rejilla, las semillas, el estrat
   - (b) always_high: +0.44 / +0.51;
   - (c) high_gate@2/3, **POST HOC, diseñada tras ver test**: +0.49 / +0.53.
 - El resultado se reporta tal cual salga. No se retoca el prompt tras ver test.
+
+## 8. Adenda · Ronda 2 (2026-12-16 ~17:00, antes de cualquier evaluación sobre `round2_subset`)
+**Jerarquía:** la ronda 1 (§7, agente en `llm_subset`) sigue siendo el resultado declarado de la extensión, y la evaluación estándar del starter (§0) sigue siendo el principal. La ronda 2 es una confirmación secundaria sobre episodios nuevos y no sustituye a nada.
+
+### 8.1 Conjunto
+- `round2_subset` (`eval/ds_manifest.py`): por cada (región, tesela), UNA condición shifted distinta de la del `llm_subset`, elegida al azar con **semilla 2**. Son 48 episodios, 16 por espécimen, sin solapamiento con `llm_subset`. El resto del manifiesto queda idéntico (comprobado campo a campo).
+- Distribución por condición: PFIB 5/10/20 kV = 2/3/5; NanoLab 5/20 kV = 3/8; VEGA3 5/10/20 kV = 4/4/5; Zeiss 5/10/20 kV = 5/5/4.
+- Segmentador: solo `subset_v1` (cambio de instrumento real). `full_v1` no entra en la ronda 2. λ = 0.1, macro por espécimen, tolerancia de 5 pp, utilidad +1/−2/0.
+
+### 8.2 Lo que ya se ha visto (declarado)
+1. **Agregados de las políticas sin LLM sobre todo `shifted`** (496 episodios, incluidos estos 48), del §4/§7 y sus figuras; también los agregados de `high_gate` en `shifted`. No se han mirado nunca los resultados restringidos a estos 48 episodios.
+2. **Segmentaciones de test** (`seg_test.csv`, sin etiquetas) de todos los episodios, calculadas para las reglas. El análisis de errores no miró ninguno de estos 48 episodios (comprobado por ROI).
+3. **Quien escribe el arnés (Claude Code en la sesión del proyecto) ha visto los resultados de la ronda 1.** Mitigaciones:
+   - la política la diseña Claude **por la API en sesiones limpias**, sin acceso a esta conversación ni a resultados de test;
+   - el prompt del diseñador es neutral (no menciona resultados, microscopios problemáticos ni reglas de la ronda 1) y queda congelado por hash;
+   - el diseñador solo ve datos de entrenamiento del fold.
+   El riesgo residual es que el texto neutral del prompt refleje de forma inconsciente lo aprendido; se declara.
+4. `high_gate@2/3` se diseñó tras ver la ronda 1. En la ronda 2 queda **fijada de antemano** (umbral 2/3, logística pre-registrada del fold) y se evalúa como confirmatoria.
+
+### 8.3 Ideas evaluadas
+- **Idea 1 · Claude diseña la regla** (`eval/round2/design_policy.py`):
+  - Por cada fold, Claude Opus 5.5 (effort medium, thinking adaptativo) recibe solo los episodios cross-fit de los dos especímenes de entrenamiento: modelo de un espécimen → episodios del otro, con referencias.
+  - Escribe `fit(train)` y `act(state, episode, observe)` en Python determinista.
+  - Herramientas: `analyze` (≤ 8 llamadas), `evaluate_policy` (≤ 6; validación cruzada entre los dos especímenes de entrenamiento, con always_low y always_high de referencia) y `submit_policy`. Máximo de 20 turnos.
+  - Si no envía, se usa el último código evaluado; si no hay ninguno, se abstiene siempre. Se reporta.
+  - El código se ejecuta en un proceso aparte (`sandbox_runner.py`).
+- **Idea 3 · Valency medible**: brazo `lit` (con las notas de literatura de Valency congeladas antes de la ronda 1, `agent/literature_cache.json` sha256 748b86d7…; no se hacen búsquedas nuevas) frente al brazo `nolit` (mismo prompt sin notas). En `lit` el diseñador declara qué notas moldearon qué regla.
+- **3 diseños independientes** por brazo y fold (rep 0-2): 18 sesiones. El diseño k de un brazo = sus 3 folds (rep k).
+- **Idea 2 (agente híbrido): descartada**, porque nació de ver test.
+- **Referencia:** el agente congelado de la ronda 1 (mismos hashes de §7 para `agent/agent.py`, `agent/context.py` y `literature_cache.json`) con Sonnet 5.5 ×3 en `round2_subset` (`python eval/run_agent.py --split round2 --model claude-sonnet-5-5 --reps 3`). `run_agent.py` solo cambia para aceptar `--split round2`.
+
+### 8.4 Hipótesis y criterios (U@0.1 en `round2_subset`, macro por espécimen)
+- **H1 (idea 1, principal de la ronda 2):** la media de los 3 diseños `lit` supera a `always_high` **y** a máx(calibrated_rule@0.1, rule_policy@0.1). Se reporta también si el peor de los 3 diseños supera a `always_high` (robustez). Los mismos criterios se reportan para `nolit`.
+- **H2 (idea 3, Valency):** diferencia de medias `lit` − `nolit`, con los rangos de ambos brazos. Solo se afirmará que la literatura ayudó a decidir si: (a) la diferencia es > +0.05, (b) el mínimo de `lit` ≥ la media de `nolit`, y (c) los diseños `lit` declaran notas usadas en reglas concretas. Si no, se reporta como "sin evidencia de aporte".
+- **H3 (confirmatoria):** `high_gate@2/3` > `always_high`.
+- **Referencias:** always_low, oracle_view, training_mean, random_up@0.5 y random_matched@0.1 (semillas 0-19, distribución completa), calibrated_rule@0.1, rule_policy@0.1 y el agente congelado (Sonnet ×3, media [mín, máx]).
+- Dependencia: 48 episodios correlacionados y 3 especímenes. Sin tests de significación por episodio.
+
+### 8.5 Orden y presupuesto
+1. Este commit congela el conjunto, el arnés, el prompt del diseñador y el evaluador.
+2. Se ejecutan los 18 diseños (solo datos de entrenamiento) y el agente congelado. Los diseños se versionan (commit con los `policy.py`) **antes** de ejecutar `eval/round2/eval_round2.py`.
+3. Se evalúa una sola vez y se reporta tal cual. No se itera sobre `round2_subset`.
+- Presupuesto: estimación de ~0.5-1.5 USD por sesión de diseño (~10-25 USD) más ~2.5 USD del agente Sonnet. Tope de 30 USD para la ronda 2.
+- Validación del evaluador (antes de congelar, en la ronda 1, sin tocar `round2_subset`): una política de código "always_high" reproduce exactamente +0.44, y las referencias reproducen la ronda 1 (always_high +0.44, high_gate@2/3 +0.49, agente Sonnet +0.41).
+
+### 8.6 Archivos congelados (sha256)
+- `eval/round2/design_policy.py` 30fe831ad79f22eaf1470deaf40dd5553253f01368f059a7d6686f5c01343c2e
+- `eval/round2/sandbox_runner.py` 9fc08a1a34bda6518c2940e49aac51722e78b215694ef83344ec7bd958224a19
+- `eval/round2/eval_round2.py` 2b37e5534e27a1d7b8da3e0abe9ad4f3f309cd2776328088cce2969dfcef4530
+- `eval/ds_manifest.py` ad1c19f96fbfea92f33b163ef6967b32861ec69f5dfc65e053b8797d6c63ce8b
+- `eval/run_agent.py` 52e504e5afbb78e587d4a6f851580eecfbd3fd97cc756e2d6137bd2852d01502
+- `results/domain_shift/manifest.json` aafa0895ea5031cb220b34168fbd57c83c620d1a6c1dd91f7a55b12cc18c5d05
+- `agent/agent.py`, `agent/context.py` y `agent/literature_cache.json`: sin cambios respecto a §7.

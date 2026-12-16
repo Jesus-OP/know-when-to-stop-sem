@@ -49,7 +49,7 @@ def dev_episodes(eps):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="subset_v1")
-    ap.add_argument("--split", choices=["dev", "test"], default="dev")
+    ap.add_argument("--split", choices=["dev", "test", "round2"], default="dev")
     ap.add_argument("--model", default="claude-sonnet-5-5")
     ap.add_argument("--effort", default="medium")
     ap.add_argument("--lam", type=float, default=0.1)
@@ -67,8 +67,9 @@ def main():
     eps = load_episodes()
     by_roi = {e["roi"]: e for e in eps}
     loader = make_loader(eps)
-    if a.split == "test":
-        jobs = [(e, pair_for(e["specimen"]), e["specimen"]) for e in eps if e["llm_subset"]]
+    if a.split in ("test", "round2"):  # round2: subconjunto nuevo pre-registrado (PREREG §8), mismo régimen
+        flag = "llm_subset" if a.split == "test" else "round2_subset"
+        jobs = [(e, pair_for(e["specimen"]), e["specimen"]) for e in eps if e[flag]]
     else:
         jobs = dev_episodes(eps)
     if a.limit:

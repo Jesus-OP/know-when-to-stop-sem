@@ -44,7 +44,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosPFIB__10kV__t1",
@@ -88,7 +89,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosPFIB__10kV__t2",
@@ -132,7 +134,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosPFIB__10kV__t3",
@@ -176,7 +179,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosPFIB__20kV__t0",
@@ -220,7 +224,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosPFIB__20kV__t1",
@@ -264,7 +269,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosPFIB__20kV__t2",
@@ -308,7 +314,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosPFIB__20kV__t3",
@@ -352,7 +359,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__5kV__t0",
@@ -396,7 +404,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__5kV__t1",
@@ -440,7 +449,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__5kV__t2",
@@ -484,7 +494,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__5kV__t3",
@@ -528,7 +539,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__10kV__t0",
@@ -572,7 +584,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__10kV__t1",
@@ -616,7 +629,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__10kV__t2",
@@ -660,7 +674,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__10kV__t3",
@@ -704,7 +719,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__20kV__t0",
@@ -748,7 +764,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__20kV__t1",
@@ -792,7 +809,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__20kV__t2",
@@ -836,7 +854,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__HeliosNL__20kV__t3",
@@ -880,7 +899,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__5kV__t0",
@@ -916,7 +936,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__5kV__t1",
@@ -952,7 +973,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__5kV__t2",
@@ -988,7 +1010,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__5kV__t3",
@@ -1024,7 +1047,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__10kV__t0",
@@ -1060,7 +1084,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__10kV__t1",
@@ -1096,7 +1121,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__10kV__t2",
@@ -1132,7 +1158,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__10kV__t3",
@@ -1168,7 +1195,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__20kV__t0",
@@ -1204,7 +1232,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__20kV__t1",
@@ -1240,7 +1269,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__20kV__t2",
@@ -1276,7 +1306,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__VEGA3__20kV__t3",
@@ -1312,7 +1343,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__5kV__t0",
@@ -1356,7 +1388,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__5kV__t1",
@@ -1400,7 +1433,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__5kV__t2",
@@ -1444,7 +1478,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__5kV__t3",
@@ -1488,7 +1523,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__10kV__t0",
@@ -1532,7 +1568,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__10kV__t1",
@@ -1576,7 +1613,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__10kV__t2",
@@ -1620,7 +1658,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__10kV__t3",
@@ -1664,7 +1703,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__20kV__t0",
@@ -1708,7 +1748,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__20kV__t1",
@@ -1752,7 +1793,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__20kV__t2",
@@ -1796,7 +1838,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Nital__Zeiss__20kV__t3",
@@ -1840,7 +1883,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosPFIB__10kV__t0",
@@ -1880,7 +1924,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosPFIB__10kV__t1",
@@ -1920,7 +1965,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosPFIB__10kV__t2",
@@ -1960,7 +2006,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosPFIB__10kV__t3",
@@ -2000,7 +2047,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosPFIB__20kV__t0",
@@ -2044,7 +2092,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosPFIB__20kV__t1",
@@ -2088,7 +2137,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosPFIB__20kV__t2",
@@ -2132,7 +2182,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosPFIB__20kV__t3",
@@ -2176,7 +2227,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__5kV__t0",
@@ -2220,7 +2272,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__5kV__t1",
@@ -2264,7 +2317,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__5kV__t2",
@@ -2308,7 +2362,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__5kV__t3",
@@ -2352,7 +2407,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__10kV__t0",
@@ -2396,7 +2452,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__10kV__t1",
@@ -2440,7 +2497,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__10kV__t2",
@@ -2484,7 +2542,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__10kV__t3",
@@ -2528,7 +2587,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__20kV__t0",
@@ -2572,7 +2632,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__20kV__t1",
@@ -2616,7 +2677,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__20kV__t2",
@@ -2660,7 +2722,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__HeliosNL__20kV__t3",
@@ -2704,7 +2767,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__5kV__t0",
@@ -2740,7 +2804,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__5kV__t1",
@@ -2776,7 +2841,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__5kV__t2",
@@ -2812,7 +2878,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__5kV__t3",
@@ -2848,7 +2915,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__10kV__t0",
@@ -2884,7 +2952,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__10kV__t1",
@@ -2920,7 +2989,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__10kV__t2",
@@ -2956,7 +3026,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__10kV__t3",
@@ -2992,7 +3063,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__20kV__t0",
@@ -3028,7 +3100,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__20kV__t1",
@@ -3064,7 +3137,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__20kV__t2",
@@ -3100,7 +3174,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__VEGA3__20kV__t3",
@@ -3136,7 +3211,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__5kV__t0",
@@ -3180,7 +3256,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__5kV__t1",
@@ -3224,7 +3301,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__5kV__t2",
@@ -3268,7 +3346,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__5kV__t3",
@@ -3312,7 +3391,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__10kV__t0",
@@ -3356,7 +3436,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__10kV__t1",
@@ -3400,7 +3481,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__10kV__t2",
@@ -3444,7 +3526,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__10kV__t3",
@@ -3488,7 +3571,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__20kV__t0",
@@ -3532,7 +3616,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__20kV__t1",
@@ -3576,7 +3661,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__20kV__t2",
@@ -3620,7 +3706,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Detail_Vilella__Zeiss__20kV__t3",
@@ -3664,7 +3751,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__5kV__t0",
@@ -3708,7 +3796,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__5kV__t1",
@@ -3752,7 +3841,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__5kV__t2",
@@ -3796,7 +3886,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__5kV__t3",
@@ -3840,7 +3931,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__10kV__t0",
@@ -3884,7 +3976,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__10kV__t1",
@@ -3928,7 +4021,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__10kV__t2",
@@ -3972,7 +4066,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__10kV__t3",
@@ -4016,7 +4111,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__20kV__t0",
@@ -4060,7 +4156,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__20kV__t1",
@@ -4104,7 +4201,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__20kV__t2",
@@ -4148,7 +4246,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosPFIB__20kV__t3",
@@ -4192,7 +4291,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__5kV__t0",
@@ -4236,7 +4336,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__5kV__t1",
@@ -4280,7 +4381,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__5kV__t2",
@@ -4324,7 +4426,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__5kV__t3",
@@ -4368,7 +4471,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__10kV__t0",
@@ -4412,7 +4516,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__10kV__t1",
@@ -4456,7 +4561,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__10kV__t2",
@@ -4500,7 +4606,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__10kV__t3",
@@ -4544,7 +4651,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__20kV__t0",
@@ -4588,7 +4696,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__20kV__t1",
@@ -4632,7 +4741,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__20kV__t2",
@@ -4676,7 +4786,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__HeliosNL__20kV__t3",
@@ -4720,7 +4831,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__5kV__t0",
@@ -4756,7 +4868,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__5kV__t1",
@@ -4792,7 +4905,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__5kV__t2",
@@ -4828,7 +4942,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__5kV__t3",
@@ -4864,7 +4979,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__10kV__t0",
@@ -4900,7 +5016,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__10kV__t1",
@@ -4936,7 +5053,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__10kV__t2",
@@ -4972,7 +5090,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__10kV__t3",
@@ -5008,7 +5127,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__20kV__t0",
@@ -5044,7 +5164,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__20kV__t1",
@@ -5080,7 +5201,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__20kV__t2",
@@ -5116,7 +5238,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__VEGA3__20kV__t3",
@@ -5152,7 +5275,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__5kV__t0",
@@ -5196,7 +5320,8 @@
      "dwell_s": 1.25e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__5kV__t1",
@@ -5240,7 +5365,8 @@
      "dwell_s": 1.25e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__5kV__t2",
@@ -5284,7 +5410,8 @@
      "dwell_s": 1.25e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__5kV__t3",
@@ -5328,7 +5455,8 @@
      "dwell_s": 1.25e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__10kV__t0",
@@ -5372,7 +5500,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__10kV__t1",
@@ -5416,7 +5545,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__10kV__t2",
@@ -5460,7 +5590,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__10kV__t3",
@@ -5504,7 +5635,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__20kV__t0",
@@ -5548,7 +5680,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__20kV__t1",
@@ -5592,7 +5725,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__20kV__t2",
@@ -5636,7 +5770,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Nital__Zeiss__20kV__t3",
@@ -5680,7 +5815,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__5kV__t0",
@@ -5724,7 +5860,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__5kV__t1",
@@ -5768,7 +5905,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__5kV__t2",
@@ -5812,7 +5950,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__5kV__t3",
@@ -5856,7 +5995,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__10kV__t0",
@@ -5900,7 +6040,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__10kV__t1",
@@ -5944,7 +6085,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__10kV__t2",
@@ -5988,7 +6130,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__10kV__t3",
@@ -6032,7 +6175,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__20kV__t0",
@@ -6072,7 +6216,8 @@
      "dwell_s": 1e-05
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__20kV__t1",
@@ -6112,7 +6257,8 @@
      "dwell_s": 1e-05
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__20kV__t2",
@@ -6152,7 +6298,8 @@
      "dwell_s": 1e-05
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosPFIB__20kV__t3",
@@ -6192,7 +6339,8 @@
      "dwell_s": 1e-05
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__5kV__t0",
@@ -6236,7 +6384,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__5kV__t1",
@@ -6280,7 +6429,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__5kV__t2",
@@ -6324,7 +6474,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__5kV__t3",
@@ -6368,7 +6519,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__10kV__t0",
@@ -6412,7 +6564,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__10kV__t1",
@@ -6456,7 +6609,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__10kV__t2",
@@ -6500,7 +6654,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__10kV__t3",
@@ -6544,7 +6699,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__20kV__t0",
@@ -6588,7 +6744,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__20kV__t1",
@@ -6632,7 +6789,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__20kV__t2",
@@ -6676,7 +6834,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__HeliosNL__20kV__t3",
@@ -6720,7 +6879,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__5kV__t0",
@@ -6756,7 +6916,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__5kV__t1",
@@ -6792,7 +6953,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__5kV__t2",
@@ -6828,7 +6990,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__5kV__t3",
@@ -6864,7 +7027,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__10kV__t0",
@@ -6900,7 +7064,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__10kV__t1",
@@ -6936,7 +7101,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__10kV__t2",
@@ -6972,7 +7138,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__10kV__t3",
@@ -7008,7 +7175,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__20kV__t0",
@@ -7044,7 +7212,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__20kV__t1",
@@ -7080,7 +7249,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__20kV__t2",
@@ -7116,7 +7286,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__VEGA3__20kV__t3",
@@ -7152,7 +7323,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__5kV__t0",
@@ -7196,7 +7368,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__5kV__t1",
@@ -7240,7 +7413,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__5kV__t2",
@@ -7284,7 +7458,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__5kV__t3",
@@ -7328,7 +7503,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__10kV__t0",
@@ -7368,7 +7544,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__10kV__t1",
@@ -7408,7 +7585,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__10kV__t2",
@@ -7448,7 +7626,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__10kV__t3",
@@ -7488,7 +7667,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__20kV__t0",
@@ -7532,7 +7712,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__20kV__t1",
@@ -7576,7 +7757,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__20kV__t2",
@@ -7620,7 +7802,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "AsCast_Overview_Vilella__Zeiss__20kV__t3",
@@ -7664,7 +7847,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__5kV__t0",
@@ -7708,7 +7892,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__5kV__t1",
@@ -7752,7 +7937,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__5kV__t2",
@@ -7796,7 +7982,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__5kV__t3",
@@ -7840,7 +8027,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__10kV__t0",
@@ -7884,7 +8072,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__10kV__t1",
@@ -7928,7 +8117,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__10kV__t2",
@@ -7972,7 +8162,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__10kV__t3",
@@ -8016,7 +8207,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__20kV__t0",
@@ -8060,7 +8252,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__20kV__t1",
@@ -8104,7 +8297,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__20kV__t2",
@@ -8148,7 +8342,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosPFIB__20kV__t3",
@@ -8192,7 +8387,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__5kV__t0",
@@ -8236,7 +8432,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__5kV__t1",
@@ -8280,7 +8477,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__5kV__t2",
@@ -8324,7 +8522,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__5kV__t3",
@@ -8368,7 +8567,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__10kV__t0",
@@ -8412,7 +8612,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__10kV__t1",
@@ -8456,7 +8657,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__10kV__t2",
@@ -8500,7 +8702,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__10kV__t3",
@@ -8544,7 +8747,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__20kV__t0",
@@ -8588,7 +8792,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__20kV__t1",
@@ -8632,7 +8837,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__20kV__t2",
@@ -8676,7 +8882,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__HeliosNL__20kV__t3",
@@ -8720,7 +8927,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__5kV__t0",
@@ -8756,7 +8964,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__5kV__t1",
@@ -8792,7 +9001,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__5kV__t2",
@@ -8828,7 +9038,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__5kV__t3",
@@ -8864,7 +9075,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__10kV__t0",
@@ -8900,7 +9112,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__10kV__t1",
@@ -8936,7 +9149,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__10kV__t2",
@@ -8972,7 +9186,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__10kV__t3",
@@ -9008,7 +9223,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__20kV__t0",
@@ -9044,7 +9260,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__20kV__t1",
@@ -9080,7 +9297,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__20kV__t2",
@@ -9116,7 +9334,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__VEGA3__20kV__t3",
@@ -9152,7 +9371,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__5kV__t0",
@@ -9196,7 +9416,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__5kV__t1",
@@ -9240,7 +9461,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__5kV__t2",
@@ -9284,7 +9506,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__5kV__t3",
@@ -9328,7 +9551,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__10kV__t0",
@@ -9372,7 +9596,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__10kV__t1",
@@ -9416,7 +9641,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__10kV__t2",
@@ -9460,7 +9686,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__10kV__t3",
@@ -9504,7 +9731,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__20kV__t0",
@@ -9548,7 +9776,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__20kV__t1",
@@ -9592,7 +9821,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__20kV__t2",
@@ -9636,7 +9866,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Nital__Zeiss__20kV__t3",
@@ -9680,7 +9911,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosPFIB__5kV__t0",
@@ -9724,7 +9956,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosPFIB__5kV__t1",
@@ -9768,7 +10001,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosPFIB__5kV__t2",
@@ -9812,7 +10046,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosPFIB__5kV__t3",
@@ -9856,7 +10091,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosPFIB__10kV__t0",
@@ -9900,7 +10136,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosPFIB__10kV__t1",
@@ -9944,7 +10181,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosPFIB__10kV__t2",
@@ -9988,7 +10226,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosPFIB__10kV__t3",
@@ -10032,7 +10271,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__5kV__t0",
@@ -10076,7 +10316,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__5kV__t1",
@@ -10120,7 +10361,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__5kV__t2",
@@ -10164,7 +10406,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__5kV__t3",
@@ -10208,7 +10451,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__10kV__t0",
@@ -10252,7 +10496,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__10kV__t1",
@@ -10296,7 +10541,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__10kV__t2",
@@ -10340,7 +10586,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__10kV__t3",
@@ -10384,7 +10631,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__20kV__t0",
@@ -10428,7 +10676,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__20kV__t1",
@@ -10472,7 +10721,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__20kV__t2",
@@ -10516,7 +10766,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__HeliosNL__20kV__t3",
@@ -10560,7 +10811,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__VEGA3__5kV__t0",
@@ -10592,7 +10844,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__VEGA3__5kV__t1",
@@ -10624,7 +10877,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__VEGA3__5kV__t2",
@@ -10656,7 +10910,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__VEGA3__5kV__t3",
@@ -10688,7 +10943,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__VEGA3__10kV__t0",
@@ -10724,7 +10980,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__VEGA3__10kV__t1",
@@ -10760,7 +11017,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__VEGA3__10kV__t2",
@@ -10796,7 +11054,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__VEGA3__10kV__t3",
@@ -10832,7 +11091,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__5kV__t0",
@@ -10876,7 +11136,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__5kV__t1",
@@ -10920,7 +11181,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__5kV__t2",
@@ -10964,7 +11226,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__5kV__t3",
@@ -11008,7 +11271,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__10kV__t0",
@@ -11052,7 +11316,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__10kV__t1",
@@ -11096,7 +11361,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__10kV__t2",
@@ -11140,7 +11406,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__10kV__t3",
@@ -11184,7 +11451,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__20kV__t0",
@@ -11228,7 +11496,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__20kV__t1",
@@ -11272,7 +11541,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__20kV__t2",
@@ -11316,7 +11586,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Detail_Vilella__Zeiss__20kV__t3",
@@ -11360,7 +11631,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__5kV__t0",
@@ -11404,7 +11676,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__5kV__t1",
@@ -11448,7 +11721,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__5kV__t2",
@@ -11492,7 +11766,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__5kV__t3",
@@ -11536,7 +11811,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__10kV__t0",
@@ -11580,7 +11856,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__10kV__t1",
@@ -11624,7 +11901,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__10kV__t2",
@@ -11668,7 +11946,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__10kV__t3",
@@ -11712,7 +11991,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__20kV__t0",
@@ -11756,7 +12036,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__20kV__t1",
@@ -11800,7 +12081,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__20kV__t2",
@@ -11844,7 +12126,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosPFIB__20kV__t3",
@@ -11888,7 +12171,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__5kV__t0",
@@ -11932,7 +12216,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__5kV__t1",
@@ -11976,7 +12261,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__5kV__t2",
@@ -12020,7 +12306,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__5kV__t3",
@@ -12064,7 +12351,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__10kV__t0",
@@ -12108,7 +12396,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__10kV__t1",
@@ -12152,7 +12441,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__10kV__t2",
@@ -12196,7 +12486,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__10kV__t3",
@@ -12240,7 +12531,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__20kV__t0",
@@ -12284,7 +12576,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__20kV__t1",
@@ -12328,7 +12621,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__20kV__t2",
@@ -12372,7 +12666,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__HeliosNL__20kV__t3",
@@ -12416,7 +12711,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__5kV__t0",
@@ -12452,7 +12748,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__5kV__t1",
@@ -12488,7 +12785,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__5kV__t2",
@@ -12524,7 +12822,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__5kV__t3",
@@ -12560,7 +12859,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__10kV__t0",
@@ -12596,7 +12896,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__10kV__t1",
@@ -12632,7 +12933,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__10kV__t2",
@@ -12668,7 +12970,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__10kV__t3",
@@ -12704,7 +13007,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__20kV__t0",
@@ -12740,7 +13044,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__20kV__t1",
@@ -12776,7 +13081,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__20kV__t2",
@@ -12812,7 +13118,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__VEGA3__20kV__t3",
@@ -12848,7 +13155,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__5kV__t0",
@@ -12892,7 +13200,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__5kV__t1",
@@ -12936,7 +13245,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__5kV__t2",
@@ -12980,7 +13290,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__5kV__t3",
@@ -13024,7 +13335,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__10kV__t0",
@@ -13068,7 +13380,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__10kV__t1",
@@ -13112,7 +13425,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__10kV__t2",
@@ -13156,7 +13470,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__10kV__t3",
@@ -13200,7 +13515,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__20kV__t0",
@@ -13244,7 +13560,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__20kV__t1",
@@ -13288,7 +13605,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__20kV__t2",
@@ -13332,7 +13650,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Nital__Zeiss__20kV__t3",
@@ -13376,7 +13695,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__5kV__t0",
@@ -13420,7 +13740,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__5kV__t1",
@@ -13464,7 +13785,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__5kV__t2",
@@ -13508,7 +13830,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__5kV__t3",
@@ -13552,7 +13875,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__10kV__t0",
@@ -13596,7 +13920,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__10kV__t1",
@@ -13640,7 +13965,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__10kV__t2",
@@ -13684,7 +14010,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__10kV__t3",
@@ -13728,7 +14055,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__20kV__t0",
@@ -13772,7 +14100,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__20kV__t1",
@@ -13816,7 +14145,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__20kV__t2",
@@ -13860,7 +14190,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosPFIB__20kV__t3",
@@ -13904,7 +14235,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__5kV__t0",
@@ -13948,7 +14280,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__5kV__t1",
@@ -13992,7 +14325,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__5kV__t2",
@@ -14036,7 +14370,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__5kV__t3",
@@ -14080,7 +14415,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__10kV__t0",
@@ -14124,7 +14460,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__10kV__t1",
@@ -14168,7 +14505,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__10kV__t2",
@@ -14212,7 +14550,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__10kV__t3",
@@ -14256,7 +14595,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__20kV__t0",
@@ -14300,7 +14640,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__20kV__t1",
@@ -14344,7 +14685,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__20kV__t2",
@@ -14388,7 +14730,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__HeliosNL__20kV__t3",
@@ -14432,7 +14775,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__5kV__t0",
@@ -14468,7 +14812,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__5kV__t1",
@@ -14504,7 +14849,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__5kV__t2",
@@ -14540,7 +14886,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__5kV__t3",
@@ -14576,7 +14923,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__10kV__t0",
@@ -14612,7 +14960,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__10kV__t1",
@@ -14648,7 +14997,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__10kV__t2",
@@ -14684,7 +15034,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__10kV__t3",
@@ -14720,7 +15071,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__20kV__t0",
@@ -14756,7 +15108,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__20kV__t1",
@@ -14792,7 +15145,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__20kV__t2",
@@ -14828,7 +15182,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__VEGA3__20kV__t3",
@@ -14864,7 +15219,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__5kV__t0",
@@ -14908,7 +15264,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__5kV__t1",
@@ -14952,7 +15309,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__5kV__t2",
@@ -14996,7 +15354,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__5kV__t3",
@@ -15040,7 +15399,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__10kV__t0",
@@ -15084,7 +15444,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__10kV__t1",
@@ -15128,7 +15489,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__10kV__t2",
@@ -15172,7 +15534,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__10kV__t3",
@@ -15216,7 +15579,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__20kV__t0",
@@ -15260,7 +15624,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__20kV__t1",
@@ -15304,7 +15669,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__20kV__t2",
@@ -15348,7 +15714,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_0h_WC_Overview_Vilella__Zeiss__20kV__t3",
@@ -15392,7 +15759,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__5kV__t0",
@@ -15436,7 +15804,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__5kV__t1",
@@ -15480,7 +15849,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__5kV__t2",
@@ -15524,7 +15894,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__5kV__t3",
@@ -15568,7 +15939,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__10kV__t0",
@@ -15612,7 +15984,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__10kV__t1",
@@ -15656,7 +16029,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__10kV__t2",
@@ -15700,7 +16074,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__10kV__t3",
@@ -15744,7 +16119,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__20kV__t0",
@@ -15788,7 +16164,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__20kV__t1",
@@ -15832,7 +16209,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__20kV__t2",
@@ -15876,7 +16254,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosPFIB__20kV__t3",
@@ -15920,7 +16299,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__5kV__t0",
@@ -15964,7 +16344,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__5kV__t1",
@@ -16008,7 +16389,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__5kV__t2",
@@ -16052,7 +16434,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__5kV__t3",
@@ -16096,7 +16479,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__10kV__t0",
@@ -16140,7 +16524,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__10kV__t1",
@@ -16184,7 +16569,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__10kV__t2",
@@ -16228,7 +16614,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__10kV__t3",
@@ -16272,7 +16659,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__20kV__t0",
@@ -16316,7 +16704,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__20kV__t1",
@@ -16360,7 +16749,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__20kV__t2",
@@ -16404,7 +16794,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__HeliosNL__20kV__t3",
@@ -16448,7 +16839,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__VEGA3__5kV__t0",
@@ -16484,7 +16876,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__VEGA3__5kV__t1",
@@ -16520,7 +16913,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__VEGA3__5kV__t2",
@@ -16556,7 +16950,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__VEGA3__5kV__t3",
@@ -16592,7 +16987,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__5kV__t0",
@@ -16636,7 +17032,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__5kV__t1",
@@ -16680,7 +17077,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__5kV__t2",
@@ -16724,7 +17122,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__5kV__t3",
@@ -16768,7 +17167,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__10kV__t0",
@@ -16812,7 +17212,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__10kV__t1",
@@ -16856,7 +17257,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__10kV__t2",
@@ -16900,7 +17302,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__10kV__t3",
@@ -16944,7 +17347,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__20kV__t0",
@@ -16988,7 +17392,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__20kV__t1",
@@ -17032,7 +17437,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__20kV__t2",
@@ -17076,7 +17482,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Nital__Zeiss__20kV__t3",
@@ -17120,7 +17527,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__5kV__t0",
@@ -17164,7 +17572,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__5kV__t1",
@@ -17208,7 +17617,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__5kV__t2",
@@ -17252,7 +17662,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__5kV__t3",
@@ -17296,7 +17707,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__10kV__t0",
@@ -17340,7 +17752,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__10kV__t1",
@@ -17384,7 +17797,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__10kV__t2",
@@ -17428,7 +17842,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__10kV__t3",
@@ -17472,7 +17887,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__20kV__t0",
@@ -17516,7 +17932,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__20kV__t1",
@@ -17560,7 +17977,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__20kV__t2",
@@ -17604,7 +18022,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosPFIB__20kV__t3",
@@ -17648,7 +18067,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__5kV__t0",
@@ -17692,7 +18112,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__5kV__t1",
@@ -17736,7 +18157,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__5kV__t2",
@@ -17780,7 +18202,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__5kV__t3",
@@ -17824,7 +18247,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__10kV__t0",
@@ -17868,7 +18292,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__10kV__t1",
@@ -17912,7 +18337,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__10kV__t2",
@@ -17956,7 +18382,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__10kV__t3",
@@ -18000,7 +18427,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__20kV__t0",
@@ -18044,7 +18472,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__20kV__t1",
@@ -18088,7 +18517,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__20kV__t2",
@@ -18132,7 +18562,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__HeliosNL__20kV__t3",
@@ -18176,7 +18607,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__VEGA3__10kV__t0",
@@ -18212,7 +18644,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__VEGA3__10kV__t1",
@@ -18248,7 +18681,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__VEGA3__10kV__t2",
@@ -18284,7 +18718,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__VEGA3__10kV__t3",
@@ -18320,7 +18755,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__VEGA3__20kV__t0",
@@ -18356,7 +18792,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__VEGA3__20kV__t1",
@@ -18392,7 +18829,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__VEGA3__20kV__t2",
@@ -18428,7 +18866,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__VEGA3__20kV__t3",
@@ -18464,7 +18903,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__5kV__t0",
@@ -18508,7 +18948,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__5kV__t1",
@@ -18552,7 +18993,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__5kV__t2",
@@ -18596,7 +19038,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__5kV__t3",
@@ -18640,7 +19083,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__10kV__t0",
@@ -18684,7 +19128,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__10kV__t1",
@@ -18728,7 +19173,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__10kV__t2",
@@ -18772,7 +19218,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__10kV__t3",
@@ -18816,7 +19263,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__20kV__t0",
@@ -18860,7 +19308,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__20kV__t1",
@@ -18904,7 +19353,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__20kV__t2",
@@ -18948,7 +19398,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Detail_Vilella__Zeiss__20kV__t3",
@@ -18992,7 +19443,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__5kV__t0",
@@ -19036,7 +19488,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__5kV__t1",
@@ -19080,7 +19533,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__5kV__t2",
@@ -19124,7 +19578,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__5kV__t3",
@@ -19168,7 +19623,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__10kV__t0",
@@ -19212,7 +19668,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__10kV__t1",
@@ -19256,7 +19713,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__10kV__t2",
@@ -19300,7 +19758,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__10kV__t3",
@@ -19344,7 +19803,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__20kV__t0",
@@ -19388,7 +19848,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__20kV__t1",
@@ -19432,7 +19893,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__20kV__t2",
@@ -19476,7 +19938,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosPFIB__20kV__t3",
@@ -19520,7 +19983,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__5kV__t0",
@@ -19564,7 +20028,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__5kV__t1",
@@ -19608,7 +20073,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__5kV__t2",
@@ -19652,7 +20118,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__5kV__t3",
@@ -19696,7 +20163,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__10kV__t0",
@@ -19740,7 +20208,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__10kV__t1",
@@ -19784,7 +20253,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__10kV__t2",
@@ -19828,7 +20298,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__10kV__t3",
@@ -19872,7 +20343,8 @@
      "dwell_s": 3e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__20kV__t0",
@@ -19912,7 +20384,8 @@
      "dwell_s": 1e-05
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__20kV__t1",
@@ -19952,7 +20425,8 @@
      "dwell_s": 1e-05
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__20kV__t2",
@@ -19992,7 +20466,8 @@
      "dwell_s": 1e-05
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__HeliosNL__20kV__t3",
@@ -20032,7 +20507,8 @@
      "dwell_s": 1e-05
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__5kV__t0",
@@ -20068,7 +20544,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__5kV__t1",
@@ -20104,7 +20581,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__5kV__t2",
@@ -20140,7 +20618,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__5kV__t3",
@@ -20176,7 +20655,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__10kV__t0",
@@ -20212,7 +20692,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__10kV__t1",
@@ -20248,7 +20729,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__10kV__t2",
@@ -20284,7 +20766,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__10kV__t3",
@@ -20320,7 +20803,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__20kV__t0",
@@ -20356,7 +20840,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__20kV__t1",
@@ -20392,7 +20877,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__20kV__t2",
@@ -20428,7 +20914,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__VEGA3__20kV__t3",
@@ -20464,7 +20951,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__Zeiss__10kV__t0",
@@ -20508,7 +20996,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__Zeiss__10kV__t1",
@@ -20552,7 +21041,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__Zeiss__10kV__t2",
@@ -20596,7 +21086,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__Zeiss__10kV__t3",
@@ -20640,7 +21131,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__Zeiss__20kV__t0",
@@ -20676,7 +21168,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__Zeiss__20kV__t1",
@@ -20712,7 +21205,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__Zeiss__20kV__t2",
@@ -20748,7 +21242,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Nital__Zeiss__20kV__t3",
@@ -20784,7 +21279,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__5kV__t0",
@@ -20828,7 +21324,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__5kV__t1",
@@ -20872,7 +21369,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__5kV__t2",
@@ -20916,7 +21414,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__5kV__t3",
@@ -20960,7 +21459,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__10kV__t0",
@@ -21004,7 +21504,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__10kV__t1",
@@ -21048,7 +21549,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__10kV__t2",
@@ -21092,7 +21594,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__10kV__t3",
@@ -21136,7 +21639,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__20kV__t0",
@@ -21180,7 +21684,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__20kV__t1",
@@ -21224,7 +21729,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__20kV__t2",
@@ -21268,7 +21774,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosPFIB__20kV__t3",
@@ -21312,7 +21819,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__5kV__t0",
@@ -21356,7 +21864,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__5kV__t1",
@@ -21400,7 +21909,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__5kV__t2",
@@ -21444,7 +21954,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__5kV__t3",
@@ -21488,7 +21999,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__10kV__t0",
@@ -21532,7 +22044,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__10kV__t1",
@@ -21576,7 +22089,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__10kV__t2",
@@ -21620,7 +22134,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__10kV__t3",
@@ -21664,7 +22179,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__20kV__t0",
@@ -21708,7 +22224,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__20kV__t1",
@@ -21752,7 +22269,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__20kV__t2",
@@ -21796,7 +22314,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__HeliosNL__20kV__t3",
@@ -21840,7 +22359,8 @@
      "dwell_s": 5e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__5kV__t0",
@@ -21876,7 +22396,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__5kV__t1",
@@ -21912,7 +22433,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__5kV__t2",
@@ -21948,7 +22470,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__5kV__t3",
@@ -21984,7 +22507,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__10kV__t0",
@@ -22020,7 +22544,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__10kV__t1",
@@ -22056,7 +22581,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__10kV__t2",
@@ -22092,7 +22618,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__10kV__t3",
@@ -22128,7 +22655,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__20kV__t0",
@@ -22164,7 +22692,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__20kV__t1",
@@ -22200,7 +22729,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__20kV__t2",
@@ -22236,7 +22766,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__VEGA3__20kV__t3",
@@ -22272,7 +22803,8 @@
      "dwell_s": 3.2e-07
     }
    },
-   "llm_subset": true
+   "llm_subset": true,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__5kV__t0",
@@ -22316,7 +22848,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__5kV__t1",
@@ -22360,7 +22893,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__5kV__t2",
@@ -22404,7 +22938,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__5kV__t3",
@@ -22448,7 +22983,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__10kV__t0",
@@ -22492,7 +23028,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__10kV__t1",
@@ -22536,7 +23073,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__10kV__t2",
@@ -22580,7 +23118,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": true
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__10kV__t3",
@@ -22624,7 +23163,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__20kV__t0",
@@ -22668,7 +23208,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__20kV__t1",
@@ -22712,7 +23253,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__20kV__t2",
@@ -22756,7 +23298,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   },
   {
    "roi": "Q980_9h_AC_Overview_Vilella__Zeiss__20kV__t3",
@@ -22800,7 +23343,8 @@
      "dwell_s": 1.66666666666667e-06
     }
    },
-   "llm_subset": false
+   "llm_subset": false,
+   "round2_subset": false
   }
  ]
 }

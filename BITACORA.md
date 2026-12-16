@@ -495,3 +495,16 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 
 ## 2026-12-16 ~17:20 · Ronda 2: corrección técnica antes de diseñar
 La primera sesión de diseño falló en el cliente, antes de cualquier llamada (0 tokens): el SDK exige streaming si `max_tokens` = 32000. Se baja a 16000, como en el agente, y se declara en PREREG §8.7 con el nuevo hash. No cambia nada más.
+
+## 2026-12-16 ~18:00 · Ronda 2: 18 diseños hechos y versionados (ANTES de evaluar)
+- **Diseños:** 18 sesiones de diseño (2 brazos × 3 repeticiones × 3 folds), todas servidas por `claude-opus-5-5`. Ninguna forzada (todas enviaron a tiempo). Coste: 6.62 USD (0.38 por sesión).
+  Comando: `python eval/round2/design_policy.py --arm {lit,nolit} --rep {0,1,2}`.
+- **Validación cruzada interna** (U@0.1, solo entre los dos especímenes de entrenamiento; no es test):
+  - fold AsCast: 0.78-0.82;
+  - los dos folds Q980: 0.23-0.35.
+  - always_high en esa misma validación, en el fold AsCast: 0.35.
+- **Literatura en el brazo lit:** los 9 diseños declaran al menos una nota usada; `segmenter_domain_shift` en 9/9 y `bse_contrast_voltage` en 7/9.
+- **Ejemplo** (lit rep0, AsCast): empieza por se_low, sube a se_high si la std del ensemble es alta y se abstiene si sigue siendo alta; los umbrales son fijos, no ajustados por celda.
+- **Agente congelado** con Sonnet ×3 en round2_subset: 144/144 episodios y 0 errores. Su log aún no se ha mirado.
+- Hashes de los `policy.py` en `results/round2/designs/policy_hashes.sha256`.
+- **Siguiente:** `python eval/round2/eval_round2.py`, una sola vez.

@@ -73,13 +73,34 @@ A U-Net ensemble (resnet34, 5 seeds × 8 test-time augmentations) gives a fracti
 - **Valency test.** Two arms, with and without the Valency literature notes (frozen before round 1). The `lit` designers must state which note shaped which rule.
 - 3 independent designs per arm. Evaluated once on a new seeded subset (`round2_subset`), against `always_high`, the pre-registered rules, `high_gate@2/3` (designed after round 1, now fixed in advance) and the frozen round-1 agent.
 
-**[RESULTS: to be filled in from `results/round2/summary__round2_subset.md`, as they come out.]**
+**Result** (evaluated once, as it came out). 48 new shifted episodes, U@0.1, macro over specimens. Cost of round 2: 8.45 USD.
+
+| policy | U@0.1 | coverage | wrong stops |
+|---|---:|---:|---:|
+| Claude-designed rule, with literature (3 designs) | +0.24 [+0.13, +0.44] | 0.65 | 10 % |
+| Claude-designed rule, without literature (3 designs) | +0.24 [+0.19, +0.30] | 0.61 | 9 % |
+| always `bse_high` | **+0.32** | 1.00 | 19 % |
+| best pre-registered LLM-free rule | +0.22 | | |
+| `high_gate@2/3` (designed after round 1, fixed before round 2) | **+0.40** | 0.65 | 4 % |
+| frozen round-1 agent (Sonnet ×3) | +0.14 [+0.05, +0.23] | 0.64 | 13 % |
+
+**Pre-registered verdicts:**
+- **The Claude-designed rules do not beat the trivial control.** They beat the pre-registered rules only marginally.
+- **No evidence that the literature helped:** the difference between arms is 0.00, even though the `lit` designs cite the notes in their rules.
+- **The round-1 agent does not replicate:** +0.14, below the pre-registered bar.
+- **`high_gate@2/3` is confirmed on fresh data.** It is the only positive result of round 2.
+
+**Why the designs fail (exploratory).**
+- They beat `always_high` when the held-out specimen is one of the two heat-treated ones: +0.35 to +0.51 against +0.33.
+- They collapse on the as-cast specimen: −0.16 against +0.32. That is exactly the fold where their internal cross-validation looked best (0.78–0.82).
+- Designed on two similar specimens, they learned that SE views are the reliable ones. That is true on those two and false on the third.
+- **Cross-validation across two similar specimens produced false confidence**, the same failure as the calibrated rule in round 1.
 
 ## Takeaways
 1. A good segmenter solves the standard case; we report that the decision problem there is trivial.
 2. Under instrument shift, calibrated confidence breaks and the trivial control is hard to beat. Ensemble agreement is not reliability.
 3. A Claude agent clears our pre-registered bar but not the trivial control. Its value is in refusing on unreadable data. Vision and literature did not change its decisions; the training-derived context did.
-4. **[Round 2 takeaway.]**
+4. Claude can write auditable stopping rules, but with two training specimens they overfit specimen-specific habits; a pre-registered second round showed this and confirmed only the simplest gated rule. More specimens, not more model, is the bottleneck.
 
 **Limitations.**
 - Only 3 specimens and 12 distinct regions, with strongly correlated tiles: we report macro averages and no per-episode significance tests.

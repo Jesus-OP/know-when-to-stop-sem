@@ -508,3 +508,35 @@ La primera sesión de diseño falló en el cliente, antes de cualquier llamada (
 - **Agente congelado** con Sonnet ×3 en round2_subset: 144/144 episodios y 0 errores. Su log aún no se ha mirado.
 - Hashes de los `policy.py` en `results/round2/designs/policy_hashes.sha256`.
 - **Siguiente:** `python eval/round2/eval_round2.py`, una sola vez.
+
+## 2026-12-16 ~18:15 · RESULTADO DE LA RONDA 2 (evaluada una sola vez, tal cual)
+Comando: `python eval/round2/eval_round2.py` → `results/round2/summary__round2_subset.{json,md}`. Resultados en round2_subset (48 episodios nuevos), subset_v1, U@0.1, macro por espécimen:
+
+| política | U@0.1 | cobertura | wrong stops |
+|---|---:|---:|---:|
+| Claude diseña la regla, con literatura (3 diseños) | +0.24 [+0.13, +0.44] | 0.65 | 10 % |
+| Claude diseña la regla, sin literatura (3 diseños) | +0.24 [+0.19, +0.30] | 0.61 | 9 % |
+| always_high | **+0.32** | 1.00 | 19 % |
+| rule_policy@0.1 / calibrated_rule@0.1 | +0.22 / −0.06 | | |
+| high_gate@2/3 (diseñada tras la ronda 1, fijada antes de esta) | **+0.40** | 0.65 | 4 % |
+| agente congelado de la ronda 1 (Sonnet ×3) | +0.14 [+0.05, +0.23] | 0.64 | 13 % |
+| random_up@0.5 / random_matched@0.1 (semillas 0-19) | +0.06 [−0.12, +0.29] / +0.04 [−0.10, +0.19] | | |
+| oracle_view | +0.73 | | |
+
+**Veredictos pre-registrados (§8.4):**
+- **H1 NO se cumple.** Las políticas diseñadas por Claude (+0.24) superan a las reglas pre-registradas (+0.22, por poco) pero no a always_high (+0.32). El peor diseño saca +0.13. Lo mismo ocurre en el brazo sin literatura.
+- **H2: sin evidencia de aporte de Valency.** La diferencia lit − nolit es 0.00. Los diseños lit sí declaran notas usadas en reglas, pero eso no cambia el resultado.
+- **H3 se cumple.** high_gate@2/3 (+0.40) > always_high (+0.32). La regla post hoc de la ronda 1 se confirma en datos nuevos. Es el único resultado positivo de la ronda 2.
+- **El agente de la ronda 1 no replica.** Con Sonnet saca +0.14, por debajo de la regla pre-registrada (+0.22) y de always_high. En la ronda 1 sacó +0.41.
+
+**Por qué fallan los diseños (exploratorio, descrito después de ver el resultado):**
+- Por espécimen, los diseños ganan a always_high en los folds Q980: lit +0.40/+0.49 y nolit +0.51/+0.35, frente a +0.33/+0.32.
+- Pierden mucho en el fold AsCast: −0.18/−0.14 frente a +0.32. Ese fold es justo el que mejor parecía en la validación cruzada interna (0.78-0.82).
+- Diseñados con los dos especímenes tratados térmicamente, aprendieron que las vistas SE son las más fiables (cierto en ellos) y van a se_low/se_high. En el espécimen bruto de colada eso falla: Helios −0.04 frente a +0.90 de always_high.
+- La validación cruzada entre dos especímenes parecidos dio una confianza falsa. Es el mismo fenómeno de la ronda 1 (la confianza calibrada entre especímenes no transfiere), ahora en una política escrita por el LLM.
+
+**Coste de la ronda 2:** 6.62 USD de diseño más 1.83 USD del agente Sonnet = **8.45 USD**. Está por debajo del tope de 30 USD.
+**Aviso de las 15:00 del jueves:** no aplica; la ronda 2 está evaluada el miércoles a las ~18:15.
+
+## 2026-12-16 ~18:30 · Documentos actualizados con la ronda 2
+README (nueva sección "Round 2"), `docs/SUMMARY.md` (sección 4 y conclusiones) y `docs/VIDEO_SCRIPT.md` (bloque 1:25-1:50, ~2 min en total) reflejan el resultado tal cual: las reglas diseñadas por Claude no ganan a always_high, Valency no aporta, el agente de la ronda 1 no replica y high_gate@2/3 se confirma. **Falta:** revisar la longitud del resumen (objetivo de 1-2 páginas) y grabar el vídeo.

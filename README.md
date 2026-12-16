@@ -109,6 +109,28 @@ Example traces were picked by a fixed rule: `results/agent/subset_v1/test/claude
 
 ![agent](figures/agent_subset_v1.png)
 
+### Round 2: Claude as protocol designer (pre-registered confirmation on 48 new episodes)
+
+Pre-registered in [`eval/PREREG_domain_shift.md`](eval/PREREG_domain_shift.md) §8, frozen before any evaluation on the new subset.
+- **Setup.** In clean API sessions (no access to round-1 results), Claude Opus 5.5 gets only the cross-fit data of the two training specimens of each fold.
+- **How it designs.** It explores the data, cross-validates drafts between the two training specimens, and submits a deterministic Python policy (`fit`, `act`) ([`eval/round2/design_policy.py`](eval/round2/design_policy.py)).
+- **Valency test.** Two arms, with and without the Valency notes (frozen before round 1), 3 designs each. The designs and their transcripts are in `results/round2/designs/`.
+
+| policy (U@0.1, `round2_subset`) | U@0.1 | coverage | wrong stops |
+|---|---:|---:|---:|
+| Claude-designed rule, with literature (3 designs) | +0.24 [+0.13, +0.44] | 0.65 | 10 % |
+| Claude-designed rule, without literature (3 designs) | +0.24 [+0.19, +0.30] | 0.61 | 9 % |
+| always `bse_high` | **+0.32** | 1.00 | 19 % |
+| best pre-registered LLM-free rule | +0.22 | | |
+| `high_gate@2/3` (designed after round 1, fixed before round 2) | **+0.40** | 0.65 | 4 % |
+| frozen round-1 agent (Sonnet ×3) | +0.14 [+0.05, +0.23] | 0.64 | 13 % |
+
+- **The designed rules do not beat the trivial control.** On the two heat-treated held-out specimens they do beat it (+0.35 to +0.51 against +0.33). On the as-cast specimen they collapse (−0.16 against +0.32): designed on two similar specimens, they learned that SE views are reliable, which is false on the third. Their internal cross-validation looked best exactly on that fold.
+- **Literature: no effect** (0.00 difference between arms).
+- **The round-1 agent does not replicate** on new episodes.
+- **`high_gate@2/3` is confirmed out of sample.** It is the only positive result of round 2.
+- Cost of round 2: 8.45 USD.
+
 ## Error analysis
 
 - **A confident failure the ensemble cannot see** ([figure](figures/error_confident.png)).

@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "D:\Proyectos\MicHackaton-3.19\eval\round2\design_policy.py", line 282, in <module>
+    main()
+  File "D:\Proyectos\MicHackaton-3.19\eval\round2\design_policy.py", line 277, in main
+    design(a.arm, a.rep, held, a.model, a.effort)
+  File "D:\Proyectos\MicHackaton-3.19\eval\round2\design_policy.py", line 212, in design
+    resp = client.create(**kw)
+           ^^^^^^^^^^^^^^^^^^^
+  File "D:\Proyectos\MicHackaton-3.19\agent\agent.py", line 289, in create
+    return self._c.messages.create(**kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\JJ\miniconda3\envs\mic319\Lib\site-packages\anthropic\_utils\_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\JJ\miniconda3\envs\mic319\Lib\site-packages\anthropic\resources\messages\messages.py", line 1278, in create
+    timeout = self._client._calculate_nonstreaming_timeout(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\JJ\miniconda3\envs\mic319\Lib\site-packages\anthropic\_base_client.py", line 955, in _calculate_nonstreaming_timeout
+    raise ValueError(
+ValueError: Streaming is required for operations that may take longer than 10 minutes. See https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#long-requests for more details

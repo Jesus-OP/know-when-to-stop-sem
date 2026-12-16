@@ -118,3 +118,6 @@ No se cambiarán la tolerancia, el objetivo, la rejilla, las semillas, el estrat
 - `eval/run_agent.py` 52e504e5afbb78e587d4a6f851580eecfbd3fd97cc756e2d6137bd2852d01502
 - `results/domain_shift/manifest.json` aafa0895ea5031cb220b34168fbd57c83c620d1a6c1dd91f7a55b12cc18c5d05
 - `agent/agent.py`, `agent/context.py` y `agent/literature_cache.json`: sin cambios respecto a §7.
+
+### 8.7 Corrección técnica (2026-12-16 ~17:20, sin ninguna llamada a la API hecha)
+La primera sesión de diseño falló en el cliente, antes de enviar nada: el SDK exige streaming con `max_tokens=32000`. Se cambió a `max_tokens=16000`, como en el agente. Es el único cambio. Nuevo sha256 de `eval/round2/design_policy.py`: 338abaa8f941da17f37c8075d1d92bfc834fa8c1290db24472d3abe5a5bf4cce.

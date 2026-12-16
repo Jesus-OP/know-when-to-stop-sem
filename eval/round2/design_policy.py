@@ -206,7 +206,7 @@ def design(arm, rep, held, model, effort):
     usage, served, counts, submission, last_eval_code = [], [], {"analyze": 0, "evaluate_policy": 0}, None, None
     for turn in range(MAX_TURNS):
         left = MAX_TURNS - turn
-        kw = dict(model=model, max_tokens=32000, system=system, tools=TOOLS, messages=messages,
+        kw = dict(model=model, max_tokens=16000, system=system, tools=TOOLS, messages=messages,
                   thinking={"type": "adaptive"}, output_config={"effort": effort},
                   cache_control={"type": "ephemeral"})
         resp = client.create(**kw)

@@ -492,3 +492,6 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - **Lo que ya se ha visto se declara:** agregados de shifted (que incluyen estos 48), segmentaciones sin etiquetas y `high_gate`. `high_gate@2/3` pasa a ser confirmatoria.
 **Validación del evaluador** (en la ronda 1, sin tocar la ronda 2): una política de código always_high da +0.44, y las referencias reproducen la ronda 1 (+0.44 / +0.49 / agente Sonnet +0.41).
 **Siguiente:** lanzar los 18 diseños y el agente Sonnet ×3, versionar los diseños, evaluar una vez y, en paralelo, escribir el resumen de 1-2 páginas.
+
+## 2026-12-16 ~17:20 · Ronda 2: corrección técnica antes de diseñar
+La primera sesión de diseño falló en el cliente, antes de cualquier llamada (0 tokens): el SDK exige streaming si `max_tokens` = 32000. Se baja a 16000, como en el agente, y se declara en PREREG §8.7 con el nuevo hash. No cambia nada más.

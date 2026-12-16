@@ -42,3 +42,7 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .venv/
+
+# Assistant working instructions (local only)
+CLAUDE.md
+.claude/

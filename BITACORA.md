@@ -414,3 +414,13 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - `docs/VIDEO_SCRIPT.md`: borrador de 3:00 en 7 bloques con tiempos, texto para leer y figura de cada plano. **[AGENT]** marca los huecos que quedan para el resultado del agente. Notas: la traza que se enseñe se elige con una regla fijada antes (la primera del archivo), no la más bonita, y hay un plan B si el agente pierde.
 - **Decisión: README y guion en inglés**, porque el jurado del hackathon es internacional. La bitácora y CLAUDE.md siguen en español. Si Jesús los prefiere en español, traducirlos es inmediato.
 - Pendiente de lo que no necesita clave: nada bloqueante. Falta el resumen de 1-2 páginas, que conviene escribir cuando esté el resultado del agente; su estructura es la del README.
+
+### 2026-12-16 ~15:00 · Créditos de API: la clave se lee de un archivo fuera del repo
+- Instrucción de Jesús: la clave está en `D:\Proyectos\anthropic_key.txt`, fuera del repo. Los scripts la leen solo al ejecutarse; nunca se imprime, nunca se copia al proyecto y no se exporta en la sesión de Claude.
+- Nuevo `agent/keyfile.py`. `make_client()` lee el archivo solo al crear el cliente y le pasa la clave al SDK como `api_key=`, sin tocar `os.environ`. Rechaza un archivo de clave que esté dentro del repo. Si `ANTHROPIC_API_KEY` existiera en el entorno, tendría prioridad, aunque no la uso. Lo usan `AnthropicClient`, `estimate_cost.py --exact` y `run_campaign.py`, este último para comprobar que la clave existe. CLAUDE.md y README actualizados. No he leído ni mostrado el contenido del archivo: solo he comprobado que existe.
+- Las tareas 1 (regla post hoc) y 2 (reglas de experto en el prompt) de la nueva lista **ya estaban hechas** en las entradas de 09:30 y 10:30 (commits 505cc2e y 3996cb3). No las repito.
+- **Estimación de coste con conteo real de tokens** (`python eval/estimate_cost.py --exact`): prefijo de 3 011 tokens (2.53 caracteres/token; antes había supuesto 3.0).
+  - **dev con Sonnet ×1 (24 episodios): 0.42 / 1.19 / 3.33 USD** (bajo / típico / alto).
+  - **Cada configuración de test con Opus ×3 (144 episodios): 5.1 / 14.3 / 40.0 USD.**
+  - Las 4 configuraciones obligatorias: 20.7 / 58.5 / 163 USD.
+  - La medida real del primer dev sustituirá a esta estimación.

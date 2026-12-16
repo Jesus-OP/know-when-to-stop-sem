@@ -1,4 +1,4 @@
-"""Campaña completa del agente con UN comando (en cuanto exista ANTHROPIC_API_KEY).
+"""Campaña completa del agente con UN comando (clave leída de un archivo fuera del repo: agent/keyfile.py).
 
   python eval/run_campaign.py                 # dev (Sonnet ×1) → test subset_v1 (Opus: full + 3 ablaciones, ×3)
   python eval/run_campaign.py --optional      # + full_v1 Opus full ×3 + subset_v1 Sonnet full ×3
@@ -66,8 +66,9 @@ def main():
     ap.add_argument("--max-usd", type=float, default=100.0)
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("Falta ANTHROPIC_API_KEY en el entorno (no se escribe nunca en el repo).")
+    from agent.keyfile import key_available
+    if not key_available():
+        sys.exit("No hay clave de API (ver agent/keyfile.py).")
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     subprocess.run([PY, str(ROOT / "eval/estimate_cost.py"), "--exact"], env=env, check=False)
     for split, cfg, model, abl, reps in stages(a.optional):

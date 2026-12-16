@@ -67,8 +67,8 @@ def main():
     cpt = a.chars_per_token
     prefix = len(text) / cpt + 286
     if a.exact:
-        import anthropic
-        c = anthropic.Anthropic()
+        from agent.keyfile import make_client
+        c = make_client()
         n = c.messages.count_tokens(model="claude-opus-5-5", system=SYSTEM, tools=cfg.tools(),
                                     messages=[{"role": "user", "content": first}]).input_tokens
         cpt = len(text) / max(1, n - 286)

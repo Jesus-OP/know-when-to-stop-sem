@@ -121,7 +121,7 @@ python eval/posthoc/posthoc_rule.py --config subset_v1   # POST HOC analysis
 # error analysis
 python eval/error_analysis.py
 
-# LLM agent: one command (needs ANTHROPIC_API_KEY in the environment; never stored in the repo)
+# LLM agent: one command (API key read at run time from a file outside the repo, see agent/keyfile.py; never stored in the repo)
 python eval/estimate_cost.py                        # cost estimate: ~57 USD typical for the mandatory runs
 python eval/run_campaign.py --max-usd 100           # dev (Sonnet) -> test (Opus: full + 3 ablations, x3) -> summary + figure
 python eval/rehearse.py --i 0 --calls "[]"         # play the agent by hand on a dev episode (prompt debugging)

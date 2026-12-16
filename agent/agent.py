@@ -2,7 +2,7 @@
 
 Una conversación por episodio. Herramientas: request_view, segment, compare_views, look (visión),
 literature (Valency, respuestas cacheadas) y decide. El agente nunca ve etiquetas.
-La clave se lee de ANTHROPIC_API_KEY (o de un perfil `ant auth login`); nunca se escribe en el repo.
+La clave se lee al crear el cliente (agent/keyfile.py: archivo fuera del repo); nunca se imprime ni se escribe en el repo.
 
 Ablaciones (flags): no_vision (sin look), no_literature (sin literature), no_metadata (sin estado,
 ataque, SEM ni kV; se mantienen vistas y costes).
@@ -265,8 +265,8 @@ class AnthropicClient:
     """Envoltorio fino del SDK oficial (beta endpoint por los fallbacks)."""
 
     def __init__(self):
-        import anthropic
-        self._c = anthropic.Anthropic(max_retries=8)  # 429/5xx con backoff del SDK
+        from agent.keyfile import make_client
+        self._c = make_client(max_retries=8)  # 429/5xx con backoff del SDK
 
     def create(self, **kw):
         for attempt in range(4):

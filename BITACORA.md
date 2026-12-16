@@ -540,3 +540,10 @@ Comando: `python eval/round2/eval_round2.py` → `results/round2/summary__round2
 
 ## 2026-12-16 ~18:30 · Documentos actualizados con la ronda 2
 README (nueva sección "Round 2"), `docs/SUMMARY.md` (sección 4 y conclusiones) y `docs/VIDEO_SCRIPT.md` (bloque 1:25-1:50, ~2 min en total) reflejan el resultado tal cual: las reglas diseñadas por Claude no ganan a always_high, Valency no aporta, el agente de la ronda 1 no replica y high_gate@2/3 se confirma. **Falta:** revisar la longitud del resumen (objetivo de 1-2 páginas) y grabar el vídeo.
+
+## 2026-12-16 ~18:50 · Resumen recortado y guion reordenado
+- **`docs/SUMMARY.md`:** pasa de 1350 a ~1060 palabras, unas 2 páginas a 11 pt (estimado; no hay pandoc para comprobarlo en PDF).
+  - Titular: "high_gate@2/3 is confirmed on new data; learned policies do not transfer across specimens".
+  - Ronda 1 y ronda 2 en una sola tabla. high_gate aparece como post hoc en la ronda 1 y como fijada de antemano en la ronda 2.
+  - El análisis por fold queda marcado como exploratorio.
+- **`docs/VIDEO_SCRIPT.md` v3:** empieza por el titular, no por el agente. Orden: titular → tarea → por qué es difícil → ronda 1 → ronda 2 → cierre. Unas 280 palabras (~2 min). Las notas de producción piden rotular high_gate y el análisis por fold en pantalla.

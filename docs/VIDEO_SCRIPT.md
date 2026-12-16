@@ -1,6 +1,6 @@
 # Video script: draft v1 (target 3:00)
 
-Written 2026-12-16 with the results that existed then. **[AGENT]** marks the gaps to fill when the agent runs finish. Times are cumulative. Narration is ~140 words/min, so each block's word count matches its time.
+Written 2026-12-16. The agent result was filled in at ~19:00, after the test runs. Times are cumulative. Narration is ~140 words/min, so each block's word count matches its time.
 
 ---
 
@@ -21,8 +21,9 @@ Written 2026-12-16 with the results that existed then. **[AGENT]** marks the gap
 
 ### 2:05–2:40 · The agent **[AGENT]** (screen: one decision trace with the `look` image + `figures/agent_subset_v1.png`)
 > "That is the job we gave Claude. It sees the image, the mask and the uncertainty map. It knows which conditions the network was trained on and how each scan performed on training specimens, and it can consult the literature. It decides: accept, buy another scan, or abstain."
-> **[AGENT: result in one sentence, e.g. "Over 48 shifted episodes and three repetitions, it scored X against Y for the best rule and Z for always-high." If it does not win, say it plainly: "It did not beat the simple rule; vision helped / did not help by…".]**
-> **[AGENT: one ablation line, e.g. "Without the image it dropped to …; without the literature its decisions changed in N % of episodes."]**
+> "Over forty-eight shifted episodes and three repetitions, it scored plus 0.42. That clears our pre-registered bar, the best calibrated rule at 0.34. But it does not beat the simplest control: always buy the good scan, at 0.44."
+> "It earns its keep on noise. On the old VEGA3 images it refuses to answer when the picture is mostly noise. But it over-hedges on good images from a familiar microscope at an unfamiliar voltage."
+> "The ablations are humbling. Without the image it does just as well. It barely consulted the literature. What it really uses is the table of which scan worked on the training specimens." 
 
 ### 2:40–3:00 · Close (screen: README headline numbers + repo URL)
 > "Three takeaways. A good segmenter solves the standard case. Under instrument shift, knowing when to stop is hard, and calibrated confidence breaks. And the signals that catch confident errors are visual and physical, which is where an agent with eyes can help. Everything is pre-registered, reproducible, and the negative results are in the repo."

@@ -82,7 +82,32 @@ Findings:
 - **Pre-registered test.** `llm_subset`, λ = 0.1, 3 repetitions. Ablations: no vision, no literature, no metadata. Sonnet 5.5 on the dev split (training specimens only), Opus 5.5 for the final run.
 - **Success criterion.** Beat the best LLM-free rule (+0.34 with `subset_v1`). We will also report against `always_high` (+0.44) and, with its post hoc label, `high_gate@2/3` (+0.49), because beating only the pre-registered rules would be a weak claim.
 
-> **Agent result: pending.** API credits had not arrived at the time of writing. *(Placeholder: table and figure `figures/agent_subset_v1.png`.)*
+### Agent result (pre-registered test, reported as it came out)
+
+48 shifted episodes, λ = 0.1, mean over 3 repetitions with [min, max]. Utility is macro-averaged over specimens. Total measured API cost: 26.85 USD.
+
+| run | U@0.1 | coverage | wrong stops |
+|---|---:|---:|---:|
+| **Opus 5.5, full agent** | **+0.42** [+0.33, +0.53] | 0.76 | 8 % |
+| Opus, no vision | +0.44 [+0.39, +0.46] | 0.58 | 1 % |
+| Opus, no literature | +0.33 [+0.21, +0.42] | 0.78 | 11 % |
+| Opus, no metadata | +0.26 [+0.26, +0.28] | 0.74 | 15 % |
+| Sonnet 5.5, full agent | +0.41 [+0.38, +0.46] | 0.61 | 3 % |
+| best LLM-free rule (**pre-registered bar**) | +0.34 | | |
+| always `bse_high` | +0.44 | | |
+| `high_gate@2/3` (post hoc, designed after test) | +0.49 | | |
+
+What this shows:
+- **The agent clears the pre-registered bar on average, but it does not beat the trivial `always_high` control.** The worst repetition sits at the bar. With `full_v1` the picture is the same: +0.40 against a bar of +0.28 and `always_high` at +0.51.
+- **Where the agent helps.** On the near-noise VEGA3 images it abstains in 61 % of episodes and scores +0.13, against −0.10 for `always_high`.
+- **Where it hurts.** On the Helios NanoLab at 5 and 20 kV it abstains when it didn't need to (+0.52 against +0.90).
+- **Ablations.** The training-only metadata matter most: without them the agent buys far fewer views and makes twice as many wrong stops.
+- **Vision does not help.** Without images the score is the same or better, with fewer wrong stops.
+- **The literature tool was used in only 1 % of episodes.** The gap with the no-literature run is noise between repetitions, not an effect of Valency.
+
+Example traces were picked by a fixed rule: `results/agent/subset_v1/test/claude-opus-5-5__lam0.1__full/example_traces.md`.
+
+![agent](figures/agent_subset_v1.png)
 
 ## Error analysis
 

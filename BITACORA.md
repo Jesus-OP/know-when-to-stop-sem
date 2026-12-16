@@ -441,3 +441,38 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 - Tokens medidos por episodio (Sonnet, iteración 3): 3.5 turnos; 4.4k de escritura de caché, 9.8k de lectura de caché y 0.55k de salida. **0.017 USD por episodio.** Con los mismos tokens en Opus serían 0.035 USD, unos 5 USD por configuración ×3 (144 episodios). Mi estimación "típica" de 14 USD sobrestimaba la salida. **Estimación para test**: 4 configuraciones obligatorias ≈ 20-30 USD; los opcionales (full_v1 con Opus y subset_v1 con Sonnet) ≈ 8-10 USD.
 - Ruido: una sola repetición en dev, así que la diferencia entre iteraciones incluye variación de muestreo. No hice más iteraciones para no sobreajustar a 24 episodios.
 - **Congelado**: hashes y plan de test en `eval/PREREG_domain_shift.md` §7. Decisión: lanzar también los secundarios (`--optional`), porque caben de sobra en el tope de 100 USD.
+
+### 2026-12-16 ~19:00 · RESULTADO DEL AGENTE EN TEST (pre-registrado, se reporta tal cual)
+- Comando: `python eval/run_campaign.py --optional --max-usd 100`. La puerta de dev pasó (0/24 errores). **Gasto total medido: 26.85 USD**: dev 0.42 + Opus 5.8 / 4.4 / 5.8 / 3.7 + full_v1 4.9 + Sonnet 1.8. Hubo 0 errores y 0 refusals, y `served_models` = siempre el modelo pedido, sin fallbacks. Los archivos congelados (`agent/`, `eval/run_agent.py`) no cambian desde el commit 57dcf7d (`git diff` vacío).
+- **llm_subset, U@0.1, macro por espécimen; media [mín, máx] sobre 3 repeticiones:**
+
+| run | U@0.1 | cobertura | MAE aceptados | wrong stops | coste (C) | cambio vs full |
+|---|---:|---:|---:|---:|---:|---:|
+| **Opus full (subset_v1)** | **+0.42 [+0.33, +0.53]** | 0.76 | 2.12 | 8 % | 1.11 | |
+| Opus no_vision | +0.44 [+0.39, +0.46] | 0.58 | 2.06 | 1 % | 1.24 | acción 19 %, vistas 38 % |
+| Opus no_literature | +0.33 [+0.21, +0.42] | 0.78 | 2.25 | 11 % | 1.17 | acción 10 %, vistas 25 % |
+| Opus no_metadata | +0.26 [+0.26, +0.28] | 0.74 | 2.73 | 15 % | 0.36 | acción 19 %, vistas 89 % |
+| Sonnet full (subset_v1) | +0.41 [+0.38, +0.46] | 0.61 | 2.08 | 3 % | 1.01 | |
+| Opus full (full_v1) | +0.40 [+0.35, +0.45] | 0.88 | 2.23 | 14 % | 0.60 | |
+
+- Controles en llm_subset, U@0.1 (subset_v1 / full_v1):
+  - **listón pre-registrado** (máx. regla sin LLM): +0.34 / +0.28;
+  - always_high: +0.44 / +0.51;
+  - high_gate@2/3, POST HOC: +0.49 / +0.53;
+  - oráculo: +0.80 / +0.87.
+- **Lectura honesta:**
+  1. **Criterio pre-registrado: cumplido en media** con subset_v1 (+0.42 frente a +0.34) y con full_v1 (+0.40 frente a +0.28). Pero la peor repetición de subset_v1 (+0.33) queda en el listón: la ventaja no es robusta entre repeticiones.
+  2. **El agente no gana al control trivial always_high** (+0.42 frente a +0.44 con subset_v1; +0.40 frente a +0.51 con full_v1). Tampoco a la regla post hoc de dos pasos (+0.49 / +0.53). **Un LLM no aporta frente a "comprar siempre la vista buena y, como mucho, abstenerse con el calibrador".**
+  3. Dónde gana y dónde pierde, por microscopio (subset_v1, agente frente a always_high):
+     - **VEGA3**: +0.13 frente a −0.10. Se abstiene en el 61 % de los episodios y ahí sí "sabe parar".
+     - **Helios NanoLab a 5/20 kV**: +0.52 frente a +0.90. Se abstiene un 25 % sin necesidad: la regla 1 ("desconfía si la condición no es la de entrenamiento") lo vuelve demasiado prudente justo donde la imagen es buena.
+     - PFIB (0.68 frente a 0.70) y Zeiss (0.34 frente a 0.38): empate.
+     - Por episodio y repetición: mejor que always_high por más de 0.5 en 17/144 y peor en 31/144.
+     - Con full_v1 gana en el Zeiss (0.73 frente a 0.38) y pierde en el PFIB, el NanoLab y el VEGA3.
+  4. **Visión: no aporta.** Sin `look`, la utilidad es igual o mejor (+0.44 frente a +0.42), con menos wrong stops (1 % frente a 8 %) y menos cobertura. Con la imagen, el agente se convence de aceptar más a menudo y se equivoca más.
+  5. **Literatura (Valency): no aporta a las decisiones.** El agente la llamó en el **1 % de los episodios** (0.01 llamadas por episodio). La diferencia full − no_literature (+0.09) es variación entre repeticiones, no efecto del contenido: los rangos se solapan y la herramienta casi no se usó. Lo que sí entró en las decisiones son las heurísticas del experto incluidas en el prompt, algunas apoyadas en esa literatura (Goetz 2021 sobre la caída bajo cambio de dominio; Guitar 2023 sobre carburos secundarios a 980 °C). Esa vía no la mide ninguna ablación.
+  6. **Metadatos (contexto de entrenamiento + estado, ataque, SEM, kV): es lo que más aporta.** Sin ellos cae a +0.26: compra muchas menos vistas (coste 0.36 frente a 1.11) y comete el doble de wrong stops (15 %). La precisión cross-fit por vista es la señal que guía qué comprar.
+  7. Sonnet ≈ Opus (+0.41 frente a +0.42) a un tercio del coste.
+- Trazas de ejemplo elegidas por regla fija (primer episodio, primer wrong stop y primera abstención de rep0): `eval/agent_traces.py` → `results/agent/subset_v1/test/claude-opus-5-5__lam0.1__full/example_traces.md`. El primer episodio es un buen ejemplo genuino: a 5 kV, el agente descarta bse_low porque "contó los bordes de surco como carburo", compra SE (cross-fit 0.97) y acepta con un error de 3.4 pp.
+- Figuras: `figures/agent_subset_v1.png` y `figures/agent_full_v1.png`.
+- No se retoca nada tras ver test. Cualquier mejora (por ejemplo, suavizar la regla 1 cuando la vista de alta precisión cross-fit coincide) sería post hoc.

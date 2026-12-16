@@ -1,4 +1,4 @@
-"""Figura: distribución de random_upgrade (semillas 0-19) frente a controles deterministas."""
+"""Figure: distribution of random_upgrade (seeds 0-19) versus deterministic controls."""
 
 import json
 from pathlib import Path
@@ -44,9 +44,9 @@ for ax, method in zip(axes, ["fitted", "otsu"]):
     ax.set_axisbelow(True)
     for s in ["top", "right"]:
         ax.spines[s].set_visible(False)
-axes[0].set_ylabel("MAE de fracción, macro por espécimen (pp)")
+axes[0].set_ylabel("fraction MAE, macro per specimen (pp)")
 axes[0].legend(frameon=False, fontsize=8, loc="upper left")
-fig.suptitle("Starter: random_upgrade con semillas 0-19 (barra = media)", fontsize=12, x=0.01, ha="left")
+fig.suptitle("Starter: random_upgrade with seeds 0-19 (bar = mean)", fontsize=12, x=0.01, ha="left")
 fig.tight_layout()
 out = ROOT / "figures/random_sweep.png"
 fig.savefig(out, dpi=150)

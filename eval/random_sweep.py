@@ -1,11 +1,11 @@
-"""Distribución completa del control random_upgrade del starter.
+"""Full distribution of the starter's random_upgrade control.
 
-Reproduce exactamente la lógica de `reliable_sem.benchmark.run` (mismos modelos por
-fold, mismo quality gate, mismo `budget_matched_random`), pero ajusta cada fold una
-sola vez y barre semillas 0-19 × upgrade fraction {0.25, 0.5, 0.75}.
-También guarda always_low, always_high y quality_gate a cada fracción como referencia.
+Exactly reproduces the logic of `reliable_sem.benchmark.run` (same per-fold models,
+same quality gate, same `budget_matched_random`), but fits each fold only once
+and sweeps seeds 0-19 × upgrade fraction {0.25, 0.5, 0.75}.
+It also saves always_low, always_high and quality_gate at each fraction as a reference.
 
-Uso (desde la raíz del repo):
+Usage (from the repo root):
     python eval/random_sweep.py --data starter/data/processed --method fitted
 """
 
@@ -27,7 +27,7 @@ TOL_PP = 5.0
 
 
 def per_fold_predictions(dataset, method):
-    """Predicciones low/high por ROI. Las imágenes se piden vía Replay."""
+    """Low/high predictions per ROI. Images are requested via Replay."""
     folds = []
     for held_out, train, test in dataset.folds():
         model = ThresholdModel(method).fit(train, dataset.image, dataset.label)
@@ -51,14 +51,14 @@ def per_fold_predictions(dataset, method):
                     "cost_high_extra": replay.cost - cost_low,
                 }
             )
-        # Etiquetas solo para puntuar, después de todas las decisiones.
+        # Labels only for scoring, after all decisions are made.
         truth = {r["roi"]: float(dataset.label(r["roi"]).mean()) for r in test}
         folds.append((held_out, rois, truth))
     return folds
 
 
 def score(folds, upgrades_per_fold):
-    """MAE macro (ROI dentro de espécimen, luego media de especímenes)."""
+    """Macro MAE (ROI within specimen, then mean over specimens)."""
     spec_mae, spec_ws, spec_cost = [], [], []
     for (held_out, rois, truth), upgrades in zip(folds, upgrades_per_fold):
         errs, costs = [], []

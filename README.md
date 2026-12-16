@@ -1,7 +1,7 @@
 # Know when to stop: an SEM acquisition agent for carbide fractions in HCCI
 
 Microscopy Hackathon 3, challenge 3.19 ("Know when to stop"). One-person project.
-Everything here is reproducible from the scripts. The full lab notebook (in Spanish) is [`BITACORA.md`](BITACORA.md); it records every number, decision and correction with its date.
+Everything here is reproducible from the scripts. The full lab notebook is [`BITACORA.md`](BITACORA.md); it records every number, decision and correction with its date. It and the pre-registration were written in Spanish and translated to English before publication; the Spanish originals are kept verbatim in [`docs/original_es/`](docs/original_es).
 
 ## The problem
 
@@ -188,3 +188,7 @@ python eval/rehearse.py --i 0 --calls "[]"         # play the agent by hand on a
 - Only 3 specimens and 12 distinct regions, and tiles and conditions are strongly correlated. We report macro averages per specimen and no per-episode significance tests.
 - The reference masks are approximate (WEKA + manual correction).
 - The domain-shift extension was decided after seeing that the standard setting is nearly trivial. That motivation is post hoc and is declared as such.
+
+## License
+
+Code and documentation: [MIT](LICENSE). The challenge starter (`starter/`, a submodule) keeps its own license. The data are not redistributed here: download them from [Zenodo 21931379](https://zenodo.org/records/21931379) (CC BY). Figures derived from the images carry the same attribution.

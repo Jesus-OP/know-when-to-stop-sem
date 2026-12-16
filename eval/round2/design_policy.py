@@ -1,19 +1,19 @@
-"""Ronda 2 · Claude (por la API, sesión limpia) DISEÑA la política de parada como código Python.
+"""Round 2 · Claude (via the API, clean session) DESIGNS the stopping policy as Python code.
 
-Pre-registrado en eval/PREREG_domain_shift.md §8. Por cada fold (espécimen held-out F):
-- El diseñador solo recibe datos de los DOS especímenes de entrenamiento: predicciones cross-fit
-  (modelo de un espécimen → episodios del otro, todas las condiciones) con su fracción de referencia.
-  Nada del held-out: se asserta.
-- Herramientas: analyze(code) (explorar los datos), evaluate_policy(code) (validación cruzada entre los
-  dos especímenes de entrenamiento, con always_low/always_high como referencia) y submit_policy(...).
-- Brazo `lit`: el prompt incluye las notas de literatura de Valency congeladas antes de la ronda 1
-  (agent/literature_cache.json, sha256 en §7) y el diseñador declara qué notas usó en cada regla.
-  Brazo `nolit`: el mismo prompt sin las notas.
-- 3 diseños independientes por brazo y fold (rep 0-2). Nada de la ronda 1 (resultados de test) entra
-  en el prompt: el texto está congelado por hash en §8.
+Pre-registered in eval/PREREG_domain_shift.md §8. For each fold (held-out specimen F):
+- The designer receives only data from the TWO training specimens: cross-fit predictions
+  (model from one specimen → episodes of the other, all conditions) with their reference fraction.
+  Nothing from the held-out: this is asserted.
+- Tools: analyze(code) (explore the data), evaluate_policy(code) (cross-validation between the
+  two training specimens, with always_low/always_high as reference) and submit_policy(...).
+- `lit` arm: the prompt includes the Valency literature notes frozen before round 1
+  (agent/literature_cache.json, sha256 in §7) and the designer declares which notes it used in each rule.
+  `nolit` arm: the same prompt without the notes.
+- 3 independent designs per arm and fold (rep 0-2). Nothing from round 1 (test results) enters
+  the prompt: the text is frozen by hash in §8.
 
-Uso: python eval/round2/design_policy.py --arm lit --rep 0 [--fold AsCast] [--model claude-opus-5-5]
-Salida: results/round2/designs/<arm>/rep<k>/<fold>/{policy.py, submission.json, transcript.json, usage.json}
+Usage: python eval/round2/design_policy.py --arm lit --rep 0 [--fold AsCast] [--model claude-opus-5-5]
+Output: results/round2/designs/<arm>/rep<k>/<fold>/{policy.py, submission.json, transcript.json, usage.json}
 """
 from __future__ import annotations
 
@@ -154,7 +154,7 @@ def system_prompt(arm):
 
 
 def fold_data(held):
-    """Episodios cross-fit del fold: solo especímenes de entrenamiento, con su referencia (permitido)."""
+    """Cross-fit episodes of the fold: only training specimens, with their reference (allowed)."""
     eps = load_episodes(False)
     by_roi = {e["roi"]: e for e in eps}
     tables = crossfit_data(CONFIG, held, by_roi)
@@ -244,7 +244,7 @@ def design(arm, rep, held, model, effort):
         if submission is not None:
             break
     forced = submission is None
-    if forced:  # pre-registrado: si no envía, se usa el último código evaluado; si no hay, abstención siempre
+    if forced:  # pre-registered: if it does not submit, the last evaluated code is used; if none, always abstain
         submission = {"code": last_eval_code or "def fit(t):\n    return None\n\ndef act(s, e, o):\n    return {'action': 'abstain'}\n",
                       "design_notes": "FORCED: no submit_policy within the turn limit", "literature_used": []}
     check = sandbox("evaluate", submission["code"], data_path)
@@ -258,7 +258,7 @@ def design(arm, rep, held, model, effort):
     from agent.agent import _serializable
     (out / "transcript.json").write_text(json.dumps({"system": system, "messages": _serializable(messages)},
                                                     indent=1, default=str), encoding="utf-8")
-    data_path.unlink()  # se regenera con fold_data(); no se versiona
+    data_path.unlink()  # regenerated with fold_data(); not versioned
     m = (check.get("evaluation") or {}).get("macro", {}).get("policy", {})
     print(f"[{arm} rep{rep} {held}] forced={forced} tools={counts} cv_U@0.1={m.get('utility@0.1')} "
           f"lit={submission['literature_used']}", flush=True)

@@ -1,227 +1,227 @@
-# BITÁCORA · MicHackathon-3.19
+# LAB NOTEBOOK · MicHackathon-3.19
 
-Memoria detallada del proyecto para Claude. CLAUDE.md tiene lo esencial; aquí va todo lo demás. **Se añaden entradas al final de "Registro", nunca se borran.**
+Detailed project memory for Claude. CLAUDE.md has the essentials; everything else goes here. **Entries are added at the end of "Log", never deleted.**
 
-Datos del hackathon: web https://kaliningroup.github.io/mic_hackathon_3/ · retos https://github.com/KalininGroup/2026_ML_for_Microscopy · Slack #challenge-3-19 · contacto del reto: Bashir Kazimi (FZ Jülich).
-Starter del reto: docs clave en starter/docs/ (challenge.md, evaluation.md, baseline-results.md, plan.md) y starter/data/README.md.
+Hackathon details: website https://kaliningroup.github.io/mic_hackathon_3/ · challenges https://github.com/KalininGroup/2026_ML_for_Microscopy · Slack #challenge-3-19 · challenge contact: Bashir Kazimi (FZ Jülich).
+Challenge starter: key docs in starter/docs/ (challenge.md, evaluation.md, baseline-results.md, plan.md) and starter/data/README.md.
 
-Aclaración del organizador por Slack (15 dic): se puede usar el dataset completo para entrenar, excluyendo todas las vistas del espécimen held-out del entrenamiento y del ajuste. Hay que mantener la evaluación estándar del starter, listar las imágenes extra usadas e incluir un resultado entrenado solo con el subset de entrenamiento del starter.
+Clarification from the organizer via Slack (Dec 15): the full dataset may be used for training, excluding all views of the held-out specimen from training and tuning. The standard starter evaluation must be kept, the extra images used must be listed, and a result trained only on the starter's training subset must be included.
 
-Lo que solo puede hacer Jesús: crear la clave de la API de Claude (créditos del equipo, org "MicroSapiens", llegan en 1-2 días; mientras tanto puede usar una clave personal con 5-10 $), la cuenta de Valency y la configuración de su MCP, y el login de DTMicroscope (descartado).
+What only Jesús can do: create the Claude API key (team credits, org "MicroSapiens", arriving in 1-2 days; in the meantime a personal key with $5-10 can be used), the Valency account and the configuration of its MCP, and the DTMicroscope login (discarded).
 
 ---
-## 1. Veredicto: 3.19 sí
+## 1. Verdict: 3.19 yes
 
-| | 3.19 Saber cuándo parar | 1.21 Aceros (SKKU) |
+| | 3.19 Knowing when to stop | 1.21 Steels (SKKU) |
 |---|---|---|
-| Datos | 48 imágenes: 12 regiones × 3 especímenes × {SE, BSE} × {low, high dwell}, ~290 MiB, descargador automático (Zenodo 21931379, CC BY). Además, **dataset completo (774 pares) permitido para entrenar** excluyendo el espécimen held-out | 170 pares SEM-máscara (Zenodo 11224127) |
-| Starter | Sí, público y funcional. Lo he instalado y ejecutado en modo demo sintético: corre en CPU, sin errores. Los datos reales no los he podido bajar desde aquí (Zenodo bloqueado en mi red); hazlo en tu máquina | No hay starter de código; el enlace a "Instructions" del README apunta a la carpeta 1.22 (roto) |
-| Métrica | Muy definida: MAE de fracción (pp), cobertura aceptada, wrong-stop rate, coste acumulado, 3 folds por espécimen, random con 20 semillas | Exige comparar B1 investigador, B2 un LLM, B3 varios LLM + esfuerzo humano. Solo, el B1 te come el tiempo |
-| Encaje con el premio de Anthropic | Es un reto de "Active Experiment": el agente decide adquisiciones en un replay del microscopio | Agente de AutoML, menos "instrumento" |
-| Margen | Enorme: **la media de entrenamiento (14,3 pp) gana a todos los métodos con imagen** y el quality gate no supera al random. Cualquier segmentador decente ya mejora | Baseline del paper ya fuerte |
+| Data | 48 images: 12 regions × 3 specimens × {SE, BSE} × {low, high dwell}, ~290 MiB, automatic downloader (Zenodo 21931379, CC BY). In addition, **full dataset (774 pairs) allowed for training** excluding the held-out specimen | 170 SEM-mask pairs (Zenodo 11224127) |
+| Starter | Yes, public and functional. I have installed it and run it in synthetic demo mode: it runs on CPU, without errors. I could not download the real data from here (Zenodo blocked on my network); do it on your machine | No code starter; the README's "Instructions" link points to the 1.22 folder (broken) |
+| Metric | Very well defined: fraction MAE (pp), accepted coverage, wrong-stop rate, cumulative cost, 3 folds by specimen, random with 20 seeds | Requires comparing B1 researcher, B2 one LLM, B3 several LLMs + human effort. Alone, B1 eats up your time |
+| Fit with the Anthropic prize | It is an "Active Experiment" challenge: the agent decides acquisitions in a microscope replay | AutoML agent, less "instrument" |
+| Margin | Huge: **the training mean (14.3 pp) beats all image-based methods** and the quality gate does not beat random. Any decent segmenter already improves | Paper baseline already strong |
 
-Riesgos reales de 3.19, sin maquillar:
-- Solo 12 regiones de test y 3 especímenes. Ninguna conclusión estadística fuerte es posible; hay que decirlo y enseñar trazas por región.
-- Las máscaras son aproximadas (WEKA + corrección).
-- El riesgo que ya conocías: que una regla con umbral sobre la incertidumbre iguale al LLM. El diseño de abajo lo convierte en un experimento explícito en lugar de esconderlo.
+Real risks of 3.19, without sugarcoating:
+- Only 12 test regions and 3 specimens. No strong statistical conclusion is possible; this must be stated and per-region traces shown.
+- The masks are approximate (WEKA + correction).
+- The risk you already knew about: that a threshold rule on uncertainty matches the LLM. The design below turns it into an explicit experiment instead of hiding it.
 
-## 2. Diseño del agente
+## 2. Agent design
 
-### Idea central
-El baseline solo decide "subir a BSE high sí/no" en lote. Hay **cuatro vistas** y tres acciones (aceptar, pedir vista, abstenerse). La decisión rica es **qué vista pedir y por qué**, y eso depende de cosas que un umbral no ve: el ataque químico (Nital vs Vilella), el estado del espécimen (bruto de colada, temple 980 °C), el tipo de fallo visible (contraste invertido, ruido, relieve del ataque) y si la fracción es físicamente plausible. Ahí es donde un LLM con herramientas puede aportar.
+### Core idea
+The baseline only decides "go up to BSE high yes/no" in batch. There are **four views** and three actions (accept, request view, abstain). The rich decision is **which view to request and why**, and that depends on things a threshold cannot see: the chemical etch (Nital vs Vilella), the state of the specimen (as-cast, quenched 980 °C), the type of visible failure (inverted contrast, noise, etch relief) and whether the fraction is physically plausible. That is where an LLM with tools can contribute.
 
-### Herramientas (tool use de la API de Claude)
-1. `segment(view)` → fracción, mapa de incertidumbre y resumen numérico. Modelo: U-Net 2D (o nnU-Net 2D, que dominas) por fold, entrenado con el dataset completo menos el espécimen held-out, con incertidumbre por ensemble de 3-5 semillas o TTA. Devuelve media, desviación de la fracción entre miembros y fracción de píxeles inciertos. Entrenar también la versión "solo subset del starter" (lo exige el organizador).
-2. `request_view(view)` → envoltorio del `Replay` del starter: devuelve la imagen, cobra el coste dwell y nunca expone etiquetas.
-3. `compare_views()` → acuerdo entre detectores/dwell: diferencia de fracción, IoU entre máscaras predichas de dos vistas.
-4. `look(view)` → miniatura de la imagen y del mapa de incertidumbre para que Claude la vea (visión). Útil para "el contraste está invertido" o "el relieve del ataque confunde los bordes".
-5. `literature(query)` → Valency (MCP). Uso concreto: priors de fracción de carburos eutécticos en fundición blanca alta en cromo por estado (bruto / templado), contraste BSE de carburos M7C3 ricos en Cr frente a matriz, efecto de Nital vs Vilella en SE. Se cachean las respuestas al principio (una llamada por pregunta, no por región) y se citan en el resumen. Esto es lo que el premio de Valency valora: que la literatura cambie decisiones, no el número de búsquedas.
-6. `decide(action, fraction, confidence, rationale)` → final, registra la traza.
+### Tools (Claude API tool use)
+1. `segment(view)` → fraction, uncertainty map and numerical summary. Model: 2D U-Net (or 2D nnU-Net, which you master) per fold, trained on the full dataset minus the held-out specimen, with uncertainty from an ensemble of 3-5 seeds or TTA. Returns mean, standard deviation of the fraction across members and fraction of uncertain pixels. Also train the "starter subset only" version (required by the organizer).
+2. `request_view(view)` → wrapper around the starter's `Replay`: returns the image, charges the dwell cost and never exposes labels.
+3. `compare_views()` → agreement between detectors/dwell: fraction difference, IoU between predicted masks of two views.
+4. `look(view)` → thumbnail of the image and of the uncertainty map so Claude can see it (vision). Useful for "the contrast is inverted" or "the etch relief confuses the edges".
+5. `literature(query)` → Valency (MCP). Concrete use: priors for eutectic carbide fraction in high-chromium white cast iron by state (as-cast / quenched), BSE contrast of Cr-rich M7C3 carbides versus matrix, effect of Nital vs Vilella on SE. Responses are cached at the start (one call per question, not per region) and cited in the summary. This is what the Valency prize values: that the literature changes decisions, not the number of searches.
+6. `decide(action, fraction, confidence, rationale)` → final, logs the trace.
 
-Metadatos que recibe el agente: estado del espécimen, ataque, Overview/Detail, coste de cada vista, presupuesto restante. Nunca la máscara.
+Metadata the agent receives: specimen state, etch, Overview/Detail, cost of each view, remaining budget. Never the mask.
 
-### Bucle por región (secuencial, no en lote)
-`bse_low` gratis → segment → el agente razona → acepta / pide una vista concreta / se abstiene → repetir hasta aceptar, abstenerse o agotar presupuesto. Todo queda en un JSON de trazas (lo que dice el README: "decision trace").
+### Per-region loop (sequential, not in batch)
+`bse_low` free → segment → the agent reasons → accepts / requests a specific view / abstains → repeat until accepting, abstaining or exhausting the budget. Everything goes into a JSON of traces (what the README says: "decision trace").
 
-### Evaluación que demuestra (o refuta) el valor del LLM
-Mismos folds, mismos presupuestos declarados, misma tolerancia de 5 pp, fijados antes de ver test.
-- Controles del starter: training mean, always low, always high, random (semillas 0-19, distribución), quality gate.
-- **Baseline fuerte sin LLM (clave)**: la mejor regla con las mismas herramientas numéricas (umbral sobre la desviación del ensemble + desacuerdo entre vistas + orden fijo de vistas), con umbrales ajustados en los especímenes de entrenamiento. Si el agente no supera esto, el LLM es decorativo y hay que decirlo.
-- Ablaciones del agente: sin visión, sin Valency, sin metadatos.
-- Métricas: MAE (pp), cobertura aceptada, wrong-stop rate, coste, por espécimen y macro-media. Curva error-coste-cobertura con varios presupuestos.
-- Más casos de evaluación: recortar cada región 1024² en 4 teselas de 512² → 48 decisiones por presupuesto (correlacionadas, decláralo). Mantener también el resultado estándar de 12.
-- Repetir cada ejecución del agente 3 veces (no es determinista) y dar media y rango.
+### Evaluation that demonstrates (or refutes) the value of the LLM
+Same folds, same declared budgets, same 5 pp tolerance, fixed before seeing test.
+- Starter controls: training mean, always low, always high, random (seeds 0-19, distribution), quality gate.
+- **Strong baseline without LLM (key)**: the best rule with the same numerical tools (threshold on ensemble standard deviation + disagreement between views + fixed view order), with thresholds tuned on the training specimens. If the agent does not beat this, the LLM is decorative and that must be said.
+- Agent ablations: without vision, without Valency, without metadata.
+- Metrics: MAE (pp), accepted coverage, wrong-stop rate, cost, per specimen and macro-average. Error-cost-coverage curve with several budgets.
+- More evaluation cases: crop each 1024² region into 4 tiles of 512² → 48 decisions per budget (correlated, declare it). Also keep the standard result of 12.
+- Repeat each agent run 3 times (it is not deterministic) and report mean and range.
 
-Un resultado honesto tipo "el agente iguala a la regla en error pero elige SE en las regiones Vilella y ahorra X de coste", o incluso "no la supera, y aquí está por qué", es entregable. Lo que no vale es comparar solo contra el random del starter.
+An honest result like "the agent matches the rule in error but chooses SE in the Vilella regions and saves X in cost", or even "it does not beat it, and here is why", is deliverable. What does not count is comparing only against the starter's random.
 
-### Stretch (solo si el jueves a mediodía todo está hecho)
-DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro instrumento y te dispersa. Mejor pulir vídeo y resumen.
+### Stretch (only if everything is done by Thursday noon)
+DTMicroscope via MCP: I don't recommend it. It requires university login, it's another instrument and it will scatter you. Better to polish video and summary.
 
-## 3. Lo que solo puedes hacer tú
-- **Clave API de Claude.** Los créditos del equipo (org "MicroSapiens") tardan 1-2 días. No bloquea: hoy y mañana por la mañana el trabajo es datos, segmentación y evaluación, sin LLM. Si quieres probar el agente antes, crea una clave en tu propia cuenta de Console con 5-10 $ de prepago: una pasada de 12 regiones con Sonnet son céntimos; las 3 repeticiones × ablaciones con visión, unos pocos dólares. Usa Sonnet para iterar y Opus solo para la ejecución final.
-- **Valency**: crear cuenta y clave/configuración del MCP.
-- **DTMicroscope**: login con email universitario (solo si hicieras el stretch).
-- Claude Code con tu Pro sirve para programar todo hoy; ojo con el límite de uso de Pro (ventanas de 5 h). Lánzalo en una carpeta nueva y deja que trabaje mientras das clase.
+## 3. What only you can do
+- **Claude API key.** The team credits (org "MicroSapiens") take 1-2 days. Not blocking: today and tomorrow morning the work is data, segmentation and evaluation, without LLM. If you want to test the agent earlier, create a key in your own Console account with $5-10 prepaid: one pass of 12 regions with Sonnet costs cents; the 3 repetitions × ablations with vision, a few dollars. Use Sonnet to iterate and Opus only for the final run.
+- **Valency**: create account and MCP key/configuration.
+- **DTMicroscope**: login with university email (only if you did the stretch).
+- Claude Code with your Pro is enough to program everything today; watch out for the Pro usage limit (5 h windows). Launch it in a new folder and let it work while you teach.
 
-## 4. Plan hora a hora (Madrid)
+## 4. Hour-by-hour plan (Madrid)
 
-**Martes 15**
-- Ahora, antes de irte: pega el prompt de la sección 5 en Claude Code y déjalo trabajando.
-- 19:00-21:00: revisa lo que haya hecho. Mira las 4 vistas de 2-3 regiones con tus ojos (¿BSE oscuro en carburos? ¿SE engaña con el relieve?). Confirma que los números de los baselines cuadran con docs/baseline-results.md.
-- 21:00-24:00: descarga del dataset completo e inventario (qué especímenes, voltajes, detectores). Lanza por la noche el entrenamiento del segmentador por fold en la 3060.
+**Tuesday 15**
+- Now, before you leave: paste the prompt from section 5 into Claude Code and leave it working.
+- 19:00-21:00: review what it has done. Look at the 4 views of 2-3 regions with your own eyes (dark BSE on carbides? Is SE fooled by the relief?). Confirm that the baseline numbers match docs/baseline-results.md.
+- 21:00-24:00: download the full dataset and take inventory (which specimens, voltages, detectors). Launch the per-fold segmenter training overnight on the 3060.
 
-**Miércoles 16**
-- 09:00-12:00: resultados del segmentador (subset vs completo). Incertidumbre por ensemble/TTA. Comprobar que la desviación de la fracción se correlaciona con el error en los folds de entrenamiento.
-- 12:00-14:00: herramientas (`segment`, `request_view`, `compare_views`, `look`) y la regla fuerte sin LLM.
-- 15:00-19:00: bucle del agente con la API (tu clave o la del equipo). Consultas a Valency, cacheadas.
-- 19:00-23:00: arnés de evaluación completo, primera tabla. Mándale una duda al organizador por Slack si algo de la evaluación no está claro (hay soporte hasta las 23:00).
+**Wednesday 16**
+- 09:00-12:00: segmenter results (subset vs full). Uncertainty via ensemble/TTA. Check that the fraction deviation correlates with the error in the training folds.
+- 12:00-14:00: tools (`segment`, `request_view`, `compare_views`, `look`) and the strong rule without an LLM.
+- 15:00-19:00: agent loop with the API (your key or the team's). Queries to Valency, cached.
+- 19:00-23:00: full evaluation harness, first table. Send the organizer a question on Slack if anything about the evaluation is unclear (support is available until 23:00).
 
-**Jueves 17**
-- 09:00-13:00: ablaciones, 3 repeticiones, teselas 512. Congelar resultados a las 13:00.
-- 13:00-17:00: figuras (curva error-coste-cobertura, 2-3 trazas de decisión: una mejora útil, un error confiado, una abstención correcta).
-- 17:00-20:00: resumen de 1-2 páginas con limitaciones.
-- 20:00-23:00: vídeo de 2 min, README del repo, entrega. Margen hasta las 05:59 para imprevistos.
+**Thursday 17**
+- 09:00-13:00: ablations, 3 repetitions, 512 tiles. Freeze results at 13:00.
+- 13:00-17:00: figures (error-cost-coverage curve, 2-3 decision traces: a useful improvement, a confident error, a correct abstention).
+- 17:00-20:00: 1-2 page summary with limitations.
+- 20:00-23:00: 2-min video, repo README, submission. Buffer until 05:59 for unforeseen issues.
 
-## 5. Lo que he comprobado y lo que no
-- Comprobado: README de 3.19 y 1.21; starter público, instalado y ejecutado en modo demo (todas las políticas producen salida); API del `Replay` y del benchmark; resultados de baseline publicados.
-- No comprobado: descarga de datos reales (Zenodo no es accesible desde mi entorno), ni el dataset de 1.21. Qué es exactamente Valency y cómo se configura su MCP: depende de tu cuenta.
+## 5. What I have checked and what I have not
+- Checked: READMEs for 3.19 and 1.21; public starter, installed and run in demo mode (all policies produce output); API of the `Replay` and the benchmark; published baseline results.
+- Not checked: download of real data (Zenodo is not accessible from my environment), nor the 1.21 dataset. What exactly Valency is and how its MCP is configured: depends on your account.
 
 ---
 
-## Resultados clave (actualizar aquí la tabla viva)
+## Key results (update the live table here)
 
-| Política | Presupuesto | MAE (pp) | Cobertura | Wrong-stop | Coste | Notas |
+| Policy | Budget | MAE (pp) | Coverage | Wrong-stop | Cost | Notes |
 |---|---|---|---|---|---|---|
-| training_mean (starter, publicado) | — | 14,26 | 1,00 | | | baseline-results.md |
-| always_low fitted / otsu (publicado) | — | 20,06 / 15,67 | 1,00 | | | |
-| always_high fitted / otsu (publicado) | — | 20,97 / 14,41 | 1,00 | | | |
-| random seed 17 fitted / otsu (publicado) | 0,5 | 19,48 / 14,43 | 1,00 | | | |
-| quality_gate fitted / otsu (publicado) | 0,5 | 22,35 / 15,09 | 1,00 | | | |
-| quality_gate fitted / otsu (reproducido) | 0,5 | 22,35 / 15,09 | 1,00 | | 5 662 310 | idéntico al publicado |
-| random fitted / otsu, semillas 0-19 (media [min-max]) | 0,5 | 20,34 [19,26-21,77] / 14,97 [14,43-15,62] | 1,00 | | 5 662 310 | la semilla 17 es de las buenas |
-| **U-Net subset_v1 · always bse_low** | — | **2,37** | 1,00 | **0,00** | 419 430 | 12/12 dentro de 5 pp |
-| U-Net subset_v1 · always bse_high | — | 1,34 | 1,00 | 0,00 | 10 905 190 | 26× coste |
-| U-Net · random bse_high (20 semillas) | 0,25 / 0,5 / 0,75 | 2,03 / 1,76 / 1,60 | 1,00 | 0,00 | 3,0 M / 5,7 M / 8,3 M | |
-| rule_policy@λ (todos los λ) | — | 2,37 | 1,00 | 0,00 | 515 550 | ≈ always_low |
-| **U-Net full_v1 · always bse_low** | — | **1,81** | 1,00 | 0,00 | 419 430 | dataset completo sin el held-out |
+| training_mean (starter, published) | — | 14,26 | 1,00 | | | baseline-results.md |
+| always_low fitted / otsu (published) | — | 20,06 / 15,67 | 1,00 | | | |
+| always_high fitted / otsu (published) | — | 20,97 / 14,41 | 1,00 | | | |
+| random seed 17 fitted / otsu (published) | 0,5 | 19,48 / 14,43 | 1,00 | | | |
+| quality_gate fitted / otsu (published) | 0,5 | 22,35 / 15,09 | 1,00 | | | |
+| quality_gate fitted / otsu (reproduced) | 0,5 | 22,35 / 15,09 | 1,00 | | 5 662 310 | identical to the published one |
+| random fitted / otsu, seeds 0-19 (mean [min-max]) | 0,5 | 20,34 [19,26-21,77] / 14,97 [14,43-15,62] | 1,00 | | 5 662 310 | seed 17 is one of the good ones |
+| **U-Net subset_v1 · always bse_low** | — | **2,37** | 1,00 | **0,00** | 419 430 | 12/12 within 5 pp |
+| U-Net subset_v1 · always bse_high | — | 1,34 | 1,00 | 0,00 | 10 905 190 | 26× cost |
+| U-Net · random bse_high (20 seeds) | 0,25 / 0,5 / 0,75 | 2,03 / 1,76 / 1,60 | 1,00 | 0,00 | 3,0 M / 5,7 M / 8,3 M | |
+| rule_policy@λ (all λ) | — | 2,37 | 1,00 | 0,00 | 515 550 | ≈ always_low |
+| **U-Net full_v1 · always bse_low** | — | **1,81** | 1,00 | 0,00 | 419 430 | full dataset without the held-out |
 | U-Net full_v1 · always bse_high | — | 1,25 | 1,00 | 0,00 | 10 905 190 | |
-| rule_policy@0.1 (full_v1) | — | 1,40 | 0,75 | 0,00 | 515 550 | se abstiene sin necesidad |
+| rule_policy@0.1 (full_v1) | — | 1,40 | 0,75 | 0,00 | 515 550 | abstains unnecessarily |
 
-## Registro
+## Log
 
-### 2026-12-15 16:45 · Preparación (fuera del repo)
-- Se revisaron los README de 3.19 y 1.21 y se eligió 3.19.
-- Starter instalado y ejecutado en modo demo sintético en otra máquina: todo correcto. Los datos reales aún no se han descargado.
-- Siguiente paso: fase 1 (entorno, datos y reproducir los baselines).
+### 2026-12-15 16:45 · Preparation (outside the repo)
+- The READMEs for 3.19 and 1.21 were reviewed and 3.19 was chosen.
+- Starter installed and run in synthetic demo mode on another machine: everything correct. The real data have not been downloaded yet.
+- Next step: phase 1 (environment, data and reproducing the baselines).
 
-### 2026-12-15 17:05 · Fase 1, pasos 1-2: repo, starter y entorno
-- `git init -b main` en la raíz. `.gitignore` excluye `data/`, `*.npy/npz/zip`, pesos (`*.pt/pth/ckpt`, `weights/`, `checkpoints/`), y en `results/` solo pngs/npy/raw/preds/cache (los csv/json pequeños sí se versionan).
-- Starter clonado en `starter/` y registrado como **submódulo git** (commit `9521d94`). Así queda importado sin copiar ni modificar su código. Sus datos (`starter/data/raw`, `starter/data/processed`) y `starter/results/` quedan ignorados por el propio `.gitignore` del starter, por lo que el submódulo sigue limpio.
-- Entorno conda `mic319` (Python 3.11.18): `pip install -r starter/requirements.txt` (instala `reliable_sem` en modo editable con extras dev), `torch 2.6.0+cu124` / `torchvision 0.21.0+cu124` (índice cu124), `segmentation-models-pytorch 0.6.0` (con timm 1.0.32), `pandas 3.1.2`, `matplotlib 3.11.2`, `numpy 2.4.6`, `scipy 1.17.1`.
+### 2026-12-15 17:05 · Phase 1, steps 1-2: repo, starter and environment
+- `git init -b main` at the root. `.gitignore` excludes `data/`, `*.npy/npz/zip`, weights (`*.pt/pth/ckpt`, `weights/`, `checkpoints/`), and in `results/` only pngs/npy/raw/preds/cache (the small csv/json files are versioned).
+- Starter cloned into `starter/` and registered as a **git submodule** (commit `9521d94`). This way it is imported without copying or modifying its code. Its data (`starter/data/raw`, `starter/data/processed`) and `starter/results/` are ignored by the starter's own `.gitignore`, so the submodule stays clean.
+- Conda environment `mic319` (Python 3.11.18): `pip install -r starter/requirements.txt` (installs `reliable_sem` in editable mode with dev extras), `torch 2.6.0+cu124` / `torchvision 0.21.0+cu124` (cu124 index), `segmentation-models-pytorch 0.6.0` (with timm 1.0.32), `pandas 3.1.2`, `matplotlib 3.11.2`, `numpy 2.4.6`, `scipy 1.17.1`.
 - `torch.cuda.is_available()` → **True**, NVIDIA GeForce RTX 3060, driver 610.88, CUDA 12.4.
-- Tests del starter: 22 passed.
-- `requirements-lock.txt` en la raíz con el `pip freeze` exacto.
-- Decisión: submódulo en vez de copiar el starter, porque la regla es "no modificarlo, importarlo" y así queda fijado el commit.
+- Starter tests: 22 passed.
+- `requirements-lock.txt` at the root with the exact `pip freeze`.
+- Decision: submodule instead of copying the starter, because the rule is "do not modify it, import it" and this way the commit is pinned.
 
-### 2026-12-15 17:25 · Fase 1, paso 3: datos del subset y baselines reproducidos
-- `python scripts/download_data.py` (modo HTTP Range) **falló con HTTP 504 de Zenodo** a mitad (7 de 48 imágenes). En vez de reintentar, se usó el zip completo descargado para el paso 6 (`data/hcci_full/HCCI_Dataset.zip`, 4 300 445 667 bytes, **MD5 `ecd4e3bf92ebdf75b201f2ebd1b3e7ee` = el publicado**) con la vía oficial: `python scripts/download_data.py --archive "<ruta>/HCCI_Dataset.zip"` → 98 miembros, "Prepared 12 ROIs / 48 images". La salida es idéntica a la de la vía por rangos (mismo `prepare`).
-- Baselines (desde `starter/`):
+### 2026-12-15 17:25 · Phase 1, step 3: subset data and reproduced baselines
+- `python scripts/download_data.py` (HTTP Range mode) **failed with HTTP 504 from Zenodo** midway (7 of 48 images). Instead of retrying, the full zip downloaded for step 6 (`data/hcci_full/HCCI_Dataset.zip`, 4 300 445 667 bytes, **MD5 `ecd4e3bf92ebdf75b201f2ebd1b3e7ee` = the published one**) was used with the official route: `python scripts/download_data.py --archive "<ruta>/HCCI_Dataset.zip"` → 98 members, "Prepared 12 ROIs / 48 images". The output is identical to that of the range route (same `prepare`).
+- Baselines (from `starter/`):
   - `python scripts/run_baseline.py --data data/processed --output results/public --abstain`
   - `python scripts/run_baseline.py --data data/processed --output results/public_otsu --method otsu --abstain`
-- **Coinciden al centésimo con docs/baseline-results.md**:
+- **They match docs/baseline-results.md to the hundredth**:
 
-| Política | fitted (pp) | otsu (pp) |
+| Policy | fitted (pp) | otsu (pp) |
 |---|---:|---:|
 | training_mean | 14.26 | 14.26 |
 | always_low | 20.06 | 15.67 |
 | always_high | 20.97 | 14.41 |
 | random_upgrade s17 @0.5 | 19.48 | 14.43 |
 | quality_gate @0.5 | 22.35 | 15.09 |
-| quality_gate_abstain | 50.90 (cob. 1/12 = 0.08) | 35.33 (cob. 4/12 = 0.33) |
+| quality_gate_abstain | 50.90 (cov. 1/12 = 0.08) | 35.33 (cov. 4/12 = 0.33) |
 
-- Coste proxy medio por ROI: low = 419 430 (0.3-0.5 µs × 1024²), low+high = 10 905 190; con fracción 0.5 → 5 662 310.
-- Copia en `results/baselines/{fitted,otsu}/` (roi_results.csv + summary.json).
-- **Error por vista y ROI (pilot_diagnostics, solo evaluador)**, fitted, pp: ninguna vista domina. BSE low ≤5 pp en 4/12 ROIs. SE high rescata a Q980_0h_WC Vilella (Detail 28→7, Overview 29→3), donde BSE falla. AsCast_Detail_Nital da ~50 pp en ambas BSE (fitted y otsu) y 1-15 pp en SE: **fallo sistemático de BSE en esa región**, no ruido. Otsu-SE es mucho peor que otsu-BSE salvo en AsCast_Detail_Nital (SE high 1.2 pp). Esto sugiere que "qué vista pedir" depende del espécimen y del ataque, como suponía el diseño, pero con 12 regiones es anecdótico.
+- Mean proxy cost per ROI: low = 419 430 (0.3-0.5 µs × 1024²), low+high = 10 905 190; with fraction 0.5 → 5 662 310.
+- Copy in `results/baselines/{fitted,otsu}/` (roi_results.csv + summary.json).
+- **Error per view and ROI (pilot_diagnostics, evaluator only)**, fitted, pp: no view dominates. BSE low ≤5 pp in 4/12 ROIs. SE high rescues Q980_0h_WC Vilella (Detail 28→7, Overview 29→3), where BSE fails. AsCast_Detail_Nital gives ~50 pp in both BSE (fitted and otsu) and 1-15 pp in SE: **systematic failure of BSE in that region**, not noise. Otsu-SE is much worse than otsu-BSE except in AsCast_Detail_Nital (SE high 1.2 pp). This suggests that "which view to request" depends on the specimen and the etch, as the design assumed, but with 12 regions it is anecdotal.
 
-### 2026-12-15 17:35 · Fase 1, paso 4: distribución de random_upgrade (semillas 0-19)
-- Script `eval/random_sweep.py`. Importa `Dataset`, `ThresholdModel`, `QualityGate`, `Replay` y `budget_matched_random` del starter. Ajusta cada fold una sola vez (en lugar de llamar al CLI 60 veces) y pide las imágenes vía `Replay`. **Validación:** la semilla 17 a 0.5 da 19.48 (fitted) y 14.43 (otsu), igual que el starter.
-- Comandos: `python eval/random_sweep.py --method fitted` y `--method otsu` → `results/random_sweep/{fitted,otsu}/{random_sweep.csv,summary.json,config.json}`. Figura: `python eval/plot_random_sweep.py` → `figures/random_sweep.png`.
-- MAE macro (pp), 20 semillas, media ± sd [min-max]:
+### 2026-12-15 17:35 · Phase 1, step 4: random_upgrade distribution (seeds 0-19)
+- Script `eval/random_sweep.py`. It imports `Dataset`, `ThresholdModel`, `QualityGate`, `Replay` and `budget_matched_random` from the starter. It fits each fold only once (instead of calling the CLI 60 times) and requests the images via `Replay`. **Validation:** seed 17 at 0.5 gives 19.48 (fitted) and 14.43 (otsu), same as the starter.
+- Commands: `python eval/random_sweep.py --method fitted` and `--method otsu` → `results/random_sweep/{fitted,otsu}/{random_sweep.csv,summary.json,config.json}`. Figure: `python eval/plot_random_sweep.py` → `figures/random_sweep.png`.
+- Macro MAE (pp), 20 seeds, mean ± sd [min-max]:
 
-| fracción | random fitted | gate fitted | random otsu | gate otsu |
+| fraction | random fitted | gate fitted | random otsu | gate otsu |
 |---|---|---:|---|---:|
 | 0.25 | 20.40 ± 0.71 [18.81-21.10] | 20.15 | 15.47 ± 0.41 [14.52-15.71] | 15.34 |
 | 0.50 | 20.34 ± 1.00 [19.26-21.77] | 22.35 | 14.97 ± 0.57 [14.43-15.62] | 15.09 |
 | 0.75 | 20.86 ± 1.05 [19.93-22.22] | 21.00 | 14.84 ± 0.54 [14.37-15.55] | 14.13 |
 
-- Conclusiones honestas:
-  - **La semilla 17 publicada es de las afortunadas**: con fitted a 0.5 da 19.48 frente a una media de 20.34. Hay que comparar siempre con la distribución.
-  - Con fitted a 0.5, el quality gate es peor que las 20 semillas. Con otsu está en medio de la distribución, salvo a 0.75 (14.13), donde es el único método con imagen que gana a training_mean (14.26), por solo 0.13 pp.
-  - La distribución es discreta, porque con 4 ROIs por fold hay pocos subconjuntos posibles. Con 12 regiones, las diferencias de <1 pp no significan nada.
-  - Training mean (14.26) sigue ganando a todo lo demás. **Ese es el listón real para el segmentador.**
+- Honest conclusions:
+  - **The published seed 17 is one of the lucky ones**: with fitted at 0.5 it gives 19.48 versus a mean of 20.34. Always compare against the distribution.
+  - With fitted at 0.5, the quality gate is worse than all 20 seeds. With otsu it is in the middle of the distribution, except at 0.75 (14.13), where it is the only image-based method that beats training_mean (14.26), by only 0.13 pp.
+  - The distribution is discrete, because with 4 ROIs per fold there are few possible subsets. With 12 regions, differences of <1 pp mean nothing.
+  - Training mean (14.26) still beats everything else. **That is the real bar for the segmenter.**
 
-### 2026-12-15 17:45 · Fase 1, paso 5: inspección de las 4 vistas
-- Script `eval/plot_views.py` → `figures/views_full.png` (recorte 1024 px) y `figures/views_zoom.png` (zoom central de 256 px). Muestra 4 ROIs (AsCast_Detail_Nital, AsCast_Overview_Vilella, Q980_0h_WC_Overview_Vilella y Q980_9h_AC_Detail_Vilella) en las 4 vistas, junto a la máscara. Tabla `results/exploration/view_contrast.csv` con d' = (media carburo − media matriz)/σ combinada, en intensidad normalizada 1-99 %, para las 12 ROIs × 4 vistas.
-- **Aviso de fuga:** este análisis usa máscaras de los 3 especímenes, así que es **solo descriptivo**. Ningún umbral, polaridad ni prompt se fija con él. La U-Net aprenderá la polaridad por fold, solo con los especímenes de entrenamiento.
-- **Contraste de los carburos por vista:**
-  - **BSE (low y high): carburos más oscuros que la matriz en las 12/12 ROIs** (d' de −0.79 a −3.13). Es lo esperable físicamente: el M7C3 rico en Cr (y C) tiene un Z medio menor que la matriz de Fe. BSE high mejora el d' con Nital (media −1.35 → −1.87) pero no con Vilella (−1.38 → −1.42). BSE low tiene ruido de barrido (rayas horizontales) y en Q980_0h_WC parece más borroso que high.
-  - **SE: contraste más débil y dependiente del ataque.** Con Nital, los carburos salen algo más oscuros (low −0.68, high −1.20). Con Vilella, el contraste de volumen casi desaparece en AsCast (d' +0.19 / −0.11): SE ve sobre todo los **bordes** (halos brillantes de relieve en la intercara carburo/matriz) y no el interior. SE low es muy ruidoso.
-  - **Trampas visibles:**
-    1. *AsCast_Detail_Nital* (f = 0.62, el carburo es la fase continua). En BSE, la matriz son islas claras con textura y el carburo es la red gris, rodeada de surcos negros de ataque. Esos surcos negros son lo más oscuro de la imagen, así que un umbral global en BSE confunde surco con carburo y falla unos 50 pp. SE separa mejor (14 pp fitted, 1-4 pp otsu).
-    2. *Q980_9h_AC* (9 h de desestabilización): la matriz está llena de **carburos secundarios finos**, brillantes en BSE y SE, que **no** cuentan como eutécticos en la máscara. Son un falso positivo potencial para cualquier segmentador de intensidad, aunque aquí sean brillantes y los eutécticos oscuros.
-    3. *Q980_0h_WC*: la matriz templada tiene una textura fina (martensita/austenita) y en BSE low el carburo y la matriz se emborronan. Aquí es donde SE high rescata (Overview Vilella 29 → 3 pp).
-    4. *AsCast_Overview_Vilella SE*: hay un **rectángulo más oscuro** (contaminación o carga de un barrido previo) en la esquina inferior derecha de las dos SE. Es un artefacto de adquisición que la vista `look()` del agente podría detectar.
-  - Fracciones de referencia: AsCast 0.33-0.62, Q980_0h_WC 0.22-0.42 y Q980_9h_AC 0.19-0.28. Hay un orden por estado, pero dentro de un espécimen las Detail tienen más carburo que las Overview, así que el prior por estado de la literatura tendría que ser ancho.
-- Implicaciones para el diseño: (a) un segmentador aprendido tiene que distinguir los surcos de ataque y los secundarios, no solo umbralizar; (b) el valor de SE es específico de cada caso (ayuda en Q980_0h_WC y en AsCast_Detail_Nital y perjudica en Q980_9h_AC). Una regla por espécimen no transfiere, y ahí es donde el agente podría aportar o no.
+### 2026-12-15 17:45 · Phase 1, step 5: inspection of the 4 views
+- Script `eval/plot_views.py` → `figures/views_full.png` (1024 px crop) and `figures/views_zoom.png` (256 px central zoom). Shows 4 ROIs (AsCast_Detail_Nital, AsCast_Overview_Vilella, Q980_0h_WC_Overview_Vilella and Q980_9h_AC_Detail_Vilella) in the 4 views, alongside the mask. Table `results/exploration/view_contrast.csv` with d' = (carbide mean − matrix mean)/pooled σ, in 1-99 % normalized intensity, for the 12 ROIs × 4 views.
+- **Leakage warning:** this analysis uses masks from the 3 specimens, so it is **descriptive only**. No threshold, polarity or prompt is fixed with it. The U-Net will learn the polarity per fold, using only the training specimens.
+- **Carbide contrast by view:**
+  - **BSE (low and high): carbides darker than the matrix in 12/12 ROIs** (d' from −0.79 to −3.13). This is physically expected: Cr-rich (and C-rich) M7C3 has a lower mean Z than the Fe matrix. BSE high improves d' with Nital (mean −1.35 → −1.87) but not with Vilella (−1.38 → −1.42). BSE low has scan noise (horizontal streaks) and in Q980_0h_WC looks blurrier than high.
+  - **SE: weaker, etchant-dependent contrast.** With Nital, carbides come out somewhat darker (low −0.68, high −1.20). With Vilella, the bulk contrast almost vanishes in AsCast (d' +0.19 / −0.11): SE mainly sees the **edges** (bright relief halos at the carbide/matrix interface) and not the interior. SE low is very noisy.
+  - **Visible pitfalls:**
+    1. *AsCast_Detail_Nital* (f = 0.62, the carbide is the continuous phase). In BSE, the matrix is bright textured islands and the carbide is the grey network, surrounded by black etch grooves. Those black grooves are the darkest thing in the image, so a global threshold on BSE confuses groove with carbide and misses by about 50 pp. SE separates better (14 pp fitted, 1-4 pp otsu).
+    2. *Q980_9h_AC* (9 h destabilization): the matrix is full of **fine secondary carbides**, bright in BSE and SE, which do **not** count as eutectic in the mask. They are a potential false positive for any intensity-based segmenter, even though here they are bright and the eutectic ones dark.
+    3. *Q980_0h_WC*: the quenched matrix has a fine texture (martensite/austenite) and in BSE low the carbide and matrix blur together. This is where SE high comes to the rescue (Overview Vilella 29 → 3 pp).
+    4. *AsCast_Overview_Vilella SE*: there is a **darker rectangle** (contamination or charging from a previous scan) in the lower right corner of both SE images. It is an acquisition artifact that the agent's `look()` view could detect.
+  - Reference fractions: AsCast 0.33-0.62, Q980_0h_WC 0.22-0.42 and Q980_9h_AC 0.19-0.28. There is an ordering by condition, but within a specimen the Detail images have more carbide than the Overview ones, so the per-condition prior from the literature would have to be wide.
+- Design implications: (a) a learned segmenter has to distinguish etch grooves and secondary carbides, not just threshold; (b) the value of SE is case-specific (it helps in Q980_0h_WC and in AsCast_Detail_Nital and hurts in Q980_9h_AC). A per-specimen rule does not transfer, and that is where the agent might or might not add value.
 
-### 2026-12-15 18:05 · Fase 1, paso 6: dataset HCCI completo descargado e inventariado
-- Descarga: `curl -L -C - --retry 10 -o data/hcci_full/HCCI_Dataset.zip "https://zenodo.org/api/records/21931379/files/HCCI%20Dataset%20.zip/content"` (unos 12 min). Son 4 300 445 667 bytes y el **MD5 coincide** con `source.json`. Queda en `data/` (fuera de git) y **sin extraer**: el inventario se lee directamente del zip.
-- Scripts: `python -I eval/inventory_full.py data/hcci_full/HCCI_Dataset.zip` → `results/inventory/{full_inventory.csv,summary.md}`; `python -I eval/inventory_regions.py ...` → `results/inventory/full_inventory_regions.csv` (con el hash de la máscara de carburo y la fracción a frame completo para cada imagen).
-- Contenido del zip: 777 filas de metadatos, de las que **774 tienen imagen y máscara** (faltan los IDs 10, 20 y 30). También hay 8 ficheros basura `._*.png` de macOS en Images/ y Masks/, además de `__MACOSX/`, que hay que ignorar. Columnas: File Name, SEM, Detector, Gun, Voltage, Magnification, Etching, Sample, Kind, Pixel Size, Beam Current, Dwell Time, Dwell Time cat, Chamber Pressure y Working Distance.
-- Inventario (pares):
-  - Especímenes: AsCast 260, Q980_0h_WC 258, Q980_9h_AC 256. **Solo hay 3 especímenes**, los mismos del starter.
-  - Microscopios: Helios G4 PFIB CXe 212, Helios NanoLab 215, VEGA3 XMH 135 y Zeiss Gemini 212.
-  - Voltajes: 5, 10 y 20 kV, unos 86 por espécimen y voltaje.
-  - Detectores: BSE 277, SE 283, InLens 212 (solo Helios y Zeiss) y ABS 2 (solo los IDs 443 y 444).
-  - Dwell: low de 0.3/0.32/0.5 µs (Zeiss 1.25-1.67 µs) y high de 10 µs (PFIB también 5 µs; Zeiss 9.7-25.7 µs).
-  - Ataque y tipo de región equilibrados (unos 130 Nital/Vilella y Detail/Overview por espécimen).
-- **Hallazgo clave: el dataset completo son las MISMAS 12 regiones del starter**, cada una adquirida en unas 60-66 condiciones (4 SEM × 3 kV × detectores × 2 dwell). Cada región tiene **una sola máscara de carburo** (`n_mask_variants = 1` en las 12) y un único tamaño de fotograma registrado (por ejemplo, AsCast_Detail_Nital 1920×2515). No hay microestructuras nuevas.
-  - Consecuencia 1: entrenar con el dataset completo sobre el fold de un espécimen held-out añade **diversidad de adquisición** (otros SEM, kV y detectores) y **área etiquetada** (el frame completo mide unos 4.3-5.5 Mpx frente al recorte de 1 Mpx), pero siguen siendo **8 geometrías de máscara** por fold. Se aprovecha como un aumento de datos "físico", no como más muestras independientes. Hay que decirlo así en el resumen.
-  - Consecuencia 2 (regla 1): excluir el espécimen held-out significa excluir sus 4 regiones completas, es decir, unas 256-260 imágenes en todas las condiciones. Con filtrar por `Sample` basta y es seguro.
-  - Consecuencia 3: la fracción a frame completo difiere mucho de la del recorte de 1024. Por ejemplo, AsCast_Detail_Nital da 0.304 a frame completo frente a 0.620 en el recorte. La evaluación se hace sobre el recorte del starter, así que los priors de fracción, de la literatura o del training mean, valen poco a escala de recorte: la variabilidad espacial dentro de un mismo espécimen es enorme.
-  - Nota: las regiones de entrenamiento del subset del starter también se pueden usar a frame completo (`--crop 0`) sin tocar el held-out. Esa es una opción intermedia entre "solo el subset del starter" y "todo el dataset".
-- No se ha entrenado nada con el dataset completo.
+### 2026-12-15 18:05 · Phase 1, step 6: full HCCI dataset downloaded and inventoried
+- Download: `curl -L -C - --retry 10 -o data/hcci_full/HCCI_Dataset.zip "https://zenodo.org/api/records/21931379/files/HCCI%20Dataset%20.zip/content"` (about 12 min). It is 4 300 445 667 bytes and the **MD5 matches** `source.json`. It stays in `data/` (outside git) and **unextracted**: the inventory is read directly from the zip.
+- Scripts: `python -I eval/inventory_full.py data/hcci_full/HCCI_Dataset.zip` → `results/inventory/{full_inventory.csv,summary.md}`; `python -I eval/inventory_regions.py ...` → `results/inventory/full_inventory_regions.csv` (with the hash of the carbide mask and the full-frame fraction for each image).
+- Zip contents: 777 metadata rows, of which **774 have an image and a mask** (IDs 10, 20 and 30 are missing). There are also 8 macOS junk files `._*.png` in Images/ and Masks/, plus `__MACOSX/`, which must be ignored. Columns: File Name, SEM, Detector, Gun, Voltage, Magnification, Etching, Sample, Kind, Pixel Size, Beam Current, Dwell Time, Dwell Time cat, Chamber Pressure and Working Distance.
+- Inventory (pairs):
+  - Specimens: AsCast 260, Q980_0h_WC 258, Q980_9h_AC 256. **There are only 3 specimens**, the same ones as in the starter.
+  - Microscopes: Helios G4 PFIB CXe 212, Helios NanoLab 215, VEGA3 XMH 135 and Zeiss Gemini 212.
+  - Voltages: 5, 10 and 20 kV, about 86 per specimen and voltage.
+  - Detectors: BSE 277, SE 283, InLens 212 (Helios and Zeiss only) and ABS 2 (IDs 443 and 444 only).
+  - Dwell: low of 0.3/0.32/0.5 µs (Zeiss 1.25-1.67 µs) and high of 10 µs (PFIB also 5 µs; Zeiss 9.7-25.7 µs).
+  - Etching and region type balanced (about 130 Nital/Vilella and Detail/Overview per specimen).
+- **Key finding: the full dataset consists of the SAME 12 regions as the starter**, each acquired under about 60-66 conditions (4 SEM × 3 kV × detectors × 2 dwell). Each region has **a single carbide mask** (`n_mask_variants = 1` in all 12) and a single recorded frame size (for example, AsCast_Detail_Nital 1920×2515). There are no new microstructures.
+  - Consequence 1: training with the full dataset on the fold of a held-out specimen adds **acquisition diversity** (other SEMs, kV and detectors) and **labeled area** (the full frame is about 4.3-5.5 Mpx versus the 1 Mpx crop), but there are still **8 mask geometries** per fold. It is used as a "physical" data augmentation, not as more independent samples. It must be stated that way in the summary.
+  - Consequence 2 (rule 1): excluding the held-out specimen means excluding its 4 full regions, i.e., about 256-260 images across all conditions. Filtering by `Sample` is enough and is safe.
+  - Consequence 3: the full-frame fraction differs greatly from that of the 1024 crop. For example, AsCast_Detail_Nital gives 0.304 at full frame versus 0.620 in the crop. Evaluation is done on the starter crop, so fraction priors, whether from the literature or the training mean, are of little value at crop scale: spatial variability within a single specimen is enormous.
+  - Note: the training regions of the starter subset can also be used at full frame (`--crop 0`) without touching the held-out. That is an intermediate option between "only the starter subset" and "the whole dataset".
+- Nothing has been trained with the full dataset.
 
-### 2026-12-15 18:45 · Segmentador U-Net (subset del starter): diseño congelado y entrenamiento lanzado
-- **Config pre-registrada** `seg/configs/subset_v1.json`, commiteada antes de entrenar (commit "Segmentador U-Net: código y config subset_v1 congelada…"):
-  - smp.Unet con encoder resnet34 preentrenado en ImageNet y 1 canal de entrada. Imagen sola, normalizada por sus percentiles 1/99 como el starter, **sin canal de vista**: un único modelo para las 4 vistas.
-  - Parches de 384, batch 8, 2500 iteraciones, AdamW (lr 3e-4, wd 1e-4) con coseno y warmup de 100, AMP, pérdida BCE + Dice.
-  - Aumentos: diédricos, escala 0.75-1.33, gamma, contraste/brillo, ruido y desenfoque. Los tres últimos simulan dwell y detector.
-  - **Ensemble de 5 semillas (0-4) × TTA diédrica 8.** Máscara = prob media > 0.5. Incertidumbre = std de la fracción entre miembros + fracción de píxeles con prob en [0.2, 0.8].
-  - Iteraciones fijas, sin early stopping ni validación sobre el held-out.
-- **Decisión de diseño: entrenar 6 conjuntos**, las 3 parejas (= folds externos) y los 3 especímenes sueltos. Los modelos de un solo espécimen predicen los otros especímenes (*cross-fit*). En el fold con held-out S, las filas cross-fit entre los dos especímenes de entrenamiento permiten calibrar incertidumbre → error y ajustar la `rule_policy` y los umbrales **sin tocar S**. Es el mismo esquema que el QualityGate del starter, con la limitación de que el modelo interno se entrena con 1 espécimen y no con 2, así que será algo más pesimista que el externo.
-- Comando: `python seg/train.py --config subset_v1` → `weights/subset_v1/<set>/seed{0-4}.pt` (fuera de git). Log en `results/seg/train_subset_v1.log`. Unos 115 ms por iteración y ~5 min por modelo, ~2.5 h los 30 modelos. Se puede relanzar: omite los pesos que ya existen.
-- Evaluación preparada: `python seg/evaluate.py --config subset_v1` → `results/seg/subset_v1/{predictions.csv,summary.json}`. Pide las imágenes de test **vía Replay** y lee las etiquetas solo para puntuar.
-- **Dataset completo extraído** (sin entrenar): `python -I seg/prepare_full.py data/hcci_full/HCCI_Dataset.zip data/full` → 774 `.npy` de imagen a frame completo + 12 etiquetas por región + `data/full/index.csv` (3.7 GB, fuera de git). Todas las PNG son RGBA en escala de grises. Comprobado: el recorte central de 1024 de las etiquetas e imágenes completas es **idéntico** al subset del starter en las 12 regiones (máscara y 4 vistas).
+### 2026-12-15 18:45 · U-Net segmenter (starter subset): design frozen and training launched
+- **Pre-registered config** `seg/configs/subset_v1.json`, committed before training (commit "Segmentador U-Net: código y config subset_v1 congelada…"):
+  - smp.Unet with resnet34 encoder pretrained on ImageNet and 1 input channel. Image only, normalized by its 1/99 percentiles like the starter, **no view channel**: a single model for the 4 views.
+  - Patches of 384, batch 8, 2500 iterations, AdamW (lr 3e-4, wd 1e-4) with cosine and warmup of 100, AMP, BCE + Dice loss.
+  - Augmentations: dihedral, scale 0.75-1.33, gamma, contrast/brightness, noise and blur. The last three simulate dwell and detector.
+  - **Ensemble of 5 seeds (0-4) × dihedral TTA 8.** Mask = mean prob > 0.5. Uncertainty = std of the fraction across members + fraction of pixels with prob in [0.2, 0.8].
+  - Fixed iterations, no early stopping and no validation on the held-out.
+- **Design decision: train 6 sets**, the 3 pairs (= outer folds) and the 3 single specimens. The single-specimen models predict the other specimens (*cross-fit*). In the fold with held-out S, the cross-fit rows between the two training specimens make it possible to calibrate uncertainty → error and to tune the `rule_policy` and thresholds **without touching S**. It is the same scheme as the starter's QualityGate, with the limitation that the inner model is trained on 1 specimen rather than 2, so it will be somewhat more pessimistic than the outer one.
+- Command: `python seg/train.py --config subset_v1` → `weights/subset_v1/<set>/seed{0-4}.pt` (outside git). Log in `results/seg/train_subset_v1.log`. About 115 ms per iteration and ~5 min per model, ~2.5 h for the 30 models. It can be relaunched: it skips weights that already exist.
+- Evaluation prepared: `python seg/evaluate.py --config subset_v1` → `results/seg/subset_v1/{predictions.csv,summary.json}`. It requests the test images **via Replay** and reads the labels only for scoring.
+- **Full dataset extracted** (not trained on): `python -I seg/prepare_full.py data/hcci_full/HCCI_Dataset.zip data/full` → 774 full-frame image `.npy` files + 12 per-region labels + `data/full/index.csv` (3.7 GB, outside git). All PNGs are grayscale RGBA. Verified: the central 1024 crop of the full labels and images is **identical** to the starter subset in all 12 regions (mask and 4 views).
 
-### 2026-12-15 19:30 · rule_policy y entorno secuencial, congelados ANTES de ver test
-- `agent/env.py` implementa la sesión por región con las herramientas comunes `request_view`, `segment`, `compare_views` y `decide`, más la traza.
-  - `ReplaySession` (test): las imágenes llegan solo vía `Replay` y la segmentación usa el ensemble del fold, con un assert de que el espécimen de la región no está en el conjunto de entrenamiento. La caché de segmentación no contiene etiquetas (`results/seg/<cfg>/cache/`).
-  - `TableSession` reproduce la misma interfaz desde predicciones cross-fit de especímenes de entrenamiento, para ajustar umbrales.
-- `eval/rule_policy.py` define la **rule_policy**, la mejor regla sin LLM con las señales del agente.
-  - Funcionamiento: bse_low → aceptar si la std del ensemble ≤ t_std; si no, pedir la siguiente vista de `order` y aceptar si su std ≤ t_std o si el acuerdo con la vista anterior ≤ t_agree; si se agotan las vistas, abstenerse o aceptar.
-  - Rejilla de 2880 combinaciones: order (6 permutaciones), max_views 1-4, t_std {0.5, 1, 2, 3, 5, ∞} pp, t_agree {off, 2, 3, 5, 8} pp, fallback y combine (min_std / mean). Si una vista no cabe en el presupuesto, se salta.
-- **Objetivo declarado** (el mismo que se le dará al agente): utilidad = +1 por aceptación con |err| ≤ 5 pp, −2 por wrong stop, 0 por abstención, − λ·coste/C, donde C = coste de una vista de 10 µs en 1024² (10 485 760). λ ∈ {0, 0.05, 0.1, 0.25, 0.5} da los puntos de la curva error-coste-cobertura. Con −2/+1, aceptar solo compensa si P(acierto) > 2/3.
-  - Por qué este objetivo: penaliza los wrong stops (el foco del reto), no premia abstenerse por sistema (0 frente a +1) y el coste entra de forma explícita y barrida.
-- Ajuste por fold: solo con las filas cross-fit entre los dos especímenes de entrenamiento (8 ROIs). **Es muy poco: la regla puede sobreajustar.** Se dirá en el resumen, pero es la misma información que tendrá el agente.
-- `eval/run_policies.py` ejecuta en test: los controles U-Net always_low, always_high y random_up@{0.25, 0.5, 0.75} (semillas 0-19); rule_policy@λ; unet_random_matched@λ (mismo coste extra total por fold que la regla, vistas al azar, semillas 0-19); y training_mean. Puntúa con `summarize` del starter.
-- Prueba de humo con datos sintéticos: el ajuste tarda unos 1.5 s por λ y el presupuesto se respeta.
+### 2026-12-15 19:30 · rule_policy and sequential environment, frozen BEFORE seeing test
+- `agent/env.py` implements the per-region session with the common tools `request_view`, `segment`, `compare_views` and `decide`, plus the trace.
+  - `ReplaySession` (test): images arrive only via `Replay` and segmentation uses the fold's ensemble, with an assert that the region's specimen is not in the training set. The segmentation cache contains no labels (`results/seg/<cfg>/cache/`).
+  - `TableSession` reproduces the same interface from cross-fit predictions of training specimens, for tuning thresholds.
+- `eval/rule_policy.py` defines the **rule_policy**, the best LLM-free rule using the agent's signals.
+  - How it works: bse_low → accept if the ensemble std ≤ t_std; otherwise, request the next view from `order` and accept if its std ≤ t_std or if the agreement with the previous view ≤ t_agree; if the views run out, abstain or accept.
+  - Grid of 2880 combinations: order (6 permutations), max_views 1-4, t_std {0.5, 1, 2, 3, 5, ∞} pp, t_agree {off, 2, 3, 5, 8} pp, fallback and combine (min_std / mean). If a view does not fit in the budget, it is skipped.
+- **Declared objective** (the same one that will be given to the agent): utility = +1 per acceptance with |err| ≤ 5 pp, −2 per wrong stop, 0 per abstention, − λ·cost/C, where C = cost of one 10 µs view at 1024² (10 485 760). λ ∈ {0, 0.05, 0.1, 0.25, 0.5} gives the points of the error-cost-coverage curve. With −2/+1, accepting only pays off if P(correct) > 2/3.
+  - Why this objective: it penalizes wrong stops (the focus of the challenge), does not reward abstaining by default (0 versus +1), and cost enters explicitly and is swept.
+- Per-fold tuning: only with the cross-fit rows between the two training specimens (8 ROIs). **This is very little: the rule may overfit.** This will be stated in the summary, but it is the same information the agent will have.
+- `eval/run_policies.py` runs on test: the U-Net controls always_low, always_high and random_up@{0.25, 0.5, 0.75} (seeds 0-19); rule_policy@λ; unet_random_matched@λ (same total extra cost per fold as the rule, random views, seeds 0-19); and training_mean. It scores with the starter's `summarize`.
+- Smoke test with synthetic data: tuning takes about 1.5 s per λ and the budget is respected.
 
-### 2026-12-15 22:10 · Resultados del segmentador U-Net subset_v1 y de la rule_policy (test)
-- Los 30 modelos están entrenados (unos 4.8 min cada uno, 2 h 25 min en total; pérdida final entre 0.07 y 0.37 según el batch). Pesos en `weights/subset_v1/`.
-- **Control de fuga:** los `train_items` de los 30 checkpoints solo contienen los especímenes de su conjunto de entrenamiento (verificado por script). El ensemble de test es siempre el de la pareja sin el held-out, con un assert en `ReplaySession`.
-- `python seg/evaluate.py --config subset_v1` → `results/seg/subset_v1/{predictions.csv,summary.json}`. Figura: `python eval/plot_seg_results.py` → `figures/seg_subset_v1.png`.
-- **MAE de test (pp) por vista, macro por espécimen:** bse_low **2.37**, bse_high **1.34**, se_low 5.69 y se_high 2.18.
+### 2026-12-15 22:10 · Results of the U-Net segmenter subset_v1 and of the rule_policy (test)
+- All 30 models are trained (about 4.8 min each, 2 h 25 min in total; final loss between 0.07 and 0.37 depending on the batch). Weights in `weights/subset_v1/`.
+- **Leakage check:** the `train_items` of the 30 checkpoints contain only the specimens from their training set (verified by script). The test ensemble is always that of the pair without the held-out specimen, with an assert in `ReplaySession`.
+- `python seg/evaluate.py --config subset_v1` → `results/seg/subset_v1/{predictions.csv,summary.json}`. Figure: `python eval/plot_seg_results.py` → `figures/seg_subset_v1.png`.
+- **Test MAE (pp) per view, macro per specimen:** bse_low **2.37**, bse_high **1.34**, se_low 5.69 and se_high 2.18.
 
 | vista | AsCast | Q980_0h_WC | Q980_9h_AC | macro | ROIs ≤5 pp | IoU macro |
 |---|---:|---:|---:|---:|---:|---:|
@@ -230,82 +230,82 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 | se_low | 8.31 | 0.91 | 7.83 | 5.69 | 6/12 | 0.740 |
 | se_high | 5.06 | 0.68 | 0.81 | 2.18 | 10/12 | 0.871 |
 
-  - Como referencia, starter bse_low: 20.06 (fitted) y 15.67 (Otsu); training mean: 14.26. **La U-Net entrenada solo con 8 ROIs del starter reduce el error unas 6 veces.** AsCast_Detail_Nital, que fallaba ~50 pp con umbral, queda en 2.4 pp: el modelo aprende a no confundir los surcos de ataque con carburo.
-  - El peor caso con bse_low es 4.5 pp (Q980_0h_WC_Overview_Nital), y otras tres ROIs están entre 3.8 y 4.0 pp. Están cerca de la tolerancia, pero todas por debajo.
-  - Cross-fit (modelos de 1 espécimen, más débiles): bse_low 3.78 pp con el 83 % de las ROIs dentro de tolerancia, bse_high 1.74 (96 %), se_high 4.51 (71 %) y se_low 8.24 (46 %).
-- **La incertidumbre sí informa:** Spearman(std de fracción, |error|) = 0.64 en cross-fit y 0.63 en test; con píxeles inciertos, 0.66 y 0.74. En la figura, con std ≤ ~1 pp casi todo error es < 5 pp. Los errores > 5 pp aparecen con std ≳ 1.5 pp, sobre todo en SE. Hay **un error confiado** claro: una se_low cross-fit con std ≈ 0.02 pp y error ≈ 21 pp. Es un buen ejemplo para el vídeo.
-- `python eval/run_policies.py --config subset_v1` → `results/policies/subset_v1/` (roi_results.csv, summary.json, rule_params.json con los parámetros ajustados por fold y λ, traces.jsonl). La rule_policy ajustada en cross-fit acaba siendo casi always_low: acepta bse_low con std ≤ 1-2 pp y, en el fold AsCast, pide se_low pero se queda con bse_low (min_std). En test da 2.37 pp, cobertura 1.0, 0 wrong stops y un coste medio de 515 550. **λ no cambia nada**, porque la precisión domina la utilidad. El comparador aleatorio de igual coste da lo mismo (2.37).
+  - For reference, starter bse_low: 20.06 (fitted) and 15.67 (Otsu); training mean: 14.26. **The U-Net trained on only 8 starter ROIs reduces the error about 6-fold.** AsCast_Detail_Nital, which failed by ~50 pp with thresholding, ends up at 2.4 pp: the model learns not to confuse the etching grooves with carbide.
+  - The worst case with bse_low is 4.5 pp (Q980_0h_WC_Overview_Nital), and three other ROIs are between 3.8 and 4.0 pp. They are close to the tolerance, but all below it.
+  - Cross-fit (1-specimen models, weaker): bse_low 3.78 pp with 83 % of ROIs within tolerance, bse_high 1.74 (96 %), se_high 4.51 (71 %) and se_low 8.24 (46 %).
+- **The uncertainty is informative:** Spearman(fraction std, |error|) = 0.64 in cross-fit and 0.63 in test; with uncertain pixels, 0.66 and 0.74. In the figure, with std ≤ ~1 pp almost every error is < 5 pp. Errors > 5 pp appear with std ≳ 1.5 pp, mostly in SE. There is **one clear confident error**: a cross-fit se_low with std ≈ 0.02 pp and error ≈ 21 pp. It is a good example for the video.
+- `python eval/run_policies.py --config subset_v1` → `results/policies/subset_v1/` (roi_results.csv, summary.json, rule_params.json with the parameters tuned per fold and λ, traces.jsonl). The rule_policy tuned on cross-fit ends up being almost always_low: it accepts bse_low with std ≤ 1-2 pp and, in the AsCast fold, requests se_low but keeps bse_low (min_std). On test it gives 2.37 pp, coverage 1.0, 0 wrong stops and a mean cost of 515 550. **λ changes nothing**, because accuracy dominates the utility. The equal-cost random comparator gives the same result (2.37).
 
-#### Conclusión honesta y decisión abierta (para Jesús)
-- **Con la tolerancia pre-registrada de 5 pp y este segmentador, el problema de decisión del subset es casi trivial: aceptar bse_low siempre ya da 0 wrong stops con cobertura 1.0.** Ninguna política, con o sin LLM, puede mejorar en wrong stops ni en cobertura. Solo cabe bajar el MAE pagando vistas caras (always_high: 1.34 pp a 26× coste; random 50 %: 1.76 pp). El LLM no tiene margen para ganar a la rule_policy en el criterio principal. Hay que decirlo así, no esconderlo.
-- **No se ha cambiado la tolerancia ni nada tras ver test.** Opciones para que la parte de decisión tenga contenido (hay que elegir antes de seguir; cualquiera se declara como extensión o análisis post hoc, nunca sustituye al resultado pre-registrado):
-  1. **Desplazamiento de dominio con el dataset completo** (recomendada). Tomar como "primera vista" adquisiciones del held-out de otros SEM o kV (VEGA3, 5/20 kV), donde el modelo no ha visto ese aspecto, dejando el replay con las vistas registradas. Ahí bse_low probablemente falla y decidir sí importa. Requiere un split o manifest nuevo, que el starter admite como extensión. Encaja con "Know when to stop" y con el premio de Anthropic (decisiones sobre el instrumento).
-  2. **Régimen de pocos datos**: usar el ensemble de 1 espécimen (83 % dentro de tolerancia con bse_low) como segmentador del agente. El problema de decisión existe, pero es artificial.
-  3. **Tolerancia más estricta (2 pp)** como análisis de sensibilidad declarado post hoc. Es lo más barato, pero el más débil por la regla 4.
-  4. **Recortes de 512 (48 casos)**: más casos y errores por tesela mayores, así que habría más decisiones no triviales. Estaba en el plan y es compatible con 1-3.
-- Tampoco se ha entrenado full_v1. Con 2.37 pp del subset, su valor principal sería la robustez a otros SEM y kV, es decir, la opción 1.
+#### Honest conclusion and open decision (for Jesús)
+- **With the pre-registered 5 pp tolerance and this segmenter, the subset decision problem is almost trivial: always accepting bse_low already gives 0 wrong stops with coverage 1.0.** No policy, with or without an LLM, can improve on wrong stops or coverage. The only option is to lower the MAE by paying for expensive views (always_high: 1.34 pp at 26× cost; random 50 %: 1.76 pp). The LLM has no room to beat the rule_policy on the main criterion. It has to be stated that way, not hidden.
+- **Neither the tolerance nor anything else has been changed after seeing test.** Options to give the decision part some content (one must be chosen before continuing; any of them is declared as an extension or post hoc analysis, never replacing the pre-registered result):
+  1. **Domain shift with the full dataset** (recommended). Take as the "first view" held-out acquisitions from other SEMs or kV (VEGA3, 5/20 kV), where the model has not seen that appearance, leaving the replay with the registered views. There bse_low probably fails and deciding does matter. It requires a new split or manifest, which the starter allows as an extension. It fits with "Know when to stop" and with the Anthropic prize (decisions about the instrument).
+  2. **Low-data regime**: use the 1-specimen ensemble (83 % within tolerance with bse_low) as the agent's segmenter. The decision problem exists, but it is artificial.
+  3. **Stricter tolerance (2 pp)** as a sensitivity analysis declared post hoc. It is the cheapest, but the weakest because of rule 4.
+  4. **512 crops (48 cases)**: more cases and larger per-tile errors, so there would be more non-trivial decisions. It was in the plan and is compatible with 1-3.
+- full_v1 has not been trained either. With 2.37 pp on the subset, its main value would be robustness to other SEMs and kV, i.e., option 1.
 
-### 2026-12-15 23:05 · Decisión de Jesús: opción 1 (cambio de dominio) + opción 4 (teselas 512). Pre-registro
-- Instrucción: definir el split y las políticas, incluida una regla fuerte sin LLM recalibrada, y hacer commit antes de mirar test. El resultado del starter sigue siendo el principal declarado. Lanzar full_v1.
-- **full_v1 lanzado** (`python seg/train.py --config full_v1`, log en `results/seg/train_full_v1.log`). Unos 6 min por modelo compartiendo GPU, ~3 h para los 30.
-- **Pre-registro completo en `eval/PREREG_domain_shift.md`.** Commiteado ANTES de cualquier inferencia de test del escenario; a esa hora solo corría la segmentación cross-fit de especímenes de entrenamiento. Resumen:
-  - Split `eval/ds_manifest.py` → `results/domain_shift/manifest.json`: 544 episodios (región × SEM × kV × tesela de 512 del recorte central de 1024). Todos empiezan con bse_low, por lo que solo entran 136 de 143 condiciones. Estratos: in_domain (NanoLab a 10 kV, 48), starter_tiles (los mismos 48 con las 4 vistas del starter, que es la opción 4 sobre la evaluación estándar), shifted (496) y llm_subset (48 episodios shifted, uno por región y tesela, elegidos con semilla 0).
-  - Segmentadores: `subset_v1` (análisis principal de la extensión: el cambio de instrumento es real) y `full_v1` (mitigación).
-  - Objetivo idéntico al estándar (+1/−2/0 − λ·coste/C, con C = una vista de 10 µs en 512²).
-  - **Regla fuerte recalibrada `calibrated_rule@λ`**:
-    - Una logística, ajustada solo con cross-fit, estima P(|err| ≤ 5) a partir de la std del ensemble, los píxeles inciertos, la fracción, el acuerdo con bse_low, el detector, el dwell, los kV y el SEM.
-    - Acepta si P ≥ 2/3, el equilibrio de la utilidad.
-    - Pide una vista según el valor esperado myope con priors cross-fit por (SEM, kV, vista).
-  - Además: rule_policy@λ generalizada (rejilla de 960, orden aprendido) y los controles always_low/high, random_up@0.5, random_matched@λ, training_mean y oracle_view.
-  - Agente LLM pre-registrado: llm_subset, λ = 0.1, 3 repeticiones y ablaciones. Criterio: utilidad@0.1 > máx(calibrated_rule, rule_policy). **No hay `ANTHROPIC_API_KEY` en el entorno**, así que el agente queda pendiente.
-- Cambio técnico: `Ensemble.batched` mete las 8 transformaciones de TTA en un solo lote (solo entradas cuadradas). Es unas 2× más rápido y difiere ≤ 5e-4 en prob del bucle. Los resultados ya publicados de subset_v1 en el escenario estándar se calcularon con el bucle y no cambian.
-- Pruebas de humo con datos sintéticos: la calibración tarda 0.1 s y la rejilla 13 s por fold. Al subir λ, la regla calibrada reduce el coste.
-- Lanzado `python eval/ds_segment.py --config subset_v1 --roles crossfit` (log en `results/domain_shift/seg_crossfit_subset_v1.log`).
+### 2026-12-15 23:05 · Jesús's decision: option 1 (domain shift) + option 4 (512 tiles). Pre-registration
+- Instruction: define the split and the policies, including a recalibrated strong rule without an LLM, and commit before looking at test. The starter result remains the declared main result. Launch full_v1.
+- **full_v1 launched** (`python seg/train.py --config full_v1`, log in `results/seg/train_full_v1.log`). About 6 min per model sharing the GPU, ~3 h for the 30.
+- **Full pre-registration in `eval/PREREG_domain_shift.md`.** Committed BEFORE any test inference for the scenario; at that time only the cross-fit segmentation of training specimens was running. Summary:
+  - Split `eval/ds_manifest.py` → `results/domain_shift/manifest.json`: 544 episodes (region × SEM × kV × 512 tile of the central 1024 crop). All start with bse_low, so only 136 of 143 conditions are included. Strata: in_domain (NanoLab at 10 kV, 48), starter_tiles (the same 48 with the 4 starter views, which is option 4 on the standard evaluation), shifted (496) and llm_subset (48 shifted episodes, one per region and tile, chosen with seed 0).
+  - Segmenters: `subset_v1` (main analysis of the extension: the instrument change is real) and `full_v1` (mitigation).
+  - Objective identical to the standard one (+1/−2/0 − λ·cost/C, with C = one 10 µs view at 512²).
+  - **Recalibrated strong rule `calibrated_rule@λ`**:
+    - A logistic regression, fitted only with cross-fit, estimates P(|err| ≤ 5) from the ensemble std, the uncertain pixels, the fraction, the agreement with bse_low, the detector, the dwell, the kV and the SEM.
+    - Accepts if P ≥ 2/3, the utility break-even point.
+    - Requests a view according to the myopic expected value with cross-fit priors by (SEM, kV, view).
+  - In addition: generalized rule_policy@λ (grid of 960, learned order) and the controls always_low/high, random_up@0.5, random_matched@λ, training_mean and oracle_view.
+  - Pre-registered LLM agent: llm_subset, λ = 0.1, 3 repetitions and ablations. Criterion: utility@0.1 > max(calibrated_rule, rule_policy). **There is no `ANTHROPIC_API_KEY` in the environment**, so the agent remains pending.
+- Technical change: `Ensemble.batched` puts the 8 TTA transformations into a single batch (square inputs only). It is about 2× faster and differs by ≤ 5e-4 in prob from the loop. The already published subset_v1 results in the standard scenario were computed with the loop and do not change.
+- Smoke tests with synthetic data: calibration takes 0.1 s and the grid 13 s per fold. As λ increases, the calibrated rule reduces cost.
+- Launched `python eval/ds_segment.py --config subset_v1 --roles crossfit` (log in `results/domain_shift/seg_crossfit_subset_v1.log`).
 
-### 2026-12-15 23:45 · Agente LLM: código preparado (sin ejecutar contra la API)
-- `agent/agent.py` usa un bucle manual de tool use con el SDK oficial (`anthropic` 2.21.0). Elijo bucle manual y no tool runner para controlar la traza, las ablaciones y el cliente simulado.
-  - Herramientas: request_view, segment (devuelve fraction, fraction_std, uncertain_px y `p_ok_calibrated`, la misma logística de la calibrated_rule), compare_views, look (imagen PNG de 1152×384 con tesela | contorno de la máscara | std del ensemble) y literature y decide.
-  - Prompt de sistema fijo y cacheable, con el objetivo +1/−2/0 − λ·coste/C.
-  - Ablaciones: no_vision, no_literature y no_metadata.
-  - Modelos: `claude-sonnet-5-5` para iterar y `claude-opus-5-5` para la ejecución final, con effort `medium` por defecto. Activo `fallbacks: "default"` ante rechazos y **registro en la traza qué modelo respondió** (`served_models`), por si un fallback cambia el modelo evaluado.
-  - `MockClient` reproduce la calibrated_rule con la misma interfaz de mensajes, para probar sin API.
-- `eval/run_agent.py`: `--split dev` usa 24 episodios shifted de especímenes de entrenamiento con el ensemble de un espécimen, para iterar el prompt sin tocar test; dev es optimista y no se reporta. `--split test` usa el llm_subset pre-registrado. Se puede reanudar: omite los episodios ya hechos.
-- **Pendiente de Jesús**: (1) `ANTHROPIC_API_KEY`, que no está en el entorno; (2) Valency (cuenta y MCP). Sin caché de literatura, la herramienta `literature` responde "unavailable". **No he inventado notas de literatura**: `agent/literature_cache.json` se rellenará con respuestas reales de Valency y sus citas.
+### 2026-12-15 23:45 · LLM agent: code ready (not run against the API)
+- `agent/agent.py` uses a manual tool use loop with the official SDK (`anthropic` 2.21.0). I choose a manual loop rather than the tool runner to control the trace, the ablations and the mock client.
+  - Tools: request_view, segment (returns fraction, fraction_std, uncertain_px and `p_ok_calibrated`, the same logistic as the calibrated_rule), compare_views, look (1152×384 PNG image with tile | mask contour | ensemble std) and literature and decide.
+  - Fixed, cacheable system prompt, with the objective +1/−2/0 − λ·cost/C.
+  - Ablations: no_vision, no_literature and no_metadata.
+  - Models: `claude-sonnet-5-5` for iterating and `claude-opus-5-5` for the final run, with effort `medium` by default. I enable `fallbacks: "default"` on refusals and **log in the trace which model responded** (`served_models`), in case a fallback changes the evaluated model.
+  - `MockClient` reproduces the calibrated_rule with the same message interface, for testing without the API.
+- `eval/run_agent.py`: `--split dev` uses 24 shifted episodes from training specimens with the single-specimen ensemble, to iterate on the prompt without touching test; dev is optimistic and is not reported. `--split test` uses the pre-registered llm_subset. It can be resumed: it skips episodes already done.
+- **Pending from Jesús**: (1) `ANTHROPIC_API_KEY`, which is not in the environment; (2) Valency (account and MCP). Without a literature cache, the `literature` tool responds "unavailable". **I have not invented literature notes**: `agent/literature_cache.json` will be filled with real Valency responses and their citations.
 
-### 2026-12-16 01:40 · Extensión cambio de dominio, subset_v1: resultados de las políticas pre-registradas
-- Comandos: `python eval/ds_segment.py --config subset_v1` (cross-fit 5960 vistas + test 3172, label-free) y `python eval/ds_policies.py --config subset_v1` → `results/domain_shift/subset_v1/{episode_results.csv, summary.json, calibration.json, traces.jsonl}`.
-- Prueba del agente con el MockClient en 3 episodios dev: la fontanería funciona de principio a fin (request → segment → request → decide), incluida la puntuación. `look()` también funciona. Ejemplo: VEGA3 a 10 kV, bse_low: la imagen es casi ruido puro y el ensemble discrepa mucho.
-- **Resultados, utilidad media@λ (macro por espécimen):**
+### 2026-12-16 01:40 · Domain shift extension, subset_v1: results of the pre-registered policies
+- Commands: `python eval/ds_segment.py --config subset_v1` (cross-fit 5960 views + test 3172, label-free) and `python eval/ds_policies.py --config subset_v1` → `results/domain_shift/subset_v1/{episode_results.csv, summary.json, calibration.json, traces.jsonl}`.
+- Agent test with the MockClient on 3 dev episodes: the plumbing works end to end (request → segment → request → decide), including scoring. `look()` also works. Example: VEGA3 at 10 kV, bse_low: the image is almost pure noise and the ensemble disagrees a lot.
+- **Results, mean utility@λ (macro by specimen):**
 
-| conjunto | always_low | always_high | random_matched@0.1 | rule_policy@0.1 | **calibrated_rule@0.1** | oracle (cota) |
+| set | always_low | always_high | random_matched@0.1 | rule_policy@0.1 | **calibrated_rule@0.1** | oracle (bound) |
 |---|---:|---:|---:|---:|---:|---:|
-| starter_tiles (48, opción 4) | +0.50 (MAE 2.69, ws 17 %) | +0.77 (1.54) | +0.69 | +0.45 | **+0.81** (MAE 1.56, ws 2 %, cob. 1.0) | +0.93 |
-| shifted (496) | −0.29 (MAE 12.2, ws 43 %) | **+0.25** (3.99, ws 21 %) | +0.01 | +0.22 | +0.20 (cob. 0.64, ws 11 %) | +0.74 |
-| llm_subset (48) | −0.20 | **+0.44** | +0.14 | +0.18 | +0.34 (cob. 0.71, ws 8 %) | +0.80 |
+| starter_tiles (48, option 4) | +0.50 (MAE 2.69, ws 17 %) | +0.77 (1.54) | +0.69 | +0.45 | **+0.81** (MAE 1.56, ws 2 %, cov. 1.0) | +0.93 |
+| shifted (496) | −0.29 (MAE 12.2, ws 43 %) | **+0.25** (3.99, ws 21 %) | +0.01 | +0.22 | +0.20 (cov. 0.64, ws 11 %) | +0.74 |
+| llm_subset (48) | −0.20 | **+0.44** | +0.14 | +0.18 | +0.34 (cov. 0.71, ws 8 %) | +0.80 |
 
-- Lectura honesta:
-  1. **Teselas de 512 in-domain (opción 4):** la decisión ya no es trivial, porque bse_low comete un 17 % de wrong stops por tesela. La calibrated_rule gana a todos los controles (+0.81 frente a +0.77 de always_high y +0.69 del aleatorio de igual coste). **El "know when to stop" funciona aquí.**
-  2. **Con cambio de instrumento**, bse_low se hunde (12.2 pp de MAE y 43 % de wrong stops). Hay mucho margen: el oráculo llega a +0.74.
-  3. **Las dos reglas pre-registradas pierden contra el control trivial always_high** en shifted (+0.20/+0.22 frente a +0.25) y en llm_subset (+0.34 frente a +0.44). Como se anticipó en el pre-registro, la calibración con modelos de un solo espécimen la hace demasiado conservadora: en shifted acepta solo el 64 %.
-  4. **Por microscopio (shifted, U@0.1):** en el VEGA3 la calibrated_rule casi siempre se abstiene (cobertura 16-22 %) y saca ≈ 0, frente a −1.49 de always_high a 5 kV. Ahí "sabe parar". En los Helios y en el Zeiss a 20 kV es demasiado prudente: Helios NanoLab a 20 kV da +0.11 frente a +0.65 de always_high, y PFIB a 20 kV da −0.01 frente a +0.49. La rule_policy también falla, pero de otra forma.
-- **Para el agente** (criterio pre-registrado: superar a máx(calibrated, rule_policy)@0.1 = +0.34 en llm_subset): debe también superar a always_high (+0.44) para que el resultado signifique algo. Lo diré así aunque el pre-registro solo nombre las reglas. Hay un hueco claro: abstenerse donde la imagen es ruido (VEGA3) y aceptar donde la imagen se ve bien aunque el calibrador pesimista dude.
-- **No he cambiado ninguna regla tras ver esto.** Una regla recalibrada post hoc (por ejemplo, con un umbral menor de 2/3 o un calibrador ajustado de otra forma) solo podría reportarse como análisis post hoc separado.
+- Honest reading:
+  1. **In-domain 512 tiles (option 4):** the decision is no longer trivial, because bse_low makes 17 % wrong stops per tile. The calibrated_rule beats all controls (+0.81 versus +0.77 for always_high and +0.69 for the equal-cost random). **"Know when to stop" works here.**
+  2. **With an instrument shift**, bse_low collapses (12.2 pp MAE and 43 % wrong stops). There is a lot of headroom: the oracle reaches +0.74.
+  3. **Both pre-registered rules lose to the trivial control always_high** on shifted (+0.20/+0.22 versus +0.25) and on llm_subset (+0.34 versus +0.44). As anticipated in the pre-registration, calibration with single-specimen models makes it too conservative: on shifted it accepts only 64 %.
+  4. **By microscope (shifted, U@0.1):** on the VEGA3 the calibrated_rule almost always abstains (coverage 16-22 %) and scores ≈ 0, versus −1.49 for always_high at 5 kV. There it "knows when to stop". On the Helios and on the Zeiss at 20 kV it is too cautious: Helios NanoLab at 20 kV gives +0.11 versus +0.65 for always_high, and PFIB at 20 kV gives −0.01 versus +0.49. The rule_policy also fails, but in a different way.
+- **For the agent** (pre-registered criterion: beat max(calibrated, rule_policy)@0.1 = +0.34 on llm_subset): it must also beat always_high (+0.44) for the result to mean anything. I will state it this way even though the pre-registration only names the rules. There is a clear gap: abstain where the image is noise (VEGA3) and accept where the image looks good even if the pessimistic calibrator hesitates.
+- **I have not changed any rule after seeing this.** A post hoc recalibrated rule (for example, with a threshold lower than 2/3 or a calibrator fitted differently) could only be reported as a separate post hoc analysis.
 
-### 2026-12-16 ~04:00 · Literatura vía Valency (MCP conectado en la sesión)
-- Valency quedó accesible en esta sesión de Claude Code a través del conector de claude.ai. Hice 4 consultas `semantic_search_papers`; las consultas solo contienen términos científicos, sin datos del proyecto ni personales.
-- `agent/literature_cache.json` contiene notas **parafraseadas solo de los abstracts**, cada una con su cita:
-  - Contraste BSE frente a kV (Aoyama et al. 2016, doi:10.1093/jmicro/dfv026): a más kV, más contraste Z; a bajo kV dominan la canalización y la topografía.
-  - Contraste BSE por densidad de defectos (Sato et al. 2016, doi:10.1093/jmicro/dfv022).
-  - **Carburos secundarios en HCCI desestabilizada a 980 °C** (Guitar et al. 2023, Sci. Rep., doi:10.1038/s41598-023-36364-1, del grupo de Mücklich, el mismo que el del dataset; Wiengmoon 2021; Xiong 2024).
-  - **Transferencia de segmentadores entre ataques y modalidades** (Goetz et al. 2021, arXiv:2107.13841, también del grupo de Mücklich y Müller): el mIoU cae de 82 % a 61 % y a 50 % sin adaptación de dominio.
-  - Solapamiento de niveles de gris entre carburo y matriz (Gercek et al. 2025, arXiv:2511.11485).
-  - Para los **rangos de fracción de carburo eutéctico en HCCI no encontré una fuente específica**, así que la caché lo dice explícitamente y no se inventa un prior.
-- Decisiones que pueden cambiar, y que medirá la ablación `no_literature`: desconfiar del segmentador en microscopios o kV distintos de los de entrenamiento (Goetz), preferir BSE a kV alto frente a bajo (Aoyama) y sospechar falsos positivos en Q980 (Guitar). Que la literatura ayude a decidir se medirá comparando las decisiones con y sin `literature`, no contando búsquedas.
+### 2026-12-16 ~04:00 · Literature via Valency (MCP connected in the session)
+- Valency became accessible in this Claude Code session through the claude.ai connector. I ran 4 `semantic_search_papers` queries; the queries contain only scientific terms, with no project or personal data.
+- `agent/literature_cache.json` contains notes **paraphrased from the abstracts only**, each with its citation:
+  - BSE contrast versus kV (Aoyama et al. 2016, doi:10.1093/jmicro/dfv026): higher kV gives more Z contrast; at low kV, channeling and topography dominate.
+  - BSE contrast due to defect density (Sato et al. 2016, doi:10.1093/jmicro/dfv022).
+  - **Secondary carbides in HCCI destabilized at 980 °C** (Guitar et al. 2023, Sci. Rep., doi:10.1038/s41598-023-36364-1, from Mücklich's group, the same one behind the dataset; Wiengmoon 2021; Xiong 2024).
+  - **Transfer of segmenters across etchings and modalities** (Goetz et al. 2021, arXiv:2107.13841, also from the Mücklich and Müller group): mIoU drops from 82 % to 61 % and to 50 % without domain adaptation.
+  - Gray-level overlap between carbide and matrix (Gercek et al. 2025, arXiv:2511.11485).
+  - For **ranges of eutectic carbide fraction in HCCI I did not find a specific source**, so the cache says so explicitly and no prior is invented.
+- Decisions that may change, and that the `no_literature` ablation will measure: distrust the segmenter on microscopes or kV different from those used in training (Goetz), prefer BSE at high kV over low kV (Aoyama), and suspect false positives in Q980 (Guitar). Whether the literature helps decision-making will be measured by comparing decisions with and without `literature`, not by counting searches.
 
-### 2026-12-16 ~06:00 · full_v1 entrenado y evaluado (estándar y cambio de dominio)
-- Pipeline `bash eval/pipeline_full_v1.sh`: los 30 modelos (unos 7-13 min cada uno, compartiendo GPU), después `seg/evaluate.py`, `eval/run_policies.py`, `eval/ds_segment.py` y `eval/ds_policies.py`. Imágenes extra por fold listadas en `results/inventory/extra_images_by_fold.csv` (482-486).
-- **Evaluación estándar del starter (resultado principal):** MAE con bse_low **1.81 pp** (subset_v1: 2.37) y con bse_high 1.25 (1.34). Por vista: se_high 2.74 y se_low 4.41. ROIs ≤ 5 pp: 12/12 en BSE y 9/12 en SE. Spearman std-error: 0.58 en cross-fit y 0.55 en test. La rule_policy@0.1 se abstiene en el 25 % sin necesidad (MAE 1.40 en los aceptados, 0 wrong stops), así que en utilidad queda por debajo de always_low.
-- **Cambio de dominio (utilidad@0.1, macro):**
+### 2026-12-16 ~06:00 · full_v1 trained and evaluated (standard and domain shift)
+- Pipeline `bash eval/pipeline_full_v1.sh`: the 30 models (about 7-13 min each, sharing the GPU), then `seg/evaluate.py`, `eval/run_policies.py`, `eval/ds_segment.py` and `eval/ds_policies.py`. Extra images per fold listed in `results/inventory/extra_images_by_fold.csv` (482-486).
+- **Standard evaluation of the starter (main result):** MAE with bse_low **1.81 pp** (subset_v1: 2.37) and with bse_high 1.25 (1.34). By view: se_high 2.74 and se_low 4.41. ROIs ≤ 5 pp: 12/12 in BSE and 9/12 in SE. Spearman std-error: 0.58 in cross-fit and 0.55 in test. The rule_policy@0.1 abstains unnecessarily in 25 % of cases (MAE 1.40 on the accepted ones, 0 wrong stops), so in utility it falls below always_low.
+- **Domain shift (utility@0.1, macro):**
 
 | conjunto | always_low | always_high | rule_policy@0.1 | calibrated_rule@0.1 | random_matched@0.1 | oracle |
 |---|---:|---:|---:|---:|---:|---:|
@@ -313,19 +313,19 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 | shifted | +0.11 (MAE 5.1, ws 29 %) | **+0.38** | +0.35 | +0.13 (cob. 0.89, ws 23 %) | +0.13 | +0.74 |
 | llm_subset | −0.01 | **+0.51** | +0.28 | −0.03 | +0.03 | +0.87 |
 
-- Lectura honesta:
-  1. **El dataset completo sirve como mitigación del cambio de instrumento:** en shifted, el MAE con bse_low baja de 12.2 a 5.1 pp y los wrong stops del 43 % al 29 %.
-  2. **La calibrated_rule no es robusta.** Con subset_v1 es demasiado prudente; con full_v1, demasiado confiada. Su calibrador se ajusta con modelos de un solo espécimen, cuyo error no se parece al del modelo de dos especímenes. Es un hallazgo en sí mismo: **calibrar la confianza entre especímenes con 3 especímenes no transfiere**, que es justo lo que el README del reto pide estudiar.
-  3. **always_high es el control más difícil de batir** en casi todos los conjuntos y con los dos segmentadores. Solo la calibrated_rule con subset_v1 en starter_tiles lo supera (+0.81 frente a +0.77).
-  4. Para el agente: el listón real es always_high en llm_subset (+0.44 con subset_v1 y +0.51 con full_v1). Hay margen hasta el oráculo (+0.80 / +0.87).
-- Figuras: `figures/domain_shift_full_v1.png` y `figures/domain_shift_subset_v1.png`.
-- **Pendiente:** ejecutar el agente LLM. Necesita `ANTHROPIC_API_KEY`; el `/login` de Claude Code no crea una clave de API para el SDK.
+- Honest reading:
+  1. **The full dataset works as mitigation for the instrument shift:** in shifted, the MAE with bse_low drops from 12.2 to 5.1 pp and wrong stops from 43 % to 29 %.
+  2. **The calibrated_rule is not robust.** With subset_v1 it is too cautious; with full_v1, too confident. Its calibrator is fitted with single-specimen models, whose error does not resemble that of the two-specimen model. This is a finding in itself: **calibrating confidence across specimens with 3 specimens does not transfer**, which is exactly what the challenge README asks to study.
+  3. **always_high is the hardest control to beat** in almost all sets and with both segmenters. Only the calibrated_rule with subset_v1 on starter_tiles beats it (+0.81 versus +0.77).
+  4. For the agent: the real bar is always_high on llm_subset (+0.44 with subset_v1 and +0.51 with full_v1). There is room up to the oracle (+0.80 / +0.87).
+- Figures: `figures/domain_shift_full_v1.png` and `figures/domain_shift_subset_v1.png`.
+- **Pending:** run the LLM agent. It needs `ANTHROPIC_API_KEY`; Claude Code's `/login` does not create an API key for the SDK.
 
-### 2026-12-16 ~09:30 · ANÁLISIS POST HOC (diseñado después de ver test): regla `high_gate@t`
-- Instrucción de Jesús: añadir una regla recalibrada a posteriori **solo como análisis separado**, etiquetada como "diseñada después de ver test". El resultado principal y el pre-registro no cambian.
-- Diseño (motivado por lo visto en test): always_high gana en shifted pero se hunde en el VEGA3, donde la calibrated_rule acierta al abstenerse. `high_gate@t` adquiere bse_low y bse_high, y acepta bse_high si P(ok|bse_high) ≥ t según la logística **pre-registrada** del fold (cross-fit, sin held-out). Si no, se abstiene. Barro t ∈ {0, 0.1, …, 2/3} y reporto la curva entera. No elijo t con test.
-- Comandos: `python eval/posthoc/posthoc_rule.py --config {subset_v1,full_v1}` → `results/domain_shift/<cfg>/posthoc/summary.json`; `python eval/posthoc/plot_posthoc.py` → `figures/posthoc_high_gate.png` (título en rojo: POST HOC).
-- Utilidad@0.1 (macro). t = 0 equivale a always_high; t = 2/3 es el umbral de equilibrio, que no se ajusta:
+### 2026-12-16 ~09:30 · POST HOC ANALYSIS (designed after seeing test): `high_gate@t` rule
+- Instruction from Jesús: add a rule recalibrated a posteriori **only as a separate analysis**, labeled as "designed after seeing test". The main result and the pre-registration do not change.
+- Design (motivated by what was seen in test): always_high wins in shifted but collapses on the VEGA3, where the calibrated_rule is right to abstain. `high_gate@t` acquires bse_low and bse_high, and accepts bse_high if P(ok|bse_high) ≥ t according to the fold's **pre-registered** logistic model (cross-fit, no held-out). Otherwise, it abstains. I sweep t ∈ {0, 0.1, …, 2/3} and report the whole curve. I do not choose t using test.
+- Commands: `python eval/posthoc/posthoc_rule.py --config {subset_v1,full_v1}` → `results/domain_shift/<cfg>/posthoc/summary.json`; `python eval/posthoc/plot_posthoc.py` → `figures/posthoc_high_gate.png` (title in red: POST HOC).
+- Utility@0.1 (macro). t = 0 is equivalent to always_high; t = 2/3 is the break-even threshold, which is not tuned:
 
 | conjunto | subset_v1 t=0 | t=0.4 | t=2/3 | full_v1 t=0 | t=0.4 | t=2/3 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -333,217 +333,233 @@ DTMicroscope por MCP: no lo recomiendo. Requiere login universitario, es otro in
 | shifted | +0.25 | +0.45 | +0.43 | +0.38 | +0.47 | +0.50 |
 | llm_subset | +0.44 | +0.55 | +0.49 | +0.51 | +0.57 | +0.53 |
 
-- Lectura: **combinar la vista buena (bse_high) con el calibrador solo como puerta de abstención** gana a always_high y a las reglas pre-registradas en shifted, con los dos segmentadores y en todo el rango 0.2-2/3. Lo que fallaba de la calibrated_rule era sobre todo la elección de vista (priors pesimistas), no la puerta. Con t = 2/3, que no tiene nada ajustado, sigue ganando en shifted. **Pero es post hoc**: la idea salió de mirar test. Si el agente LLM no supera esta curva, la conclusión honesta será que una regla simple de dos pasos basta.
-- Para el reporte del agente: se comparará con el criterio pre-registrado (máx de las reglas pre-registradas) y, por separado y con la etiqueta post hoc, con high_gate@2/3.
+- Reading: **combining the good view (bse_high) with the calibrator only as an abstention gate** beats always_high and the pre-registered rules on shifted, with both segmenters and across the whole 0.2-2/3 range. What was failing in the calibrated_rule was mainly the choice of view (pessimistic priors), not the gate. With t = 2/3, which has nothing tuned, it still wins on shifted. **But it is post hoc**: the idea came from looking at test. If the LLM agent does not beat this curve, the honest conclusion will be that a simple two-step rule is enough.
+- For the agent report: it will be compared with the pre-registered criterion (max of the pre-registered rules) and, separately and with the post hoc label, with high_gate@2/3.
 
-### 2026-12-16 ~10:30 · Reglas de experto en el prompt + ensayo del prompt sin API (NO es resultado)
-- **Reglas de experto de Jesús** añadidas al SYSTEM (`agent/agent.py`) como reglas 1-6, tal cual, traducidas al inglés como el resto del prompt. Avisos honestos:
-  - **Regla 2 (VEGA3 = ruido → abstenerse):** el ruido del VEGA3 ya se había visto en dev con el mock (entrada de 01:40), pero la idea de que abstenerse allí paga vino de **mirar resultados de test** (el VEGA3 en shifted). Es una posible contaminación leve del prompt con test. La ablación natural (quitar la regla 2) se puede correr si sobra presupuesto.
-  - **Regla 4 (Vilella → no usar SE) contradice los datos cross-fit de este segmentador** (subset_v1, solo especímenes de entrenamiento). Porcentaje dentro de 5 pp: se_high 77 % con Vilella frente a 66 % con Nital. En Q980_0h_WC y Q980_9h_AC, se_high es la **mejor** vista (90 % y 87 %, frente a 82 % y 78 % de bse_high). La regla vale para umbralizar intensidades (ver d' en la entrada de exploración), pero el U-Net aprende de los bordes. **La mantengo, pero añado al prompt que, si una heurística choca con `crossfit_view_accuracy`, prevalece la medida.** Pendiente de que Jesús lo confirme.
-  - Regla 6 ("fracción muy distinta de muestras parecidas"): para que sea aplicable, el contexto ahora incluye `similar_training_regions`, las fracciones de referencia de las 4 teselas de regiones con el mismo ataque y tipo en los especímenes de ENTRENAMIENTO del segmentador. Son etiquetas de entrenamiento, y el código asserta que el espécimen del episodio no está entre ellos. Varían mucho entre teselas (0.00-0.71), así que es un prior débil.
-- **Nuevo `agent/context.py`**, contexto derivado solo de entrenamiento: `segmenter_training_conditions` (necesario para la regla 1), `similar_training_regions` y `crossfit_view_accuracy` (la tasa cross-fit de acierto por vista en ese SEM y kV, con n). Es **la misma señal que usa la calibrated_rule** para elegir vista, así que la comparación es justa. Con `--no-metadata` no se pasa nada de contexto.
-- **Ensayo (`eval/rehearse.py`)**: hice de agente en los episodios dev 0-3, con exactamente el prompt, las herramientas y las imágenes del agente real. La referencia solo se revela después de decidir (`--reveal`).
+### 2026-12-16 ~10:30 · Expert rules in the prompt + prompt rehearsal without API (NOT a result)
+- **Jesús's expert rules** added to the SYSTEM (`agent/agent.py`) as rules 1-6, verbatim, translated into English like the rest of the prompt. Honest caveats:
+  - **Rule 2 (VEGA3 = noise → abstain):** the VEGA3 noise had already been seen in dev with the mock (01:40 entry), but the idea that abstaining there pays off came from **looking at test results** (the VEGA3 on shifted). This is a possible mild contamination of the prompt with test. The natural ablation (removing rule 2) can be run if there is budget left over.
+  - **Rule 4 (Vilella → do not use SE) contradicts the cross-fit data for this segmenter** (subset_v1, training specimens only). Percentage within 5 pp: se_high 77 % with Vilella versus 66 % with Nital. On Q980_0h_WC and Q980_9h_AC, se_high is the **best** view (90 % and 87 %, versus 82 % and 78 % for bse_high). The rule holds for thresholding intensities (see d' in the exploration entry), but the U-Net learns from edges. **I keep it, but I add to the prompt that, if a heuristic clashes with `crossfit_view_accuracy`, the measurement prevails.** Pending confirmation from Jesús.
+  - Rule 6 ("fraction very different from similar samples"): to make it applicable, the context now includes `similar_training_regions`, the reference fractions of the 4 tiles from regions with the same etch and type in the segmenter's TRAINING specimens. They are training labels, and the code asserts that the episode's specimen is not among them. They vary a lot between tiles (0.00-0.71), so it is a weak prior.
+- **New `agent/context.py`**, context derived only from training: `segmenter_training_conditions` (needed for rule 1), `similar_training_regions` and `crossfit_view_accuracy` (the cross-fit per-view accuracy rate on that SEM and kV, with n). It is **the same signal the calibrated_rule uses** to choose a view, so the comparison is fair. With `--no-metadata` no context is passed.
+- **Rehearsal (`eval/rehearse.py`)**: I acted as the agent on dev episodes 0-3, with exactly the prompt, tools and images of the real agent. The reference is only revealed after deciding (`--reveal`).
 
-| ep | condición | mi decisión | resultado |
+| ep | condition | my decision | result |
 |---|---|---|---|
-| 0 | AsCast Nital Overview, Zeiss 10 kV | bse_low P(ok)=0.57 → pido bse_high (P=0.84, std 1.6 pp) → acepto 0.377 | error 1.35 pp ✓ |
-| 1 | Q980_9h_AC Vilella Detail, VEGA3 10 kV | ruido, P=0.09 → me abstengo | ref = 0.00; bse_low (0.03) habría acertado por suerte; bse_high habría fallado (5.3 pp) |
-| 2 | Q980_9h_AC Vilella Overview, PFIB 5 kV | P=0.73 pero kV no visto → pido bse_high: coincide (Δ 0.27 pp, IoU 0.92, P=0.88) → acepto 0.205 | **error 7.5 pp ✗: wrong stop confiado** |
-| 3 | AsCast Nital Detail, VEGA3 5 kV | ruido, f = 0.95 absurda → me abstengo | ref = 0.67 ✓ (bse_high también falla: 0.91) |
+| 0 | AsCast Nital Overview, Zeiss 10 kV | bse_low P(ok)=0.57 → I request bse_high (P=0.84, std 1.6 pp) → I accept 0.377 | error 1.35 pp ✓ |
+| 1 | Q980_9h_AC Vilella Detail, VEGA3 10 kV | noise, P=0.09 → I abstain | ref = 0.00; bse_low (0.03) would have been right by luck; bse_high would have failed (5.3 pp) |
+| 2 | Q980_9h_AC Vilella Overview, PFIB 5 kV | P=0.73 but unseen kV → I request bse_high: it matches (Δ 0.27 pp, IoU 0.92, P=0.88) → I accept 0.205 | **error 7.5 pp ✗: confident wrong stop** |
+| 3 | AsCast Nital Detail, VEGA3 5 kV | noise, absurd f = 0.95 → I abstain | ref = 0.67 ✓ (bse_high also fails: 0.91) |
 
-- **Dónde razoné mal o me faltó información, y qué cambié:**
-  1. **El contorno rojo de `look` engaña:** con f = 0.95 (ep. 3) dibujaba los *huecos* y parecía una máscara pequeña. No sabía de qué lado estaba el carburo. → Ahora el carburo predicho se tiñe de rojo y el texto da la fracción. Con el relleno, el fallo del ep. 2 se ve: regiones lisas y claras con forma de carburo quedan sin máscara.
-  2. **Tomé el acuerdo bse_low/bse_high como confirmación (ep. 2).** Es evidencia débil: mismo mecanismo de contraste y mismo segmentador. → Añadida la regla 7: el acuerdo entre las dos BSE es débil; busca regiones lisas bien delimitadas sin máscara.
-  3. **No sabía qué vista suele funcionar en cada microscopio y kV**, y pedí bse_high por costumbre. El mock (la lógica de calibrated_rule) acertó el ep. 2 con se_low (1.8 pp) gracias a esas tasas. → Añadida `crossfit_view_accuracy`.
-  4. **Unidades:** `fraction_std` = 0.038 se lee mal (es 3.8 pp). → Unidades explicadas en el prompt.
-  5. La regla 1 no se podía aplicar sin saber las condiciones de entrenamiento. → Añadidas al contexto.
-- Prueba de humo con el mock: funciona de principio a fin, también con `--no-metadata`.
-- Mi utilidad@0.1 en estos 4 episodios: ≈ −0.32 (always_high habría sacado ≈ −1.3). Con n = 4 y dev, **no significa nada y no se reporta**.
+- **Where I reasoned badly or lacked information, and what I changed:**
+  1. **The red contour from `look` is misleading:** with f = 0.95 (ep. 3) it drew the *holes* and looked like a small mask. I couldn't tell which side the carbide was on. → Now the predicted carbide is tinted red and the text gives the fraction. With the fill, the failure in ep. 2 is visible: smooth, bright, carbide-shaped regions are left without mask.
+  2. **I took the bse_low/bse_high agreement as confirmation (ep. 2).** It is weak evidence: same contrast mechanism and same segmenter. → Added rule 7: agreement between the two BSE is weak; look for smooth, well-delimited regions without mask.
+  3. **I didn't know which view usually works on each microscope and kV**, and I requested bse_high out of habit. The mock (the calibrated_rule logic) got ep. 2 right with se_low (1.8 pp) thanks to those rates. → Added `crossfit_view_accuracy`.
+  4. **Units:** `fraction_std` = 0.038 is easy to misread (it is 3.8 pp). → Units explained in the prompt.
+  5. Rule 1 could not be applied without knowing the training conditions. → Added to the context.
+- Smoke test with the mock: works end to end, also with `--no-metadata`.
+- My utility@0.1 on these 4 episodes: ≈ −0.32 (always_high would have scored ≈ −1.3). With n = 4 and dev, **it means nothing and is not reported**.
 
-### 2026-12-16 ~12:00 · Agente listo para lanzarse con un solo comando + estimación de coste
-- **Comando único** (en cuanto exista la clave): `python eval/run_campaign.py`, con `--max-usd 100` por defecto y `--optional` para los tramos extra.
-  1. `estimate_cost.py --exact`: cuenta el prefijo real con el endpoint de token counting.
-  2. **dev** con Sonnet 5.5, ×1 (24 episodios). Le sigue una **puerta de fontanería, no de rendimiento**: se detiene si más del 10 % de los episodios acaban con error, refusal o sin `decide`. No miro la utilidad de dev para decidir si seguir, para no ajustar nada con dev de forma implícita.
-  3. **test subset_v1 con Opus 5.5**: full, no_vision, no_literature y no_metadata, ×3 cada uno (576 episodios). Con `--optional`, además full_v1 Opus ×3 y subset_v1 Sonnet ×3.
-  4. Al final, `summarize_agent.py` y `plot_agent.py` → `results/agent/<cfg>/test/summary.{json,md}` y `figures/agent_<cfg>.png`.
-  - Antes de cada tramo mide el gasto real en las trazas (`usage`) y se detiene si supera `--max-usd`. Es reanudable.
+### 2026-12-16 ~12:00 · Agent ready to launch with a single command + cost estimate
+- **Single command** (as soon as the key exists): `python eval/run_campaign.py`, with `--max-usd 100` by default and `--optional` for the extra stages.
+  1. `estimate_cost.py --exact`: counts the real prefix with the token counting endpoint.
+  2. **dev** with Sonnet 5.5, ×1 (24 episodes). It is followed by a **plumbing gate, not a performance gate**: it stops if more than 10 % of the episodes end with an error, a refusal, or without `decide`. I do not look at the dev utility to decide whether to continue, so as not to implicitly tune anything on dev.
+  3. **test subset_v1 with Opus 5.5**: full, no_vision, no_literature and no_metadata, ×3 each (576 episodes). With `--optional`, additionally full_v1 Opus ×3 and subset_v1 Sonnet ×3.
+  4. At the end, `summarize_agent.py` and `plot_agent.py` → `results/agent/<cfg>/test/summary.{json,md}` and `figures/agent_<cfg>.png`.
+  - Before each stage it measures the actual spend in the traces (`usage`) and stops if it exceeds `--max-usd`. It is resumable.
 - `run_agent.py`:
-  - `--workers 4` (hilos; la API es el cuello de botella).
-  - Precalienta la caché de segmentación (label-free), así que los hilos no tocan la GPU.
-  - El cliente usa `max_retries=8` con el backoff del SDK.
-  - Prueba de humo con el mock: 6 episodios × 2 repeticiones con 3 hilos, reanudación incluida. OK.
-- `summarize_agent.py`, por repetición:
-  - Macro-media por espécimen, como en el pre-registro, y media / mín / máx sobre repeticiones.
-  - Tokens y USD.
-  - Herramientas usadas por episodio y `served_models`, para detectar fallbacks.
-  - **Cambio de decisión pareado entre full y cada ablación**: si quitar `literature` no cambia acciones ni vistas, Valency no aportó, y se dirá.
-  - Compara con el listón pre-registrado y los controles. Muestra también, con su etiqueta, la post hoc high_gate@0.67.
-- **Estimación de coste** (`python eval/estimate_cost.py`; precios de la doc oficial a 2026-12-16):
-  - Opus 5.5: $4 entrada / $5 escritura de caché / $0.20 lectura / $20 salida por MTok.
+  - `--workers 4` (threads; the API is the bottleneck).
+  - It prewarms the segmentation cache (label-free), so the threads do not touch the GPU.
+  - The client uses `max_retries=8` with the SDK's backoff.
+  - Smoke test with the mock: 6 episodes × 2 repetitions with 3 threads, resumption included. OK.
+- `summarize_agent.py`, per repetition:
+  - Macro-average per specimen, as in the pre-registration, and mean / min / max over repetitions.
+  - Tokens and USD.
+  - Tools used per episode and `served_models`, to detect fallbacks.
+  - **Paired decision change between full and each ablation**: if removing `literature` does not change actions or views, Valency did not contribute, and this will be stated.
+  - Compares against the pre-registered bar and the controls. It also shows, with its label, the post hoc high_gate@0.67.
+- **Cost estimate** (`python eval/estimate_cost.py`; prices from the official docs as of 2026-12-16):
+  - Opus 5.5: $4 input / $5 cache write / $0.20 read / $20 output per MTok.
   - Sonnet 5.5: $2 / $2.5 / $0.10 / $10.
-  - Prefijo ≈ 2.6k tokens (estimado a 3 caracteres/token), imagen ≈ 590 tokens, literature ≈ 1.1k.
-  - Escenarios por episodio: bajo (4 turnos, 1 imagen, 200 tokens de salida por turno), típico (7, 2, 400) y alto (10, 3, 900).
+  - Prefix ≈ 2.6k tokens (estimated at 3 characters/token), image ≈ 590 tokens, literature ≈ 1.1k.
+  - Per-episode scenarios: low (4 turns, 1 image, 200 output tokens per turn), typical (7, 2, 400) and high (10, 3, 900).
 
-| tramo | episodios | USD bajo | típico | alto |
+| stage | episodes | USD low | typical | high |
 |---|---:|---:|---:|---:|
 | dev Sonnet ×1 | 24 | 0.40 | 1.16 | 3.27 |
-| test subset_v1 Opus, 4 configuraciones ×3 | 576 | 19.3 | 55.4 | 156.9 |
-| **total obligatorio** | 600 | **19.7** | **56.6** | **160.2** |
-| opcionales (full_v1 Opus ×3 + Sonnet ×3) | 288 | 7.2 | 20.8 | 58.9 |
+| test subset_v1 Opus, 4 configurations ×3 | 576 | 19.3 | 55.4 | 156.9 |
+| **mandatory total** | 600 | **19.7** | **56.6** | **160.2** |
+| optional (full_v1 Opus ×3 + Sonnet ×3) | 288 | 7.2 | 20.8 | 58.9 |
 
-  - El coste lo domina la **salida** (razonamiento con effort medium). La mayor incertidumbre es cuánto razona Opus por turno. Tras los primeros episodios de dev, el gasto medido calibra la estimación. Con `--max-usd 100` el tramo alto no se completaría: habría que bajar a `--effort low` o recortar ablaciones (no_metadata primero).
+  - The cost is dominated by **output** (reasoning with effort medium). The largest uncertainty is how much Opus reasons per turn. After the first dev episodes, the measured spend calibrates the estimate. With `--max-usd 100` the high scenario would not complete: one would have to drop to `--effort low` or cut ablations (no_metadata first).
 
-### 2026-12-16 ~13:00 · Análisis de errores: fallo confiado y surcos de Nital (descriptivo)
-- `python eval/error_analysis.py` → `figures/error_confident.png`, `figures/error_nital_grooves.png` y `results/exploration/error_analysis.json`. Las etiquetas se usan solo para describir fallos ya ocurridos; no se ajusta nada.
-- **A) Fallo confiado** (evaluación estándar, cross-fit): el modelo entrenado solo con AsCast, sobre Q980_9h_AC_Overview_Nital en se_low.
-  - Predice f = 0.0003 frente a la referencia 0.209: **error de 20.8 pp con std de 0.02 pp** y uncertain_px = 0.05 %.
-  - Los 5 miembros dan entre 0.0000 y 0.0005: **fallan todos igual**, así que la std del ensemble no lo puede detectar. Es un fallo de dominio compartido (SE low de un estado tratado visto por modelos que solo vieron AsCast), no ruido entre semillas.
-  - En la misma región, bse_low da 0.145 (std 3.2 pp, error 6.3).
-  - **Señales sin etiquetas que sí lo delatan:** (1) la discrepancia con bse_low, 14.5 pp; (2) una fracción ≈ 0 en una región Overview, cuyas regiones parecidas de entrenamiento valen 0.09-0.31. Son exactamente lo que miden `compare_views` y las reglas 6 y 7 del prompt, y la característica `agree_first` de la logística.
-  - En la figura de dispersión std–error (todas las predicciones de subset_v1) es el único punto con error > 5 pp y std < 0.5 pp. La correlación general se mantiene: los errores grandes vienen con std ≳ 1.5 pp, sobre todo en SE.
-- **B) Surcos de Nital** (AsCast_Detail_Nital, el fold del held-out AsCast): umbral "fitted" del starter, ajustado en Q980, frente al U-Net subset_v1 del fold.
-  - bse_high: el umbral da f = 0.12 frente a la referencia 0.62 (**error de 50 pp**); el U-Net, 0.62 (**0.3 pp**).
-  - se_high: el umbral da 0.48 (14 pp de error); el U-Net, 0.66 (3.5 pp).
-  - **Corrección de la entrada de exploración (2026-12-15).** Allí escribí que "un umbral global en BSE confunde surco con carburo y falla unos 50 pp". Medido ahora, **el error es casi todo carburo perdido, no surcos tomados por carburo**: falsos negativos en el 53 % de la imagen y falsos positivos en el 2.8 %.
-  - El mecanismo: la banda negra del surco y los bordes ocupan el extremo oscuro tras la normalización 1-99 %. El carburo, gris medio y fase continua (62 %), queda por encima del umbral 0.55, calibrado en Q980, donde el carburo es la fase minoritaria y oscura. Los píxeles de surco (proxy: < percentil 5 en una franja de 6 px junto al borde, fuera del carburo) son pocos (0.4 %); el umbral los marca todos como carburo, y el U-Net el 66 % en BSE y el 9 % en SE.
-  - Lectura: la confusión con los surcos existe, pero es un efecto de segundo orden en el área. Lo que rompe el umbral es el **cambio de fracción y fase continua entre estados**, que el U-Net resuelve por forma y textura.
-- Implicación para el agente: la regla 3 del experto (las zonas negras alargadas en SE con Nital pueden ser surcos) es correcta como descripción, pero su efecto en el área es pequeño con el U-Net. Los datos cross-fit de subset_v1 (solo entrenamiento) muestran SE peor con Nital que con Vilella (se_high: 66 % frente a 77 % dentro de 5 pp), lo que encaja con la dirección de la regla.
+### 2026-12-16 ~13:00 · Error analysis: confident failure and Nital grooves (descriptive)
+- `python eval/error_analysis.py` → `figures/error_confident.png`, `figures/error_nital_grooves.png` and `results/exploration/error_analysis.json`. The labels are used only to describe failures that have already occurred; nothing is tuned.
+- **A) Confident failure** (standard evaluation, cross-fit): the model trained only on AsCast, on Q980_9h_AC_Overview_Nital in se_low.
+  - It predicts f = 0.0003 versus the reference 0.209: **error of 20.8 pp with std of 0.02 pp** and uncertain_px = 0.05 %.
+  - The 5 members give between 0.0000 and 0.0005: **they all fail the same way**, so the ensemble std cannot detect it. It is a shared domain failure (SE low of a treated state seen by models that only saw AsCast), not noise between seeds.
+  - In the same region, bse_low gives 0.145 (std 3.2 pp, error 6.3).
+  - **Label-free signals that do give it away:** (1) the discrepancy with bse_low, 14.5 pp; (2) a fraction ≈ 0 in an Overview region, whose similar training regions are 0.09-0.31. These are exactly what `compare_views` and rules 6 and 7 of the prompt measure, and the `agree_first` feature of the logistic model.
+  - In the std–error scatter plot (all subset_v1 predictions) it is the only point with error > 5 pp and std < 0.5 pp. The overall correlation holds: large errors come with std ≳ 1.5 pp, especially in SE.
+- **B) Nital grooves** (AsCast_Detail_Nital, the fold of the held-out AsCast): the starter's "fitted" threshold, tuned on Q980, versus the fold's subset_v1 U-Net.
+  - bse_high: the threshold gives f = 0.12 versus the reference 0.62 (**error of 50 pp**); the U-Net, 0.62 (**0.3 pp**).
+  - se_high: the threshold gives 0.48 (14 pp error); the U-Net, 0.66 (3.5 pp).
+  - **Correction to the exploration entry (2026-12-15).** There I wrote that "a global threshold in BSE confuses groove with carbide and fails by about 50 pp". Measured now, **the error is almost entirely missed carbide, not grooves taken for carbide**: false negatives in 53 % of the image and false positives in 2.8 %.
+  - The mechanism: the black band of the groove and the edges occupy the dark end after the 1-99 % normalization. The carbide, medium gray and continuous phase (62 %), stays above the 0.55 threshold, calibrated on Q980, where carbide is the minority, dark phase. The groove pixels (proxy: < 5th percentile in a 6 px strip next to the edge, outside the carbide) are few (0.4 %); the threshold marks all of them as carbide, and the U-Net 66 % in BSE and 9 % in SE.
+  - Reading: the confusion with grooves exists, but it is a second-order effect on the area. What breaks the threshold is the **change in fraction and continuous phase between states**, which the U-Net resolves by shape and texture.
+- Implication for the agent: the expert's rule 3 (elongated black zones in SE with Nital may be grooves) is correct as a description, but its effect on the area is small with the U-Net. The subset_v1 cross-fit data (training only) show SE worse with Nital than with Vilella (se_high: 66 % versus 77 % within 5 pp), which is consistent with the direction of the rule.
 
-### 2026-12-16 ~14:00 · README y guion del vídeo (borrador)
-- `README.md` (nuevo, en raíz): el problema, el resultado principal (evaluación estándar), la extensión de cambio de dominio con su tabla, el análisis post hoc con su etiqueta, el agente (con el hueco "pending"), el análisis de errores, cómo reproducirlo (comandos verificados contra los scripts) y las limitaciones.
-- `docs/VIDEO_SCRIPT.md`: borrador de 3:00 en 7 bloques con tiempos, texto para leer y figura de cada plano. **[AGENT]** marca los huecos que quedan para el resultado del agente. Notas: la traza que se enseñe se elige con una regla fijada antes (la primera del archivo), no la más bonita, y hay un plan B si el agente pierde.
-- **Decisión: README y guion en inglés**, porque el jurado del hackathon es internacional. La bitácora y CLAUDE.md siguen en español. Si Jesús los prefiere en español, traducirlos es inmediato.
-- Pendiente de lo que no necesita clave: nada bloqueante. Falta el resumen de 1-2 páginas, que conviene escribir cuando esté el resultado del agente; su estructura es la del README.
+### 2026-12-16 ~14:00 · README and video script (draft)
+- `README.md` (new, at root): the problem, the main result (standard evaluation), the domain-shift extension with its table, the post hoc analysis with its label, the agent (with the "pending" gap), the error analysis, how to reproduce it (commands verified against the scripts) and the limitations.
+- `docs/VIDEO_SCRIPT.md`: 3:00 draft in 7 blocks with timings, text to read and the figure for each shot. **[AGENT]** marks the gaps left for the agent's result. Notes: the trace to be shown is chosen with a rule fixed beforehand (the first one in the file), not the prettiest one, and there is a plan B if the agent loses.
+- **Decision: README and script in English**, because the hackathon jury is international. The lab notebook and CLAUDE.md remain in Spanish. If Jesús prefers them in Spanish, translating them is immediate.
+- Pending among what doesn't need the key: nothing blocking. The 1-2 page summary is still missing; it is best written once the agent's result is in; its structure is that of the README.
 
-### 2026-12-16 ~15:00 · Créditos de API: la clave se lee de un archivo fuera del repo
-- Instrucción de Jesús: la clave está en `D:\Proyectos\anthropic_key.txt`, fuera del repo. Los scripts la leen solo al ejecutarse; nunca se imprime, nunca se copia al proyecto y no se exporta en la sesión de Claude.
-- Nuevo `agent/keyfile.py`. `make_client()` lee el archivo solo al crear el cliente y le pasa la clave al SDK como `api_key=`, sin tocar `os.environ`. Rechaza un archivo de clave que esté dentro del repo. Si `ANTHROPIC_API_KEY` existiera en el entorno, tendría prioridad, aunque no la uso. Lo usan `AnthropicClient`, `estimate_cost.py --exact` y `run_campaign.py`, este último para comprobar que la clave existe. CLAUDE.md y README actualizados. No he leído ni mostrado el contenido del archivo: solo he comprobado que existe.
-- Las tareas 1 (regla post hoc) y 2 (reglas de experto en el prompt) de la nueva lista **ya estaban hechas** en las entradas de 09:30 y 10:30 (commits 505cc2e y 3996cb3). No las repito.
-- **Estimación de coste con conteo real de tokens** (`python eval/estimate_cost.py --exact`): prefijo de 3 011 tokens (2.53 caracteres/token; antes había supuesto 3.0).
-  - **dev con Sonnet ×1 (24 episodios): 0.42 / 1.19 / 3.33 USD** (bajo / típico / alto).
-  - **Cada configuración de test con Opus ×3 (144 episodios): 5.1 / 14.3 / 40.0 USD.**
-  - Las 4 configuraciones obligatorias: 20.7 / 58.5 / 163 USD.
-  - La medida real del primer dev sustituirá a esta estimación.
+### 2026-12-16 ~15:00 · API credits: the key is read from a file outside the repo
+- Instruction from Jesús: the key is in `D:\Proyectos\anthropic_key.txt`, outside the repo. The scripts read it only when they run; it is never printed, never copied into the project and not exported in the Claude session.
+- New `agent/keyfile.py`. `make_client()` reads the file only when creating the client and passes the key to the SDK as `api_key=`, without touching `os.environ`. It rejects a key file that is inside the repo. If `ANTHROPIC_API_KEY` existed in the environment, it would take priority, although I don't use it. It is used by `AnthropicClient`, `estimate_cost.py --exact` and `run_campaign.py`, the latter to check that the key exists. CLAUDE.md and README updated. I have not read or displayed the contents of the file: I have only checked that it exists.
+- Tasks 1 (post hoc rule) and 2 (expert rules in the prompt) of the new list **were already done** in the 09:30 and 10:30 entries (commits 505cc2e and 3996cb3). I am not repeating them.
+- **Cost estimate with real token counting** (`python eval/estimate_cost.py --exact`): prefix of 3 011 tokens (2.53 characters/token; I had previously assumed 3.0).
+  - **dev with Sonnet ×1 (24 episodes): 0.42 / 1.19 / 3.33 USD** (low / typical / high).
+  - **Each test configuration with Opus ×3 (144 episodes): 5.1 / 14.3 / 40.0 USD.**
+  - The 4 mandatory configurations: 20.7 / 58.5 / 163 USD.
+  - The actual measurement from the first dev run will replace this estimate.
 
-### 2026-12-16 ~16:30 · Agente en dev: 3 iteraciones del prompt (solo dev) y congelación
-- `python eval/run_agent.py --split dev --model claude-sonnet-5-5 --reps 1` (24 episodios). Nuevo `eval/dev_baselines.py`: controles sobre los mismos episodios dev, con etiquetas de entrenamiento, que están permitidas. El mock no sirve de control en dev: su calibrador incluye esos episodios, así que su +0.74 es optimista.
-- **Controles en dev**: always_low −1.01, always_high −0.24, mejor vista según el prior cross-fit +0.02, oráculo +0.88. Dev es más duro que test porque usa modelos de un solo espécimen.
+### 2026-12-16 ~16:30 · Agent on dev: 3 prompt iterations (dev only) and freeze
+- `python eval/run_agent.py --split dev --model claude-sonnet-5-5 --reps 1` (24 episodes). New `eval/dev_baselines.py`: controls on the same dev episodes, using training labels, which are allowed. The mock does not work as a control on dev: its calibrator includes those episodes, so its +0.74 is optimistic.
+- **Controls on dev**: always_low −1.01, always_high −0.24, best view according to the cross-fit prior +0.02, oracle +0.88. Dev is harder than test because it uses single-specimen models.
 
-| iteración | cambio | U@0.1 | cobertura | wrong stops | coste (C) | USD |
+| iteration | change | U@0.1 | coverage | wrong stops | cost (C) | USD |
 |---|---|---:|---:|---:|---:|---:|
-| 1 | prompt con las reglas de experto (estado de las 12:00) | +0.11 | 0.38 | 8 % | 0.37 | 0.35 |
-| 2 | "desconfiar implica comprar una vista mejor, no abstenerse", con valor de una vista ≈ λ·coste frente a +1; abstenerse sin comprar solo si hay ruido o ninguna vista es buena; campo `condition_seen_by_segmenter` | +0.30 | 0.60 | 8 % | 0.55 | ~0.43 |
-| 3 | regla 1 operativa: con condición no vista, no aceptar bse_low sola; confirmar con una segunda vista buena, preferiblemente de otro detector | **+0.43** | 0.62 | 4 % | 0.74 | ~0.42 |
+| 1 | prompt with the expert rules (state as of 12:00) | +0.11 | 0.38 | 8 % | 0.37 | 0.35 |
+| 2 | "distrusting means buying a better view, not abstaining", with the value of a view ≈ λ·cost versus +1; abstain without buying only if there is noise or no view is good; field `condition_seen_by_segmenter` | +0.30 | 0.60 | 8 % | 0.55 | ~0.43 |
+| 3 | rule 1 made operational: with an unseen condition, do not accept bse_low alone; confirm with a second good view, preferably from another detector | **+0.43** | 0.62 | 4 % | 0.74 | ~0.42 |
 
-- Diagnóstico de la iteración 1: el agente se abstenía tras bse_low **sin comprar otra vista** en 9 episodios donde alguna vista acertaba. Aplicaba "desconfía" (regla 1) como "abstente". También confundió el Helios G4 PFIB con el NanoLab de entrenamiento ("conditions match"); de ahí el campo booleano.
-- Diagnóstico de la iteración 2: hubo 2 wrong stops. El primero, el PFIB a 5 kV t0, es el mismo episodio que me engañó en el ensayo: aceptó bse_low sola diciendo "unseen conditions, moderate confidence". El segundo, AsCast Detail Vilella PFIB a 10 kV, falla por 5.1 pp con todas las vistas entre 4 y 5 pp: mala suerte, no un error de razonamiento. Sigue fallando en la iteración 3, como se esperaba.
-- **Uso de herramientas** (iteración 3, por episodio): 1.9 request_view, 1.9 segment, 0.54 look y **0 literature**. El agente **no consultó la literatura nunca** en dev. No he añadido instrucciones para forzarla, porque eso solo inflaría el número de llamadas. Lo que aporte se verá en la ablación no_literature; si sale nula, se dirá. Las reglas de experto del prompt ya recogen parte de esa literatura.
-- Tokens medidos por episodio (Sonnet, iteración 3): 3.5 turnos; 4.4k de escritura de caché, 9.8k de lectura de caché y 0.55k de salida. **0.017 USD por episodio.** Con los mismos tokens en Opus serían 0.035 USD, unos 5 USD por configuración ×3 (144 episodios). Mi estimación "típica" de 14 USD sobrestimaba la salida. **Estimación para test**: 4 configuraciones obligatorias ≈ 20-30 USD; los opcionales (full_v1 con Opus y subset_v1 con Sonnet) ≈ 8-10 USD.
-- Ruido: una sola repetición en dev, así que la diferencia entre iteraciones incluye variación de muestreo. No hice más iteraciones para no sobreajustar a 24 episodios.
-- **Congelado**: hashes y plan de test en `eval/PREREG_domain_shift.md` §7. Decisión: lanzar también los secundarios (`--optional`), porque caben de sobra en el tope de 100 USD.
+- Diagnosis of iteration 1: the agent abstained after bse_low **without buying another view** in 9 episodes where some view was correct. It applied "distrust" (rule 1) as "abstain". It also confused the Helios G4 PFIB with the training NanoLab ("conditions match"); hence the boolean field.
+- Diagnosis of iteration 2: there were 2 wrong stops. The first, the PFIB at 5 kV t0, is the same episode that fooled me in the trial run: it accepted bse_low alone saying "unseen conditions, moderate confidence". The second, AsCast Detail Vilella PFIB at 10 kV, misses by 5.1 pp with all views between 4 and 5 pp: bad luck, not a reasoning error. It still fails in iteration 3, as expected.
+- **Tool use** (iteration 3, per episode): 1.9 request_view, 1.9 segment, 0.54 look and **0 literature**. The agent **never consulted the literature** on dev. I have not added instructions to force it, because that would only inflate the number of calls. Whatever it contributes will show up in the no_literature ablation; if it comes out null, that will be stated. The expert rules in the prompt already capture part of that literature.
+- Measured tokens per episode (Sonnet, iteration 3): 3.5 turns; 4.4k cache write, 9.8k cache read and 0.55k output. **0.017 USD per episode.** With the same tokens on Opus it would be 0.035 USD, about 5 USD per configuration ×3 (144 episodes). My "typical" estimate of 14 USD overestimated the output. **Estimate for test**: 4 mandatory configurations ≈ 20-30 USD; the optional ones (full_v1 with Opus and subset_v1 with Sonnet) ≈ 8-10 USD.
+- Noise: a single repetition on dev, so the difference between iterations includes sampling variation. I did not do more iterations so as not to overfit to 24 episodes.
+- **Frozen**: hashes and test plan in `eval/PREREG_domain_shift.md` §7. Decision: also launch the secondary ones (`--optional`), because they fit comfortably within the 100 USD cap.
 
-### 2026-12-16 ~19:00 · RESULTADO DEL AGENTE EN TEST (pre-registrado, se reporta tal cual)
-- Comando: `python eval/run_campaign.py --optional --max-usd 100`. La puerta de dev pasó (0/24 errores). **Gasto total medido: 26.85 USD**: dev 0.42 + Opus 5.8 / 4.4 / 5.8 / 3.7 + full_v1 4.9 + Sonnet 1.8. Hubo 0 errores y 0 refusals, y `served_models` = siempre el modelo pedido, sin fallbacks. Los archivos congelados (`agent/`, `eval/run_agent.py`) no cambian desde el commit 57dcf7d (`git diff` vacío).
-- **llm_subset, U@0.1, macro por espécimen; media [mín, máx] sobre 3 repeticiones:**
+### 2026-12-16 ~19:00 · AGENT RESULT ON TEST (pre-registered, reported as is)
+- Command: `python eval/run_campaign.py --optional --max-usd 100`. The dev gate passed (0/24 errors). **Total measured spend: 26.85 USD**: dev 0.42 + Opus 5.8 / 4.4 / 5.8 / 3.7 + full_v1 4.9 + Sonnet 1.8. There were 0 errors and 0 refusals, and `served_models` = always the requested model, with no fallbacks. The frozen files (`agent/`, `eval/run_agent.py`) have not changed since commit 57dcf7d (empty `git diff`).
+- **llm_subset, U@0.1, macro per specimen; mean [min, max] over 3 repetitions:**
 
-| run | U@0.1 | cobertura | MAE aceptados | wrong stops | coste (C) | cambio vs full |
+| run | U@0.1 | coverage | MAE accepted | wrong stops | cost (C) | change vs full |
 |---|---:|---:|---:|---:|---:|---:|
 | **Opus full (subset_v1)** | **+0.42 [+0.33, +0.53]** | 0.76 | 2.12 | 8 % | 1.11 | |
-| Opus no_vision | +0.44 [+0.39, +0.46] | 0.58 | 2.06 | 1 % | 1.24 | acción 19 %, vistas 38 % |
-| Opus no_literature | +0.33 [+0.21, +0.42] | 0.78 | 2.25 | 11 % | 1.17 | acción 10 %, vistas 25 % |
-| Opus no_metadata | +0.26 [+0.26, +0.28] | 0.74 | 2.73 | 15 % | 0.36 | acción 19 %, vistas 89 % |
+| Opus no_vision | +0.44 [+0.39, +0.46] | 0.58 | 2.06 | 1 % | 1.24 | action 19 %, views 38 % |
+| Opus no_literature | +0.33 [+0.21, +0.42] | 0.78 | 2.25 | 11 % | 1.17 | action 10 %, views 25 % |
+| Opus no_metadata | +0.26 [+0.26, +0.28] | 0.74 | 2.73 | 15 % | 0.36 | action 19 %, views 89 % |
 | Sonnet full (subset_v1) | +0.41 [+0.38, +0.46] | 0.61 | 2.08 | 3 % | 1.01 | |
 | Opus full (full_v1) | +0.40 [+0.35, +0.45] | 0.88 | 2.23 | 14 % | 0.60 | |
 
-- Controles en llm_subset, U@0.1 (subset_v1 / full_v1):
-  - **listón pre-registrado** (máx. regla sin LLM): +0.34 / +0.28;
+- Controls on llm_subset, U@0.1 (subset_v1 / full_v1):
+  - **pre-registered bar** (max. rule without LLM): +0.34 / +0.28;
   - always_high: +0.44 / +0.51;
   - high_gate@2/3, POST HOC: +0.49 / +0.53;
-  - oráculo: +0.80 / +0.87.
-- **Lectura honesta:**
-  1. **Criterio pre-registrado: cumplido en media** con subset_v1 (+0.42 frente a +0.34) y con full_v1 (+0.40 frente a +0.28). Pero la peor repetición de subset_v1 (+0.33) queda en el listón: la ventaja no es robusta entre repeticiones.
-  2. **El agente no gana al control trivial always_high** (+0.42 frente a +0.44 con subset_v1; +0.40 frente a +0.51 con full_v1). Tampoco a la regla post hoc de dos pasos (+0.49 / +0.53). **Un LLM no aporta frente a "comprar siempre la vista buena y, como mucho, abstenerse con el calibrador".**
-  3. Dónde gana y dónde pierde, por microscopio (subset_v1, agente frente a always_high):
-     - **VEGA3**: +0.13 frente a −0.10. Se abstiene en el 61 % de los episodios y ahí sí "sabe parar".
-     - **Helios NanoLab a 5/20 kV**: +0.52 frente a +0.90. Se abstiene un 25 % sin necesidad: la regla 1 ("desconfía si la condición no es la de entrenamiento") lo vuelve demasiado prudente justo donde la imagen es buena.
-     - PFIB (0.68 frente a 0.70) y Zeiss (0.34 frente a 0.38): empate.
-     - Por episodio y repetición: mejor que always_high por más de 0.5 en 17/144 y peor en 31/144.
-     - Con full_v1 gana en el Zeiss (0.73 frente a 0.38) y pierde en el PFIB, el NanoLab y el VEGA3.
-  4. **Visión: no aporta.** Sin `look`, la utilidad es igual o mejor (+0.44 frente a +0.42), con menos wrong stops (1 % frente a 8 %) y menos cobertura. Con la imagen, el agente se convence de aceptar más a menudo y se equivoca más.
-  5. **Literatura (Valency): no aporta a las decisiones.** El agente la llamó en el **1 % de los episodios** (0.01 llamadas por episodio). La diferencia full − no_literature (+0.09) es variación entre repeticiones, no efecto del contenido: los rangos se solapan y la herramienta casi no se usó. Lo que sí entró en las decisiones son las heurísticas del experto incluidas en el prompt, algunas apoyadas en esa literatura (Goetz 2021 sobre la caída bajo cambio de dominio; Guitar 2023 sobre carburos secundarios a 980 °C). Esa vía no la mide ninguna ablación.
-  6. **Metadatos (contexto de entrenamiento + estado, ataque, SEM, kV): es lo que más aporta.** Sin ellos cae a +0.26: compra muchas menos vistas (coste 0.36 frente a 1.11) y comete el doble de wrong stops (15 %). La precisión cross-fit por vista es la señal que guía qué comprar.
-  7. Sonnet ≈ Opus (+0.41 frente a +0.42) a un tercio del coste.
-- Trazas de ejemplo elegidas por regla fija (primer episodio, primer wrong stop y primera abstención de rep0): `eval/agent_traces.py` → `results/agent/subset_v1/test/claude-opus-5-5__lam0.1__full/example_traces.md`. El primer episodio es un buen ejemplo genuino: a 5 kV, el agente descarta bse_low porque "contó los bordes de surco como carburo", compra SE (cross-fit 0.97) y acepta con un error de 3.4 pp.
-- Figuras: `figures/agent_subset_v1.png` y `figures/agent_full_v1.png`.
-- No se retoca nada tras ver test. Cualquier mejora (por ejemplo, suavizar la regla 1 cuando la vista de alta precisión cross-fit coincide) sería post hoc.
+  - oracle: +0.80 / +0.87.
+- **Honest reading:**
+  1. **Pre-registered criterion: met on average** with subset_v1 (+0.42 vs. +0.34) and with full_v1 (+0.40 vs. +0.28). But the worst repetition of subset_v1 (+0.33) sits at the bar: the advantage is not robust across repetitions.
+  2. **The agent does not beat the trivial control always_high** (+0.42 vs. +0.44 with subset_v1; +0.40 vs. +0.51 with full_v1). Nor does it beat the post hoc two-step rule (+0.49 / +0.53). **An LLM adds nothing over "always buy the good view and, at most, abstain with the calibrator".**
+  3. Where it wins and where it loses, by microscope (subset_v1, agent vs. always_high):
+     - **VEGA3**: +0.13 vs. −0.10. It abstains in 61 % of episodes, and there it does "know when to stop".
+     - **Helios NanoLab at 5/20 kV**: +0.52 vs. +0.90. It abstains 25 % of the time unnecessarily: rule 1 ("be distrustful if the condition is not the training one") makes it too cautious precisely where the image is good.
+     - PFIB (0.68 vs. 0.70) and Zeiss (0.34 vs. 0.38): tie.
+     - By episode and repetition: better than always_high by more than 0.5 in 17/144 and worse in 31/144.
+     - With full_v1 it wins on the Zeiss (0.73 vs. 0.38) and loses on the PFIB, the NanoLab and the VEGA3.
+  4. **Vision: adds nothing.** Without `look`, utility is equal or better (+0.44 vs. +0.42), with fewer wrong stops (1 % vs. 8 %) and less coverage. With the image, the agent talks itself into accepting more often and makes more mistakes.
+  5. **Literature (Valency): adds nothing to the decisions.** The agent called it in **1 % of episodes** (0.01 calls per episode). The full − no_literature difference (+0.09) is variation across repetitions, not an effect of the content: the ranges overlap and the tool was barely used. What did enter the decisions are the expert heuristics included in the prompt, some of them supported by that literature (Goetz 2021 on the drop under domain shift; Guitar 2023 on secondary carbides at 980 °C). No ablation measures that pathway.
+  6. **Metadata (training context + state, etch, SEM, kV): this is what contributes most.** Without it, it drops to +0.26: it buys far fewer views (cost 0.36 vs. 1.11) and commits twice as many wrong stops (15 %). The cross-fit precision per view is the signal that guides what to buy.
+  7. Sonnet ≈ Opus (+0.41 vs. +0.42) at a third of the cost.
+- Example traces chosen by fixed rule (first episode, first wrong stop and first abstention of rep0): `eval/agent_traces.py` → `results/agent/subset_v1/test/claude-opus-5-5__lam0.1__full/example_traces.md`. The first episode is a genuinely good example: at 5 kV, the agent discards bse_low because it "counted the groove edges as carbide", buys SE (cross-fit 0.97) and accepts with an error of 3.4 pp.
+- Figures: `figures/agent_subset_v1.png` and `figures/agent_full_v1.png`.
+- Nothing is tweaked after seeing test. Any improvement (for example, softening rule 1 when the high-cross-fit-precision view agrees) would be post hoc.
 
 ---
 
-## 2026-12-16 ~17:00 · RONDA 2 PRE-REGISTRADA Y CONGELADA (sin evaluar nada sobre ella)
-**Qué:** segunda ronda con 48 episodios shifted nuevos (`round2_subset`, semilla 2, sin solapamiento con `llm_subset`), decidida tras la ronda 1 para probar las ideas 1 (Claude diseña la regla en código) y 3 (Valency medible: brazos con y sin notas de literatura). La idea 2 (híbrido) se descarta porque nació de ver test. La ronda 1 sigue siendo el resultado declarado. Detalle completo en `eval/PREREG_domain_shift.md` §8.
-**Cambios:**
-- `eval/ds_manifest.py` añade `round2_subset`. Se comprobó que el resto del manifiesto queda idéntico.
-- `eval/run_agent.py` acepta `--split round2`.
-- Nuevos: `eval/round2/{design_policy.py, sandbox_runner.py, eval_round2.py}`.
-**Decisiones:**
-- **Diseña Claude por la API en sesiones limpias, no yo**, porque esta sesión ya vio la ronda 1. El prompt es neutral y está congelado por hash.
-- El diseñador solo ve datos cross-fit de los 2 especímenes de entrenamiento del fold. Evalúa sus borradores con validación cruzada entre ellos y nunca ve el held-out.
-- 3 diseños × 2 brazos × 3 folds = 18 sesiones de Opus 5.5 (effort medium, como el agente). Tope de 30 USD.
-- **Lo que ya se ha visto se declara:** agregados de shifted (que incluyen estos 48), segmentaciones sin etiquetas y `high_gate`. `high_gate@2/3` pasa a ser confirmatoria.
-**Validación del evaluador** (en la ronda 1, sin tocar la ronda 2): una política de código always_high da +0.44, y las referencias reproducen la ronda 1 (+0.44 / +0.49 / agente Sonnet +0.41).
-**Siguiente:** lanzar los 18 diseños y el agente Sonnet ×3, versionar los diseños, evaluar una vez y, en paralelo, escribir el resumen de 1-2 páginas.
+## 2026-12-16 ~17:00 · ROUND 2 PRE-REGISTERED AND FROZEN (nothing evaluated on it)
+**What:** second round with 48 new shifted episodes (`round2_subset`, seed 2, no overlap with `llm_subset`), decided after round 1 to test ideas 1 (Claude designs the rule in code) and 3 (measurable Valency: arms with and without literature notes). Idea 2 (hybrid) is discarded because it was born from seeing test. Round 1 remains the declared result. Full detail in `eval/PREREG_domain_shift.md` §8.
+**Changes:**
+- `eval/ds_manifest.py` adds `round2_subset`. It was checked that the rest of the manifest remains identical.
+- `eval/run_agent.py` accepts `--split round2`.
+- New: `eval/round2/{design_policy.py, sandbox_runner.py, eval_round2.py}`.
+**Decisions:**
+- **Claude designs via the API in clean sessions, not me**, because this session has already seen round 1. The prompt is neutral and frozen by hash.
+- The designer only sees cross-fit data from the fold's 2 training specimens. It evaluates its drafts with cross-validation between them and never sees the held-out.
+- 3 designs × 2 arms × 3 folds = 18 Opus 5.5 sessions (effort medium, like the agent). Cap of 30 USD.
+- **What has already been seen is declared:** shifted aggregates (which include these 48), label-free segmentations and `high_gate`. `high_gate@2/3` becomes confirmatory.
+**Evaluator validation** (on round 1, without touching round 2): an always_high code policy gives +0.44, and the references reproduce round 1 (+0.44 / +0.49 / Sonnet agent +0.41).
+**Next:** launch the 18 designs and the Sonnet agent ×3, version the designs, evaluate once and, in parallel, write the 1-2 page summary.
 
-## 2026-12-16 ~17:20 · Ronda 2: corrección técnica antes de diseñar
-La primera sesión de diseño falló en el cliente, antes de cualquier llamada (0 tokens): el SDK exige streaming si `max_tokens` = 32000. Se baja a 16000, como en el agente, y se declara en PREREG §8.7 con el nuevo hash. No cambia nada más.
+## 2026-12-16 ~17:20 · Round 2: technical fix before designing
+The first design session failed in the client, before any call (0 tokens): the SDK requires streaming if `max_tokens` = 32000. It is lowered to 16000, as in the agent, and declared in PREREG §8.7 with the new hash. Nothing else changes.
 
-## 2026-12-16 ~18:00 · Ronda 2: 18 diseños hechos y versionados (ANTES de evaluar)
-- **Diseños:** 18 sesiones de diseño (2 brazos × 3 repeticiones × 3 folds), todas servidas por `claude-opus-5-5`. Ninguna forzada (todas enviaron a tiempo). Coste: 6.62 USD (0.38 por sesión).
-  Comando: `python eval/round2/design_policy.py --arm {lit,nolit} --rep {0,1,2}`.
-- **Validación cruzada interna** (U@0.1, solo entre los dos especímenes de entrenamiento; no es test):
-  - fold AsCast: 0.78-0.82;
-  - los dos folds Q980: 0.23-0.35.
-  - always_high en esa misma validación, en el fold AsCast: 0.35.
-- **Literatura en el brazo lit:** los 9 diseños declaran al menos una nota usada; `segmenter_domain_shift` en 9/9 y `bse_contrast_voltage` en 7/9.
-- **Ejemplo** (lit rep0, AsCast): empieza por se_low, sube a se_high si la std del ensemble es alta y se abstiene si sigue siendo alta; los umbrales son fijos, no ajustados por celda.
-- **Agente congelado** con Sonnet ×3 en round2_subset: 144/144 episodios y 0 errores. Su log aún no se ha mirado.
-- Hashes de los `policy.py` en `results/round2/designs/policy_hashes.sha256`.
-- **Siguiente:** `python eval/round2/eval_round2.py`, una sola vez.
+## 2026-12-16 ~18:00 · Round 2: 18 designs done and versioned (BEFORE evaluating)
+- **Designs:** 18 design sessions (2 arms × 3 repetitions × 3 folds), all served by `claude-opus-5-5`. None forced (all submitted on time). Cost: 6.62 USD (0.38 per session).
+  Command: `python eval/round2/design_policy.py --arm {lit,nolit} --rep {0,1,2}`.
+- **Internal cross-validation** (U@0.1, only between the two training specimens; this is not test):
+  - AsCast fold: 0.78-0.82;
+  - the two Q980 folds: 0.23-0.35.
+  - always_high in that same validation, on the AsCast fold: 0.35.
+- **Literature in the lit arm:** all 9 designs declare at least one note used; `segmenter_domain_shift` in 9/9 and `bse_contrast_voltage` in 7/9.
+- **Example** (lit rep0, AsCast): starts with se_low, moves up to se_high if the ensemble std is high and abstains if it is still high; the thresholds are fixed, not tuned per cell.
+- **Frozen agent** with Sonnet ×3 on round2_subset: 144/144 episodes and 0 errors. Its log has not been looked at yet.
+- Hashes of the `policy.py` files in `results/round2/designs/policy_hashes.sha256`.
+- **Next:** `python eval/round2/eval_round2.py`, only once.
 
-## 2026-12-16 ~18:15 · RESULTADO DE LA RONDA 2 (evaluada una sola vez, tal cual)
-Comando: `python eval/round2/eval_round2.py` → `results/round2/summary__round2_subset.{json,md}`. Resultados en round2_subset (48 episodios nuevos), subset_v1, U@0.1, macro por espécimen:
+## 2026-12-16 ~18:15 · ROUND 2 RESULT (evaluated only once, as is)
+Command: `python eval/round2/eval_round2.py` → `results/round2/summary__round2_subset.{json,md}`. Results on round2_subset (48 new episodes), subset_v1, U@0.1, macro per specimen:
 
-| política | U@0.1 | cobertura | wrong stops |
+| policy | U@0.1 | coverage | wrong stops |
 |---|---:|---:|---:|
-| Claude diseña la regla, con literatura (3 diseños) | +0.24 [+0.13, +0.44] | 0.65 | 10 % |
-| Claude diseña la regla, sin literatura (3 diseños) | +0.24 [+0.19, +0.30] | 0.61 | 9 % |
+| Claude designs the rule, with literature (3 designs) | +0.24 [+0.13, +0.44] | 0.65 | 10 % |
+| Claude designs the rule, without literature (3 designs) | +0.24 [+0.19, +0.30] | 0.61 | 9 % |
 | always_high | **+0.32** | 1.00 | 19 % |
 | rule_policy@0.1 / calibrated_rule@0.1 | +0.22 / −0.06 | | |
-| high_gate@2/3 (diseñada tras la ronda 1, fijada antes de esta) | **+0.40** | 0.65 | 4 % |
-| agente congelado de la ronda 1 (Sonnet ×3) | +0.14 [+0.05, +0.23] | 0.64 | 13 % |
-| random_up@0.5 / random_matched@0.1 (semillas 0-19) | +0.06 [−0.12, +0.29] / +0.04 [−0.10, +0.19] | | |
+| high_gate@2/3 (designed after round 1, fixed before this one) | **+0.40** | 0.65 | 4 % |
+| frozen agent from round 1 (Sonnet ×3) | +0.14 [+0.05, +0.23] | 0.64 | 13 % |
+| random_up@0.5 / random_matched@0.1 (seeds 0-19) | +0.06 [−0.12, +0.29] / +0.04 [−0.10, +0.19] | | |
 | oracle_view | +0.73 | | |
 
-**Veredictos pre-registrados (§8.4):**
-- **H1 NO se cumple.** Las políticas diseñadas por Claude (+0.24) superan a las reglas pre-registradas (+0.22, por poco) pero no a always_high (+0.32). El peor diseño saca +0.13. Lo mismo ocurre en el brazo sin literatura.
-- **H2: sin evidencia de aporte de Valency.** La diferencia lit − nolit es 0.00. Los diseños lit sí declaran notas usadas en reglas, pero eso no cambia el resultado.
-- **H3 se cumple.** high_gate@2/3 (+0.40) > always_high (+0.32). La regla post hoc de la ronda 1 se confirma en datos nuevos. Es el único resultado positivo de la ronda 2.
-- **El agente de la ronda 1 no replica.** Con Sonnet saca +0.14, por debajo de la regla pre-registrada (+0.22) y de always_high. En la ronda 1 sacó +0.41.
+**Pre-registered verdicts (§8.4):**
+- **H1 is NOT met.** The policies designed by Claude (+0.24) beat the pre-registered rules (+0.22, narrowly) but not always_high (+0.32). The worst design scores +0.13. The same happens in the arm without literature.
+- **H2: no evidence of a contribution from Valency.** The lit − nolit difference is 0.00. The lit designs do declare notes used in rules, but that does not change the result.
+- **H3 is met.** high_gate@2/3 (+0.40) > always_high (+0.32). The post hoc rule from round 1 is confirmed on new data. It is the only positive result of round 2.
+- **The round 1 agent does not replicate.** With Sonnet it scores +0.14, below the pre-registered rule (+0.22) and always_high. In round 1 it scored +0.41.
 
-**Por qué fallan los diseños (exploratorio, descrito después de ver el resultado):**
-- Por espécimen, los diseños ganan a always_high en los folds Q980: lit +0.40/+0.49 y nolit +0.51/+0.35, frente a +0.33/+0.32.
-- Pierden mucho en el fold AsCast: −0.18/−0.14 frente a +0.32. Ese fold es justo el que mejor parecía en la validación cruzada interna (0.78-0.82).
-- Diseñados con los dos especímenes tratados térmicamente, aprendieron que las vistas SE son las más fiables (cierto en ellos) y van a se_low/se_high. En el espécimen bruto de colada eso falla: Helios −0.04 frente a +0.90 de always_high.
-- La validación cruzada entre dos especímenes parecidos dio una confianza falsa. Es el mismo fenómeno de la ronda 1 (la confianza calibrada entre especímenes no transfiere), ahora en una política escrita por el LLM.
+**Why the designs fail (exploratory, described after seeing the result):**
+- Per specimen, the designs beat always_high on the Q980 folds: lit +0.40/+0.49 and nolit +0.51/+0.35, versus +0.33/+0.32.
+- They lose heavily on the AsCast fold: −0.18/−0.14 versus +0.32. That fold is precisely the one that looked best in the internal cross-validation (0.78-0.82).
+- Designed with the two heat-treated specimens, they learned that the SE views are the most reliable (true for those) and go to se_low/se_high. On the as-cast specimen that fails: Helios −0.04 versus +0.90 for always_high.
+- Cross-validation between two similar specimens gave false confidence. It is the same phenomenon as in round 1 (confidence calibrated across specimens does not transfer), now in a policy written by the LLM.
 
-**Coste de la ronda 2:** 6.62 USD de diseño más 1.83 USD del agente Sonnet = **8.45 USD**. Está por debajo del tope de 30 USD.
-**Aviso de las 15:00 del jueves:** no aplica; la ronda 2 está evaluada el miércoles a las ~18:15.
+**Round 2 cost:** 6.62 USD for design plus 1.83 USD for the Sonnet agent = **8.45 USD**. It is below the 30 USD cap.
+**Thursday 15:00 notice:** does not apply; round 2 was evaluated on Wednesday at ~18:15.
 
-## 2026-12-16 ~18:30 · Documentos actualizados con la ronda 2
-README (nueva sección "Round 2"), `docs/SUMMARY.md` (sección 4 y conclusiones) y `docs/VIDEO_SCRIPT.md` (bloque 1:25-1:50, ~2 min en total) reflejan el resultado tal cual: las reglas diseñadas por Claude no ganan a always_high, Valency no aporta, el agente de la ronda 1 no replica y high_gate@2/3 se confirma. **Falta:** revisar la longitud del resumen (objetivo de 1-2 páginas) y grabar el vídeo.
+## 2026-12-16 ~18:30 · Documents updated with round 2
+README (new section "Round 2"), `docs/SUMMARY.md` (section 4 and conclusions) and `docs/VIDEO_SCRIPT.md` (block 1:25-1:50, ~2 min in total) reflect the result as is: the rules designed by Claude do not beat always_high, Valency does not contribute, the round 1 agent does not replicate and high_gate@2/3 is confirmed. **Pending:** review the length of the summary (target of 1-2 pages) and record the video.
 
-## 2026-12-16 ~18:50 · Resumen recortado y guion reordenado
-- **`docs/SUMMARY.md`:** pasa de 1350 a ~1060 palabras, unas 2 páginas a 11 pt (estimado; no hay pandoc para comprobarlo en PDF).
-  - Titular: "high_gate@2/3 is confirmed on new data; learned policies do not transfer across specimens".
-  - Ronda 1 y ronda 2 en una sola tabla. high_gate aparece como post hoc en la ronda 1 y como fijada de antemano en la ronda 2.
-  - El análisis por fold queda marcado como exploratorio.
-- **`docs/VIDEO_SCRIPT.md` v3:** empieza por el titular, no por el agente. Orden: titular → tarea → por qué es difícil → ronda 1 → ronda 2 → cierre. 243 palabras de narración (~1:45 a 140 palabras/min, con margen para pausas). Las notas de producción piden rotular high_gate y el análisis por fold en pantalla.
+## 2026-12-16 ~18:50 · Summary trimmed and script reordered
+- **`docs/SUMMARY.md`:** goes from 1350 to ~1060 words, about 2 pages at 11 pt (estimated; there is no pandoc to check it in PDF).
+  - Headline: "high_gate@2/3 is confirmed on new data; learned policies do not transfer across specimens".
+  - Round 1 and round 2 in a single table. high_gate appears as post hoc in round 1 and as fixed in advance in round 2.
+  - The per-fold analysis is marked as exploratory.
+- **`docs/VIDEO_SCRIPT.md` v3:** starts with the headline, not with the agent. Order: headline → task → why it is hard → round 1 → round 2 → closing. 243 words of narration (~1:45 at 140 words/min, with margin for pauses). The production notes ask for high_gate and the per-fold analysis to be labeled on screen.
+
+## 2026-12-16 ~20:00 · Translation to English, license, .gitignore, secret check, publication
+- **Translated to English** (with the Anthropic API: Sonnet 5.5 for code, Opus 5.5 for documents):
+  - this lab notebook and the pre-registration, with the Spanish originals kept verbatim in `docs/original_es/`;
+  - comments, docstrings, printed messages and figure labels in 37 code files, plus the Markdown result summaries.
+  - README, `docs/SUMMARY.md` and `docs/VIDEO_SCRIPT.md` were already in English. CLAUDE.md stays in Spanish: it holds the working instructions for the assistant, not project documentation.
+- **Checks:**
+  - Documents: same number of headings, numbers (1836/1836 in the lab notebook, 467/467 in the pre-registration) and code spans as the originals.
+  - Code: for every Python file, the syntax tree with strings masked is identical. In the files whose strings reach a model (agent, environment, context, round-2 designer and sandbox), only comments and docstrings changed; this is checked automatically.
+  - Behaviour: re-running the round-2 evaluation with the translated code gives identical numbers.
+  - Declared in PREREG §9; the frozen versions remain those of the commits named in §7-§8.
+- **Figures:** all 11 regenerated with English labels. One long title was wrapped onto two lines.
+- **`.gitignore`** rewritten in English. It now also excludes key and secret files (`.env*`, `*.key`, `*.pem`, `*key*.txt`, `*secret*`, `*credentials*`, `anthropic_key*`) and more weight and data formats. No tracked file matches the new rules.
+- **MIT license** added (`LICENSE`). The README notes that the starter keeps its own license and that the data (Zenodo, CC BY) are not redistributed.
+- **Secret check:** the full history (`git log --all -p`) and the current tree were searched for Anthropic, GitHub, AWS, Slack and Google key patterns and for files named like keys or credentials. Nothing was found; the only match is the loader `agent/keyfile.py`, which contains no key. The user's email address does not appear either.
+- Translation cost: below 3 USD.

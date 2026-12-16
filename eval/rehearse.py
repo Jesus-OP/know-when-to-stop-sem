@@ -1,11 +1,11 @@
-"""Ensayo del prompt SIN API: un humano/Claude hace de agente en episodios DEV (especímenes de entrenamiento).
+"""Prompt rehearsal WITHOUT the API: a human/Claude acts as the agent in DEV episodes (training specimens).
 
-Reejecuta desde cero la secuencia de llamadas dada (determinista; la segmentación está cacheada) y
-muestra exactamente lo que el agente vería: el prompt del episodio y el resultado de cada herramienta.
-`look` guarda el PNG que recibiría el modelo en --img-dir. La referencia solo se muestra con --reveal.
-NO es un resultado: sirve para depurar el prompt.
+Re-runs from scratch the given sequence of calls (deterministic; the segmentation is cached) and
+shows exactly what the agent would see: the episode prompt and the result of each tool.
+`look` saves the PNG that the model would receive in --img-dir. The reference is only shown with --reveal.
+It is NOT a result: it is for debugging the prompt.
 
-Uso: python eval/rehearse.py --i 0 --calls '[["request_view",{"view":"bse_low"}],["segment",{"view":"bse_low"}]]'
+Usage: python eval/rehearse.py --i 0 --calls '[["request_view",{"view":"bse_low"}],["segment",{"view":"bse_low"}]]'
 """
 from __future__ import annotations
 

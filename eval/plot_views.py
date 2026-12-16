@@ -1,7 +1,7 @@
-"""Figura comparativa de las 4 vistas + máscara, y tabla descriptiva de contraste.
+"""Comparative figure of the 4 views + mask, and descriptive contrast table.
 
-Análisis exploratorio (Día 1 del plan del starter). Usa las máscaras para DESCRIBIR
-el contraste; nada de esto se usa para ajustar umbrales, polaridad ni gates.
+Exploratory analysis (Day 1 of the starter plan). Uses the masks to DESCRIBE
+the contrast; none of this is used to tune thresholds, polarity or gates.
 """
 
 import json
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VIEWS = ["bse_low", "bse_high", "se_low", "se_high"]
 ds = Dataset(ROOT / "starter/data/processed")
 
-# 1) Contraste por vista y ROI: medias normalizadas dentro/fuera de carburo.
+# 1) Contrast per view and ROI: normalized means inside/outside carbide.
 rows = []
 for r in ds.regions:
     m = ds.label(r["roi"])
@@ -41,10 +41,10 @@ print(df.pivot_table(index="roi", columns="view", values="d_prime").round(2)[VIE
 print(df.groupby(["view", "etch"]).d_prime.agg(["mean", "min", "max"]).round(2))
 print(df.groupby("roi").frac.first().round(3))
 
-# 2) Figura: 4 ROIs × (4 vistas + máscara), panel completo + zoom central.
+# 2) Figure: 4 ROIs × (4 views + mask), full panel + central zoom.
 ROIS = ["AsCast_Detail_Nital", "AsCast_Overview_Vilella",
         "Q980_0h_WC_Overview_Vilella", "Q980_9h_AC_Detail_Vilella"]
-Z = 256  # lado del zoom central (px)
+Z = 256  # side of the central zoom (px)
 for zoom in (False, True):
     fig, axes = plt.subplots(len(ROIS), 5, figsize=(13, 2.75 * len(ROIS)))
     for i, roi in enumerate(ROIS):
@@ -57,12 +57,12 @@ for zoom in (False, True):
             dp = df[(df.roi == roi) & (df.view == v)].d_prime.item()
             ax.set_title(f"{v}  d'={dp:+.2f}", fontsize=9)
         axes[i, 4].imshow(m[sl], cmap="magma", vmin=0, vmax=1, interpolation="nearest")
-        axes[i, 4].set_title(f"máscara  f={m.mean():.3f}", fontsize=9)
+        axes[i, 4].set_title(f"mask  f={m.mean():.3f}", fontsize=9)
         axes[i, 0].set_ylabel(roi.replace("_", " "), fontsize=9)
         for ax in axes[i]:
             ax.set_xticks([]); ax.set_yticks([])
-    fig.suptitle(("Zoom central 256 px" if zoom else "Recorte 1024 px")
-                 + " · d' = (carburo − matriz)/σ en intensidad normalizada (descriptivo)",
+    fig.suptitle(("Central zoom 256 px" if zoom else "Crop 1024 px")
+                 + " · d' = (carbide − matrix)/σ in normalized intensity (descriptive)",
                  fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
     p = ROOT / f"figures/views_{'zoom' if zoom else 'full'}.png"

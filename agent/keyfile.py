@@ -1,8 +1,8 @@
-"""Clave de API: se lee SOLO al crear el cliente, desde un archivo FUERA del repo. Nunca se imprime,
-nunca se copia al proyecto y nunca se exporta al entorno.
+"""API key: read ONLY when creating the client, from a file OUTSIDE the repo. It is never printed,
+never copied into the project and never exported to the environment.
 
-Orden: ANTHROPIC_API_KEY (si existe en el entorno) → archivo en ANTHROPIC_KEY_FILE →
-D:/Proyectos/anthropic_key.txt (por defecto, carpeta padre del repo).
+Order: ANTHROPIC_API_KEY (if present in the environment) → file at ANTHROPIC_KEY_FILE →
+D:/Proyectos/anthropic_key.txt (default, parent folder of the repo).
 """
 from __future__ import annotations
 
@@ -27,10 +27,10 @@ def make_client(**kw):
     if not key:
         f = key_file().resolve()
         if ROOT in f.parents:
-            raise RuntimeError("El archivo de clave no puede estar dentro del repositorio.")
+            raise RuntimeError("The key file must not be inside the repository.")
         if not f.is_file():
-            raise RuntimeError(f"No hay clave: ni ANTHROPIC_API_KEY ni el archivo {f}.")
+            raise RuntimeError(f"No key found: neither ANTHROPIC_API_KEY nor the file {f}.")
         key = f.read_text(encoding="utf-8-sig").strip()
     if not key:
-        raise RuntimeError("El archivo de clave está vacío.")
+        raise RuntimeError("The key file is empty.")
     return anthropic.Anthropic(api_key=key, **kw)

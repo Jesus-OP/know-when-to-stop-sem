@@ -17,7 +17,7 @@
  },
  "confident_signals": {
   "delta_vs_bse_low_pp": 14.494800567626953,
-  "note": "la discrepancia con bse_low y una fracci\u00f3n ~0 en una regi\u00f3n Overview son se\u00f1ales label-free"
+  "note": "the discrepancy with bse_low and a ~0 fraction in an Overview region are label-free signals"
  },
  "nital_grooves": {
   "bse_high": {

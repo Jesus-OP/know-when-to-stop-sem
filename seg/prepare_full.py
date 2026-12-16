@@ -1,11 +1,11 @@
-"""Extrae los 774 pares del zip HCCI completo a .npy (frame completo, sin recorte).
+"""Extracts the 774 pairs from the full HCCI zip to .npy (full frame, no cropping).
 
-Comprueba: imagen en escala de grises, máscara con la paleta conocida, mismo frame que la
-máscara, y máscara de carburo idéntica en todas las adquisiciones de una región.
-NO entrena nada. La exclusión del espécimen held-out se hace al cargar (por `Sample`).
+Checks: grayscale image, mask with the known palette, same frame as the
+mask, and identical carbide mask across all acquisitions of a region.
+Does NOT train anything. The held-out specimen is excluded at load time (by `Sample`).
 
-Uso: python -I seg/prepare_full.py data/hcci_full/HCCI_Dataset.zip data/full
-Salida: <out>/images/<file_id>.npy (uint8), <out>/labels/<region>.npy (bool), <out>/index.csv
+Usage: python -I seg/prepare_full.py data/hcci_full/HCCI_Dataset.zip data/full
+Output: <out>/images/<file_id>.npy (uint8), <out>/labels/<region>.npy (bool), <out>/index.csv
 """
 
 import io
@@ -37,20 +37,20 @@ for i, row in enumerate(inv.itertuples(), 1):
     if a.ndim == 3:
         a = a[..., :3]
         if not (np.array_equal(a[..., 0], a[..., 1]) and np.array_equal(a[..., 1], a[..., 2])):
-            raise ValueError(f"{fid}: imagen RGB no gris")
+            raise ValueError(f"{fid}: RGB image is not gray")
         a = a[..., 0]
     if a.dtype != np.uint8:
         raise ValueError(f"{fid}: dtype {a.dtype}")
     rgb = np.asarray(Image.open(io.BytesIO(z.read(f"Masks/{fid}_Mask.png"))).convert("RGB"))
     if rgb.shape[:2] != a.shape:
-        raise ValueError(f"{fid}: frame imagen {a.shape} != máscara {rgb.shape[:2]}")
+        raise ValueError(f"{fid}: image frame {a.shape} != mask {rgb.shape[:2]}")
     packed = (rgb[..., 0].astype(np.uint32) << 16) | (rgb[..., 1].astype(np.uint32) << 8) | rgb[..., 2]
     if not set(np.unique(packed)) <= allowed:
-        raise ValueError(f"{fid}: colores de máscara desconocidos")
+        raise ValueError(f"{fid}: unknown mask colors")
     carb = np.all(rgb == (255, 0, 255), axis=-1)
     if row.region in labels:
         if not np.array_equal(labels[row.region], carb):
-            raise ValueError(f"{fid}: máscara distinta dentro de {row.region}")
+            raise ValueError(f"{fid}: different mask within {row.region}")
     else:
         labels[row.region] = carb
         np.save(out / "labels" / f"{row.region}.npy", carb)
@@ -61,4 +61,4 @@ inv["png_mode"] = modes
 cols = ["File Name", "region", "Sample", "Kind", "Etching", "SEM", "Detector", "Voltage",
         "Dwell Time", "Dwell Time cat", "height", "width", "in_starter_subset", "png_mode"]
 inv[cols].rename(columns={"File Name": "file_id"}).to_csv(out / "index.csv", index=False)
-print(f"OK: {len(inv)} imágenes, {len(labels)} regiones, modos PNG {sorted(set(modes))}")
+print(f"OK: {len(inv)} images, {len(labels)} regions, PNG modes {sorted(set(modes))}")

@@ -1,4 +1,4 @@
-"""Figura del análisis POST HOC high_gate@t (diseñada después de ver test)."""
+"""Figure for the POST HOC high_gate@t analysis (designed after seeing test)."""
 import json
 from pathlib import Path
 
@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
-SETS = [("starter_tiles", "teselas in-domain"), ("shifted", "shifted (496)"), ("llm_subset", "llm_subset (48)")]
+SETS = [("starter_tiles", "in-domain tiles"), ("shifted", "shifted (496)"), ("llm_subset", "llm_subset (48)")]
 fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
 for ax, cfg in zip(axes, ("subset_v1", "full_v1")):
     S = json.loads((ROOT / f"results/domain_shift/{cfg}/posthoc/summary.json").read_text())
@@ -20,13 +20,13 @@ for ax, cfg in zip(axes, ("subset_v1", "full_v1")):
         best_pre = max(pre["calibrated_rule@0.1"]["utility@0.1"], pre["rule_policy@0.1"]["utility@0.1"])
         ax.axhline(best_pre, color=col, lw=0.9, ls=":")
     ax.set_title(f"{cfg}", loc="left", fontsize=10)
-    ax.set_xlabel("umbral t sobre P(ok | bse_high)  (t=0 ≡ always_high)")
+    ax.set_xlabel("threshold t on P(ok | bse_high)  (t=0 ≡ always_high)")
     ax.grid(color="#eeeeee"); ax.set_axisbelow(True)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-axes[0].set_ylabel("utilidad media @λ=0.1 (macro por espécimen)")
-axes[0].legend(frameon=False, fontsize=8, title="línea punteada = mejor regla pre-registrada", title_fontsize=7.5)
-fig.suptitle("POST HOC — regla high_gate DISEÑADA DESPUÉS DE VER TEST (no es resultado pre-registrado)",
+axes[0].set_ylabel("mean utility @λ=0.1 (macro per specimen)")
+axes[0].legend(frameon=False, fontsize=8, title="dotted line = best pre-registered rule", title_fontsize=7.5)
+fig.suptitle("POST HOC — high_gate rule DESIGNED AFTER SEEING TEST (not a pre-registered result)",
              x=0.01, ha="left", fontsize=11, color="#b00020")
 fig.tight_layout()
 out = ROOT / "figures/posthoc_high_gate.png"

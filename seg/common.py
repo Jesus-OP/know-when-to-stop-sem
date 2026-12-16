@@ -1,4 +1,4 @@
-"""Piezas comunes del segmentador: config, modelo, normalización, inferencia con ensemble+TTA."""
+"""Common segmenter components: config, model, normalization, inference with ensemble+TTA."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def load_config(name="subset_v1"):
 
 
 def normalize(image):
-    """Igual que el starter: percentiles 1/99 de la propia imagen (solo imagen, sin etiquetas)."""
+    """Same as the starter: 1st/99th percentiles of the image itself (image only, no labels)."""
     a = np.asarray(image, dtype=np.float32)
     lo, hi = np.percentile(a, [1, 99])
     return np.clip((a - lo) / max(hi - lo, 1e-6), 0, 1).astype(np.float32)
@@ -37,7 +37,7 @@ def build_model(cfg, pretrained=True):
 
 
 def train_set_tag(specimens):
-    """Nombre canónico del conjunto de entrenamiento, p. ej. 'AsCast+Q980_0h_WC'."""
+    """Canonical name of the training set, e.g. 'AsCast+Q980_0h_WC'."""
     return "+".join(sorted(specimens))
 
 
@@ -48,20 +48,20 @@ def member_paths(cfg_name, specimens, seeds):
 
 @dataclass
 class SegResult:
-    fraction: float           # fracción de la máscara media del ensemble (prob>0.5)
-    fraction_std: float       # desviación de la fracción entre miembros (cada uno con TTA)
-    fraction_soft: float      # media de la probabilidad
-    uncertain_px: float       # fracción de píxeles con prob media en [0.2, 0.8]
+    fraction: float           # fraction of the ensemble mean mask (prob>0.5)
+    fraction_std: float       # standard deviation of the fraction across members (each with TTA)
+    fraction_soft: float      # mean of the probability
+    uncertain_px: float       # fraction of pixels with mean prob in [0.2, 0.8]
     member_fractions: list
-    prob: np.ndarray          # mapa de prob. medio (float16)
-    member_std_map: np.ndarray  # desviación por píxel entre miembros (float16)
+    prob: np.ndarray          # mean prob. map (float16)
+    member_std_map: np.ndarray  # per-pixel standard deviation across members (float16)
 
     def summary(self):
         return {k: v for k, v in self.__dict__.items() if k not in ("prob", "member_std_map")}
 
 
 class Ensemble:
-    """Ensemble de U-Nets de un conjunto de especímenes de entrenamiento."""
+    """Ensemble of U-Nets for a set of training specimens."""
 
     def __init__(self, cfg_name, specimens, device="cuda"):
         self.cfg = load_config(cfg_name)
@@ -75,11 +75,11 @@ class Ensemble:
             m.load_state_dict(ck["state_dict"])
             self.models.append(m.to(device).eval())
 
-    batched = False  # True: las 8 transformaciones TTA en un lote (solo entradas cuadradas)
+    batched = False  # True: the 8 TTA transforms in one batch (square inputs only)
 
     @torch.no_grad()
     def _member_prob(self, model, x):
-        """TTA diédrica (8 transformaciones), devuelve prob media."""
+        """Dihedral TTA (8 transforms), returns mean prob."""
         if self.batched and x.shape[2] == x.shape[3]:
             ts = [torch.flip(torch.rot90(x, k, (2, 3)), (3,)) if f else torch.rot90(x, k, (2, 3))
                   for k in range(4) for f in (False, True)]

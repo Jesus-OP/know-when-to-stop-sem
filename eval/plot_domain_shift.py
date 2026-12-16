@@ -1,6 +1,6 @@
-"""Figura error-coste-cobertura del escenario de cambio de dominio.
+"""Error-cost-coverage figure for the domain-shift scenario.
 
-Uso: python eval/plot_domain_shift.py --config subset_v1  →  figures/domain_shift_<cfg>.png
+Usage: python eval/plot_domain_shift.py --config subset_v1  →  figures/domain_shift_<cfg>.png
 """
 import argparse
 import json
@@ -18,12 +18,12 @@ a = ap.parse_args()
 S = json.loads((ROOT / f"results/domain_shift/{a.config}/summary.json").read_text())
 CU = S["cost_unit"]
 LAMS = S["objective"]["lambdas"]
-SETS = [("starter_tiles", "Teselas in-domain (4 vistas del starter)"), ("shifted", "Cambio de instrumento (496 ep.)"),
-        ("llm_subset", "llm_subset (48 ep. shifted)")]
+SETS = [("starter_tiles", "In-domain tiles (4 starter views)"), ("shifted", "Instrument shift (496 ep.)"),
+        ("llm_subset", "llm_subset (48 shifted ep.)")]
 CURVES = [("calibrated_rule", "#257de0", "calibrated_rule (λ)"), ("rule_policy", "#f47230", "rule_policy (λ)"),
-          ("random_matched", "#9c9c9c", "aleatorio de igual coste (λ)")]
+          ("random_matched", "#9c9c9c", "cost-matched random (λ)")]
 POINTS = [("always_low", "#191919", "o", "always low"), ("always_high", "#191919", "s", "always high"),
-          ("random_up@0.5", "#9c9c9c", "^", "random 50 % high"), ("oracle_view", "#008a17", "*", "oráculo (no factible)")]
+          ("random_up@0.5", "#9c9c9c", "^", "random 50 % high"), ("oracle_view", "#008a17", "*", "oracle (infeasible)")]
 
 
 def g(r, k):
@@ -47,17 +47,17 @@ for j, (key, title) in enumerate(SETS):
                    edgecolor="white")
         bx.scatter(g(r, "coverage"), g(r, "mae_pp"), marker=mk, s=60, color=col, zorder=3, edgecolor="white")
     ax.set_title(title, loc="left", fontsize=10)
-    ax.set_xlabel("coste medio por episodio (vistas de 10 µs)")
-    bx.set_xlabel("cobertura aceptada")
+    ax.set_xlabel("mean cost per episode (10 µs views)")
+    bx.set_xlabel("accepted coverage")
     bx.axhline(5, color="#666666", lw=0.8, ls="--")
     for x in (ax, bx):
         x.grid(color="#eeeeee"); x.set_axisbelow(True)
         for s in ("top", "right"):
             x.spines[s].set_visible(False)
-axes[0, 0].set_ylabel("utilidad media (λ=0)")
-axes[1, 0].set_ylabel("MAE de los aceptados (pp)")
+axes[0, 0].set_ylabel("mean utility (λ=0)")
+axes[1, 0].set_ylabel("MAE of accepted (pp)")
 axes[0, 0].legend(frameon=False, fontsize=7.5, loc="lower right")
-fig.suptitle(f"Cambio de dominio · segmentador {a.config} · macro por espécimen (3 folds), tolerancia 5 pp",
+fig.suptitle(f"Domain shift · segmenter {a.config} · macro per specimen (3 folds), tolerance 5 pp",
              x=0.01, ha="left", fontsize=12)
 fig.tight_layout()
 out = ROOT / f"figures/domain_shift_{a.config}.png"

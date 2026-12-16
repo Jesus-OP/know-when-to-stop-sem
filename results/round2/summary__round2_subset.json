@@ -215,7 +215,7 @@
    },
    "n_runs": 20
   },
-  "high_gate@2/3 (dise\u00f1ada tras la ronda 1; fijada antes de la ronda 2)": {
+  "high_gate@2/3 (designed after round 1; fixed before round 2)": {
    "utility@0.1": 0.40457197265625,
    "coverage": 0.6458333333333334,
    "wrong_stop_rate": 0.041666666666666664,

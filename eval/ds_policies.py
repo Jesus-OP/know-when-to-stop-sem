@@ -1,16 +1,16 @@
-"""Políticas del escenario de cambio de dominio (teselas 512). Pre-registrado en eval/PREREG_domain_shift.md.
+"""Domain-shift scenario policies (512 tiles). Pre-registered in eval/PREREG_domain_shift.md.
 
-Reglas sin LLM, recalibradas por fold SOLO con predicciones cross-fit (modelo de 1 espécimen de
-entrenamiento → episodios del otro espécimen de entrenamiento, todas las condiciones de instrumento):
-  calibrated_rule@λ  logística P(|err|≤5 pp | señales de la vista) → aceptar si P*≥2/3 (punto de
-                     equilibrio de la utilidad +1/−2); pedir vista v si max(V0, 3·p_v−2) − λ·c_v/C > V0,
-                     con p_v = tasa cross-fit de acierto de v en esa (SEM, kV) (Laplace; si n<8, de v global).
-  rule_policy@λ      familia de eval/rule_policy.py generalizada (orden aprendido en cross-fit).
-Controles: always_low, always_high, random_up@0.5 (semillas 0-19), random_matched@λ (mismo coste extra
-que calibrated_rule@λ en el estrato y fold, semillas 0-19), training_mean, oracle_view (cota, no factible).
+Rules without an LLM, recalibrated per fold ONLY with cross-fit predictions (model trained on 1 training specimen →
+episodes of the other training specimen, all instrument conditions):
+  calibrated_rule@λ  logistic P(|err|≤5 pp | view signals) → accept if P*≥2/3 (break-even
+                     point of the +1/−2 utility); request view v if max(V0, 3·p_v−2) − λ·c_v/C > V0,
+                     with p_v = cross-fit success rate of v in that (SEM, kV) (Laplace; if n<8, from global v).
+  rule_policy@λ      eval/rule_policy.py family, generalized (order learned in cross-fit).
+Controls: always_low, always_high, random_up@0.5 (seeds 0-19), random_matched@λ (same extra cost
+as calibrated_rule@λ in the stratum and fold, seeds 0-19), training_mean, oracle_view (bound, not feasible).
 
-Uso: python eval/ds_policies.py --config subset_v1
-Salida: results/domain_shift/<cfg>/{episode_results.csv, summary.json, calibration.json, traces.jsonl}
+Usage: python eval/ds_policies.py --config subset_v1
+Output: results/domain_shift/<cfg>/{episode_results.csv, summary.json, calibration.json, traces.jsonl}
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ GRID = {
 }
 
 
-# ---------------------------------------------------------------- señales
+# ---------------------------------------------------------------- signals
 def features(view, seg, ep, f_first):
     det, cat = view.split("_")
     return [np.log10(100 * seg["fraction_std"] + 0.01), seg["uncertain_px"], seg["fraction"],
@@ -62,14 +62,14 @@ def features(view, seg, ep, f_first):
 
 
 def crossfit_data(cfg, held_out, by_roi):
-    """Filas cross-fit válidas para el fold: ni el modelo ni el episodio son del held-out."""
+    """Valid cross-fit rows for the fold: neither the model nor the episode belong to the held-out."""
     cf = pd.read_csv(DS / cfg / "seg_crossfit.csv")
     cf = cf[(cf.specimen != held_out) & (cf.model_train_set != held_out)]
     assert held_out not in set(cf.specimen) | set(cf.model_train_set)
     tables = []
     for (model, roi), g in cf.groupby(["model_train_set", "roi"]):
         ep = by_roi[roi]
-        ref = float(tile_label(ep).mean())   # etiquetas de especímenes de ENTRENAMIENTO
+        ref = float(tile_label(ep).mean())   # labels from TRAINING specimens
         rows = {r["view"]: r for r in g.to_dict("records")}
         tables.append((ep, rows, ref))
     return tables
@@ -121,7 +121,7 @@ def run_calibrated(s, ep, cal, lam):
     return s.decide("abstain", None, ps[best], f"max P(ok)={ps[best]:.2f}<2/3 ({best})")
 
 
-# ---------------------------------------------------------------- rule_policy generalizada
+# ---------------------------------------------------------------- generalized rule_policy
 def view_order(tables, mode):
     acc = defaultdict(list)
     for _, rows, ref in tables:
@@ -166,7 +166,7 @@ def fit_grid(tables):
     return {lam: b[1] for lam, b in best.items()}, {lam: b[0][0] for lam, b in best.items()}
 
 
-# ---------------------------------------------------------------- ejecución en test
+# ---------------------------------------------------------------- test execution
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="subset_v1")
@@ -205,7 +205,7 @@ def main():
                 if lam in (0.0, 0.1):
                     traces.append({"policy": f"calibrated_rule@{lam}", "roi": e["roi"], "trace": s.trace})
                 s = mk(e); d = run_grid_rule(s, grid_params[lam]); add(f"rule_policy@{lam}", e, s, d, lam=lam)
-            # oracle (cota superior no factible): mejor vista a posteriori
+            # oracle (infeasible upper bound): best view in hindsight
             ref = float(tile_label(e).mean())
             s = mk(e)
             segs = {}
@@ -219,7 +219,7 @@ def main():
         tm = float(np.mean([tile_label(e).mean() for e in eps if e["specimen"] in pair and e["stratum"] == "in_domain"]))
         for e in test:
             s = mk(e); s.request_view("bse_low"); add("training_mean", e, s, s.decide("accept", tm))
-        # Aleatorios, por estrato
+        # Random policies, by stratum
         for stratum in ("in_domain", "shifted", "starter_tiles"):
             st = [e for e in test if e["stratum"] == stratum]
             for seed in SEEDS:
@@ -249,9 +249,9 @@ def main():
                             s.request_view(v); seen[v] = s.segment(v)
                         f = min(seen.values(), key=lambda r: r["fraction_std"])["fraction"]
                         add(f"random_matched@{lam}", e, s, s.decide("accept", f), seed=seed, lam=lam)
-        print(f"fold {held} hecho", flush=True)
+        print(f"fold {held} done", flush=True)
 
-    # ------------------------------------------------------------ puntuación (etiquetas del held-out solo aquí)
+    # ------------------------------------------------------------ scoring (held-out labels only here)
     rows = []
     for d in decisions:
         e, dec = d["ep"], d["decision"]

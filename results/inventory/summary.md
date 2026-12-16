@@ -1,13 +1,13 @@
-# Inventario HCCI completo
+# Complete HCCI inventory
 
-- Filas de metadatos: 777; con imagen: 774; con máscara: 774; **pares imagen+máscara: 774**
-- Imágenes en el zip sin fila de metadatos: []
-- Máscaras en el zip sin fila de metadatos: []
-- Otros ficheros en Images/ o Masks/ (basura de macOS, etc.): ['Images/._1.png', 'Images/._106.png', 'Images/._37.png', 'Images/._69.png', 'Images/._7.png', 'Images/._8.png', 'Masks/._801_Mask.png', 'Masks/._91_Mask.png']
-- Filas sin imagen: [10, 20, 30]
-- Filas con imagen pero sin máscara: []
+- Metadata rows: 777; with image: 774; with mask: 774; **image+mask pairs: 774**
+- Images in the zip without a metadata row: []
+- Masks in the zip without a metadata row: []
+- Other files in Images/ or Masks/ (macOS junk, etc.): ['Images/._1.png', 'Images/._106.png', 'Images/._37.png', 'Images/._69.png', 'Images/._7.png', 'Images/._8.png', 'Masks/._801_Mask.png', 'Masks/._91_Mask.png']
+- Rows without image: [10, 20, 30]
+- Rows with image but without mask: []
 
-## Pares por espécimen (Sample) y microscopio
+## Pairs by specimen (Sample) and microscope
 
 | Sample     |   Helios G4 PFIB CXe |   Helios NanoLab |   VEGA3 XMH |   Zeiss Gemini |
 |:-----------|---------------------:|-----------------:|------------:|---------------:|
@@ -15,7 +15,7 @@
 | Q980_0h_WC |                   71 |               72 |          43 |             72 |
 | Q980_9h_AC |                   72 |               71 |          44 |             69 |
 
-## Pares por espécimen y detector
+## Pairs by specimen and detector
 
 | Sample     |   ABS |   BSE |   InLens |   SE |
 |:-----------|------:|------:|---------:|-----:|
@@ -23,7 +23,7 @@
 | Q980_0h_WC |     0 |    93 |       72 |   93 |
 | Q980_9h_AC |     0 |    91 |       69 |   96 |
 
-## Pares por espécimen y voltaje (V)
+## Pairs by specimen and voltage (V)
 
 | Sample     |   5000 |   10000 |   20000 |
 |:-----------|-------:|--------:|--------:|
@@ -31,7 +31,7 @@
 | Q980_0h_WC |     87 |      88 |      83 |
 | Q980_9h_AC |     85 |      87 |      84 |
 
-## Pares por microscopio y voltaje
+## Pairs by microscope and voltage
 
 | SEM                |   5000 |   10000 |   20000 |
 |:-------------------|-------:|--------:|--------:|
@@ -40,7 +40,7 @@
 | VEGA3 XMH          |     45 |      47 |      43 |
 | Zeiss Gemini       |     71 |      71 |      70 |
 
-## Pares por microscopio y detector
+## Pairs by microscope and detector
 
 | SEM                |   ABS |   BSE |   InLens |   SE |
 |:-------------------|------:|------:|---------:|-----:|
@@ -49,7 +49,7 @@
 | VEGA3 XMH          |     0 |    66 |        0 |   69 |
 | Zeiss Gemini       |     0 |    71 |       70 |   71 |
 
-## Pares por espécimen y ataque
+## Pairs by specimen and etchant
 
 | Sample     |   Nital |   Vilella |
 |:-----------|--------:|----------:|
@@ -57,7 +57,7 @@
 | Q980_0h_WC |     132 |       126 |
 | Q980_9h_AC |     126 |       130 |
 
-## Pares por espécimen y Kind
+## Pairs by specimen and Kind
 
 | Sample     |   Detail |   Overview |
 |:-----------|---------:|-----------:|
@@ -65,7 +65,7 @@
 | Q980_0h_WC |      126 |        132 |
 | Q980_9h_AC |      128 |        128 |
 
-## Pares por espécimen y dwell cat
+## Pairs by specimen and dwell cat
 
 | Sample     |   high |   low |
 |:-----------|-------:|------:|
@@ -73,7 +73,7 @@
 | Q980_0h_WC |    129 |   129 |
 | Q980_9h_AC |    130 |   126 |
 
-## Pares por espécimen y magnificación
+## Pairs by specimen and magnification
 
 | Sample     |   500 |   600 |   1000 |   2800 |   3250 |   4000 |   5000 |   20000 |
 |:-----------|------:|------:|-------:|-------:|-------:|-------:|-------:|--------:|
@@ -81,7 +81,7 @@
 | Q980_0h_WC |    36 |    36 |     36 |     36 |     36 |     24 |     35 |      19 |
 | Q980_9h_AC |    33 |    35 |     36 |     36 |     36 |     24 |     36 |      20 |
 
-## Tamaño de imagen (alto×ancho) por microscopio
+## Image size (height×width) by microscope
 
 |                                |   1959.0 |   2329.0 |   2476.0 |   2515.0 |   2651.0 |   2679.0 |   2697.0 |   2749.0 |   2764.0 |   2824.0 |   2860.0 |   2889.0 |
 |:-------------------------------|---------:|---------:|---------:|---------:|---------:|---------:|---------:|---------:|---------:|---------:|---------:|---------:|
@@ -130,7 +130,7 @@
 | ('Zeiss Gemini', 1983.0)       |        0 |        0 |        0 |        0 |        0 |       18 |        0 |       18 |        0 |        0 |        0 |        0 |
 | ('Zeiss Gemini', 2019.0)       |        0 |        0 |        0 |        0 |        0 |        0 |        0 |        0 |       18 |        0 |        0 |        0 |
 
-## Dwell numérico (s) por microscopio
+## Numerical dwell (s) by microscope
 
 |                                | Dwell Time                                     |
 |:-------------------------------|:-----------------------------------------------|

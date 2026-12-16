@@ -1,14 +1,14 @@
-"""Ronda 2 · evaluación pre-registrada (PREREG §8) en `round2_subset` (48 episodios shifted nuevos).
+"""Round 2 · pre-registered evaluation (PREREG §8) on `round2_subset` (48 new shifted episodes).
 
-- Políticas diseñadas por Claude (results/round2/designs/<arm>/rep<k>/<fold>/policy.py): `fit` con los
-  datos cross-fit del fold (los mismos que vio el diseñador) y `act` sobre los episodios del held-out,
-  con imágenes SOLO vía Replay (ReplaySession) y el ensemble de la pareja de entrenamiento (subset_v1).
-- Referencias (ya calculadas en todos los episodios, se filtran a round2_subset): always_low, always_high,
-  calibrated_rule@0.1, rule_policy@0.1, random_up@0.5 y random_matched@0.1 (semillas 0-19), oracle_view,
-  high_gate@2/3 (diseñada tras la ronda 1, aquí fijada de antemano) y el agente congelado (Sonnet ×3).
-- Métrica: utilidad@0.1 macro por espécimen. Diseño k de un brazo = sus 3 folds (rep k).
+- Policies designed by Claude (results/round2/designs/<arm>/rep<k>/<fold>/policy.py): `fit` with the fold's
+  cross-fit data (the same ones the designer saw) and `act` on the held-out episodes,
+  with images ONLY via Replay (ReplaySession) and the training-pair ensemble (subset_v1).
+- References (already computed on all episodes, filtered to round2_subset): always_low, always_high,
+  calibrated_rule@0.1, rule_policy@0.1, random_up@0.5 and random_matched@0.1 (seeds 0-19), oracle_view,
+  high_gate@2/3 (designed after round 1, fixed here in advance) and the frozen agent (Sonnet ×3).
+- Metric: utility@0.1 macro per specimen. Design k of an arm = its 3 folds (rep k).
 
-Uso: python eval/round2/eval_round2.py [--subset round2_subset] [--designs DIR] [--out DIR]
+Usage: python eval/round2/eval_round2.py [--subset round2_subset] [--designs DIR] [--out DIR]
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def run_design(policy_path, held, test_eps, loader, ens):
                                                    for v in e["views"]}})
         d = ns["act"](state, pe, observe)
         dec = (s.decide("accept", float(d["fraction"])) if d["action"] == "accept" else s.decide("abstain"))
-        ref = float(tile_label(e).mean())  # puntuación tras decidir
+        ref = float(tile_label(e).mean())  # score after deciding
         acc = dec["action"] == "accept"
         recs.append({"roi": e["roi"], "specimen": held, "sem": e["sem"], "kv": e["kv"], "accepted": acc,
                      "error_pp": abs(dec["fraction"] - ref) * 100 if acc else None, "cost_proxy": dec["cost"],
@@ -91,7 +91,7 @@ def main():
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     res = {"subset": a.subset, "config": CONFIG, "lambda": LAM, "policies": {}}
 
-    # ---- políticas diseñadas por Claude
+    # ---- policies designed by Claude
     ens_cache, design_recs = {}, []
     for pp in sorted(Path(a.designs).glob("*/rep*/*/policy.py")):
         arm, rep, held = pp.parts[-4], pp.parts[-3], pp.parts[-2]
@@ -109,7 +109,7 @@ def main():
             res["policies"][pol] = spread(runs) if runs else None
             res["policies"][pol + "__per_run"] = {run: metrics(gr) for run, gr in g.groupby("run")}
 
-    # ---- referencias ya calculadas (sin LLM)
+    # ---- already-computed references (no LLM)
     er = pd.read_csv(DS / CONFIG / "episode_results.csv")
     er = er[er.roi.isin(rois)]
     for pol in ("always_low", "always_high", "calibrated_rule@0.1", "rule_policy@0.1", "oracle_view",
@@ -121,9 +121,9 @@ def main():
             res["policies"][pol] = metrics(g)
     ph = pd.read_csv(DS / CONFIG / "posthoc/episode_results.csv")
     ph = ph[ph.roi.isin(rois) & (ph.policy == "high_gate@0.67")]
-    res["policies"]["high_gate@2/3 (diseñada tras la ronda 1; fijada antes de la ronda 2)"] = metrics(ph)
+    res["policies"]["high_gate@2/3 (designed after round 1; fixed before round 2)"] = metrics(ph)
 
-    # ---- agente congelado (Sonnet ×3) si existe
+    # ---- frozen agent (Sonnet ×3) if it exists
     adir = ROOT / "results/agent" / CONFIG / ("round2" if a.subset == "round2_subset" else "test") / \
         "claude-sonnet-5-5__lam0.1__full"
     runs = []
@@ -138,8 +138,8 @@ def main():
         res["policies"]["agent_v1_frozen_sonnet"] = spread(runs)
 
     (out / f"summary__{a.subset}.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
-    lines = [f"# Ronda 2 · {a.subset} · {CONFIG} · U@0.1 macro por espécimen", "",
-             "| política | U@0.1 | cobertura | wrong stops | coste (C) |", "|---|---:|---:|---:|---:|"]
+    lines = [f"# Round 2 · {a.subset} · {CONFIG} · U@0.1 macro per specimen", "",
+             "| policy | U@0.1 | coverage | wrong stops | cost (C) |", "|---|---:|---:|---:|---:|"]
     for pol, m in res["policies"].items():
         if m is None or pol.endswith("__per_run"):
             continue

@@ -1,10 +1,10 @@
-"""Resume las ejecuciones del agente y las compara con las políticas sin LLM en el mismo conjunto.
+"""Summarizes the agent runs and compares them with the non-LLM policies on the same set.
 
-Uso: python eval/summarize_agent.py --config subset_v1 --split test
-Salida: results/agent/<cfg>/<split>/summary.{json,md}
-Métricas por repetición, con macro-media por espécimen (como el pre-registro), y media / mín / máx
-sobre repeticiones. Tokens y coste en USD con los precios de la documentación oficial (2026-12-16).
-También: uso de herramientas y cambio de decisión por episodio entre `full` y cada ablación.
+Usage: python eval/summarize_agent.py --config subset_v1 --split test
+Output: results/agent/<cfg>/<split>/summary.{json,md}
+Metrics per repetition, with macro-mean per specimen (as in the pre-registration), and mean / min / max
+across repetitions. Tokens and cost in USD using the official documentation prices (2026-12-16).
+Also: tool usage and per-episode decision change between `full` and each ablation.
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def main():
                                "served_models": sorted({m for r in allrecs for m in r.get("served_models", [])}),
                                "errors": sum(1 for r in allrecs if r.get("error"))}
         decisions[d.name] = {(k, r["roi"]): (r["decision"]["action"], tuple(r["decision"]["views"])) for k, v in reps.items() for r in v}
-    # cambio de decisión pareado (misma rep y episodio) entre full y cada ablación
+    # paired decision change (same rep and episode) between full and each ablation
     for name in decisions:
         if not name.endswith("__full"):
             continue
@@ -118,23 +118,23 @@ def main():
             P = json.loads(ph.read_text())["sets"]["llm_subset"]
             out["posthoc_DESIGNED_AFTER_TEST"] = {"high_gate@0.67": P["high_gate@0.67"]["utility@0.1"]}
     (base / "summary.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
-    lines = [f"# Agente · {a.config} · {a.split}", "",
-             "| run | reps | U@0.1 media [mín, máx] | cobertura | MAE acept. | wrong stops | coste (C) | USD | cambio vs full |",
+    lines = [f"# Agent · {a.config} · {a.split}", "",
+             "| run | reps | U@0.1 mean [min, max] | coverage | MAE accept. | wrong stops | cost (C) | USD | change vs full |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for n, r in out["runs"].items():
         m = r["metrics"]; vf = r.get("vs_full")
-        chg = "" if not vf else "acción {:.0%}, vistas {:.0%}".format(vf["action_changed"], vf["views_changed"])
+        chg = "" if not vf else "action {:.0%}, views {:.0%}".format(vf["action_changed"], vf["views_changed"])
         lines.append(f"| {n} | {r['n_reps']} | {m['utility@0.1']['mean']:+.2f} [{m['utility@0.1']['min']:+.2f}, "
                      f"{m['utility@0.1']['max']:+.2f}] | {m['coverage']['mean']:.2f} | "
                      f"{m.get('mae_pp', {}).get('mean', float('nan')):.2f} | {m['wrong_stop_fraction_of_all']['mean']:.2f} | "
                      f"{m['cost_in_C']['mean']:.2f} | {r['tokens']['usd'] or 0:.2f} | "
                      f"{chg} |")
     if a.split == "test":
-        lines += ["", f"Listón pre-registrado (máx. regla sin LLM @0.1): **{out['prereg_bar']:+.2f}**",
+        lines += ["", f"Pre-registered bar (max. non-LLM rule @0.1): **{out['prereg_bar']:+.2f}**",
                   "", "| control (llm_subset) | U@0.1 |", "|---|---:|"]
         lines += [f"| {p} | {v['utility@0.1']:+.2f} |" for p, v in out["baselines_llm_subset"].items()]
         if "posthoc_DESIGNED_AFTER_TEST" in out:
-            lines.append(f"| high_gate@0.67 (POST HOC, diseñada tras ver test) | {out['posthoc_DESIGNED_AFTER_TEST']['high_gate@0.67']:+.2f} |")
+            lines.append(f"| high_gate@0.67 (POST HOC, designed after seeing test) | {out['posthoc_DESIGNED_AFTER_TEST']['high_gate@0.67']:+.2f} |")
     (base / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

@@ -1,9 +1,9 @@
-"""Entrena los miembros del ensemble U-Net para uno o varios conjuntos de especímenes.
+"""Trains the U-Net ensemble members for one or more sets of specimens.
 
-Regla 1: solo se cargan imágenes/máscaras de los especímenes de entrenamiento indicados.
+Rule 1: only images/masks from the indicated training specimens are loaded.
 
-Uso (desde la raíz):
-    python seg/train.py --config subset_v1                      # todos los train_sets del config
+Usage (from the root):
+    python seg/train.py --config subset_v1                      # all train_sets in the config
     python seg/train.py --config subset_v1 --train AsCast Q980_0h_WC --seeds 0
 """
 
@@ -25,17 +25,17 @@ from seg.common import ROOT, VIEWS, build_model, load_config, member_paths, trai
 
 
 def _item(raw_uint8, mask, name):
-    """Imagen en uint8 + percentiles 1/99 de la imagen COMPLETA; se normaliza por parche
-    (idéntico a normalizar la imagen entera y luego recortar)."""
+    """uint8 image + 1/99 percentiles of the FULL image; normalized per patch
+    (identical to normalizing the whole image and then cropping)."""
     lo, hi = np.percentile(raw_uint8, [1, 99])
     return {"img": raw_uint8, "lo": float(lo), "hi": float(max(hi - lo, 1e-6) + lo), "msk": mask, "name": name}
 
 
 def load_training_pairs(specimens, source="starter_subset"):
-    """Ítems de entrenamiento SOLO de los especímenes dados (regla 1).
+    """Training items ONLY from the given specimens (rule 1).
 
-    starter_subset: las 4 vistas (recorte 1024) de las ROIs del starter.
-    full: todas las adquisiciones a frame completo del dataset HCCI (data/full), filtrando por Sample.
+    starter_subset: the 4 views (1024 crop) of the starter ROIs.
+    full: all full-frame acquisitions of the HCCI dataset (data/full), filtering by Sample.
     """
     items = []
     if source == "starter_subset":
@@ -94,7 +94,7 @@ def sample_batch(pairs, cfg, rng, device):
         ys.append(yi)
     x = torch.cat(xs).to(device)
     y = torch.cat(ys).to(device)
-    # Aumentos de intensidad por muestra (simulan dwell/detector/contraste distintos).
+    # Per-sample intensity augmentations (simulate different dwell/detector/contrast).
     B = x.shape[0]
     g = torch.from_numpy(np.exp(rng.uniform(np.log(A["gamma_range"][0]), np.log(A["gamma_range"][1]), B))).float().to(device)
     x = x.clamp(0, 1) ** g.view(B, 1, 1, 1)
@@ -150,19 +150,19 @@ def train_member(cfg, cfg_name, specimens, seed, pairs, out_path, device="cuda")
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="subset_v1")
-    p.add_argument("--train", nargs="*", help="especímenes de entrenamiento; por defecto todos los train_sets")
+    p.add_argument("--train", nargs="*", help="training specimens; by default all train_sets")
     p.add_argument("--seeds", nargs="*", type=int)
-    p.add_argument("--force", action="store_true", help="reentrenar aunque exista el peso")
+    p.add_argument("--force", action="store_true", help="retrain even if the weights exist")
     a = p.parse_args()
     cfg = load_config(a.config)
     sets = [a.train] if a.train else cfg["train_sets"]
     seeds = a.seeds if a.seeds is not None else cfg["seeds"]
     for specimens in sets:
         pairs = load_training_pairs(specimens, cfg.get("source", "starter_subset"))
-        print(f"== {train_set_tag(specimens)}: {len(pairs)} imágenes de entrenamiento", flush=True)
+        print(f"== {train_set_tag(specimens)}: {len(pairs)} training images", flush=True)
         for seed, path in zip(seeds, member_paths(a.config, specimens, seeds)):
             if path.exists() and not a.force:
-                print(f"  ya existe {path.relative_to(ROOT)}, se omite")
+                print(f"  already exists {path.relative_to(ROOT)}, skipping")
                 continue
             log = train_member(cfg, a.config, specimens, seed, pairs, path)
             meta = path.with_suffix(".json")

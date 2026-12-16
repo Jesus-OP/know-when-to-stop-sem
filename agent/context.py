@@ -1,9 +1,9 @@
-"""Contexto del episodio para el agente, derivado SOLO de especímenes de entrenamiento.
+"""Episode context for the agent, derived ONLY from training specimens.
 
-- segmenter_training_conditions: qué condiciones de instrumento vio el segmentador (de su config).
-- similar_training_regions: fracciones de referencia por tesela de regiones con el mismo ataque y tipo
-  en los especímenes de ENTRENAMIENTO del segmentador (etiquetas de entrenamiento: permitido).
-  Se asserta que el espécimen del episodio no está entre ellos.
+- segmenter_training_conditions: which instrument conditions the segmenter saw (from its config).
+- similar_training_regions: per-tile reference fractions of regions with the same etching and kind
+  in the segmenter's TRAINING specimens (training labels: allowed).
+  It is asserted that the episode's specimen is not among them.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ TRAIN_CONDITIONS = {
 def _ref_table():
     out = {}
     for e in load_episodes(False):
-        if e["stratum"] == "in_domain":  # misma máscara para todas las condiciones de la región
+        if e["stratum"] == "in_domain":  # same mask for all conditions of the region
             out.setdefault((e["specimen"], e["etching"], e["kind"]), []).append(round(float(tile_label(e).mean()), 2))
     return out
 
@@ -43,7 +43,7 @@ def episode_context(ep, train_specimens, config, cal=None):
                 "what": (f"reference carbide fraction of the four 512 tiles of {ep['etching']}-etched {ep['kind']} "
                          "regions in each training specimen (different heat-treatment states; tiles vary a lot)"),
                 "by_specimen_state": sim, "median": round(float(np.median(allv)), 2)}}
-    if cal is not None:  # tasas cross-fit del calibrador del fold (sin held-out), igual que calibrated_rule
+    if cal is not None:  # cross-fit rates of the fold's calibrator (no held-out), same as calibrated_rule
         out["crossfit_view_accuracy"] = {
             v: {"p_within_5pp": round(cal["priors"].get((ep["sem"], ep["kv"], v), float("nan")), 2),
                 "n": int(cal["counts"].get((ep["sem"], ep["kv"], v), 0))} for v in ep["views"]}

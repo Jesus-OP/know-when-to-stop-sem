@@ -1,7 +1,7 @@
-"""Inventario del dataset HCCI completo, leído directamente del zip (sin extraer).
+"""Inventory of the full HCCI dataset, read directly from the zip (without extracting).
 
-Uso (desde la raíz):  python -I eval/inventory_full.py data/hcci_full/HCCI_Dataset.zip
-Salida: results/inventory/{full_inventory.csv, summary.md}
+Usage (from the root):  python -I eval/inventory_full.py data/hcci_full/HCCI_Dataset.zip
+Output: results/inventory/{full_inventory.csv, summary.md}
 """
 
 import io
@@ -25,7 +25,7 @@ df["File Name"] = df["File Name"].astype(int)
 
 
 def png_hw(member):
-    """Alto×ancho desde la cabecera IHDR (sin decodificar la imagen)."""
+    """Height×width from the IHDR header (without decoding the image)."""
     with z.open(member) as f:
         head = f.read(24)
     w, h = struct.unpack(">II", head[16:24])
@@ -56,14 +56,14 @@ out.mkdir(parents=True, exist_ok=True)
 df.to_csv(out / "full_inventory.csv", index=False)
 
 pairs = df[df.has_image & df.has_mask]
-lines = ["# Inventario HCCI completo", "",
-         f"- Filas de metadatos: {len(df)}; con imagen: {df.has_image.sum()}; con máscara: {df.has_mask.sum()}; "
-         f"**pares imagen+máscara: {len(pairs)}**",
-         f"- Imágenes en el zip sin fila de metadatos: {orphan_imgs}",
-         f"- Máscaras en el zip sin fila de metadatos: {orphan_masks}",
-         f"- Otros ficheros en Images/ o Masks/ (basura de macOS, etc.): {junk}",
-         f"- Filas sin imagen: {df[~df.has_image]['File Name'].tolist()}",
-         f"- Filas con imagen pero sin máscara: {df[df.has_image & ~df.has_mask]['File Name'].tolist()}",
+lines = ["# Full HCCI inventory", "",
+         f"- Metadata rows: {len(df)}; with image: {df.has_image.sum()}; with mask: {df.has_mask.sum()}; "
+         f"**image+mask pairs: {len(pairs)}**",
+         f"- Images in the zip without a metadata row: {orphan_imgs}",
+         f"- Masks in the zip without a metadata row: {orphan_masks}",
+         f"- Other files in Images/ or Masks/ (macOS junk, etc.): {junk}",
+         f"- Rows without an image: {df[~df.has_image]['File Name'].tolist()}",
+         f"- Rows with an image but no mask: {df[df.has_image & ~df.has_mask]['File Name'].tolist()}",
          ""]
 
 
@@ -74,19 +74,19 @@ def table(cols, data=pairs):
 
 
 for title, cols in [
-    ("Pares por espécimen (Sample) y microscopio", ["Sample", "SEM"]),
-    ("Pares por espécimen y detector", ["Sample", "Detector"]),
-    ("Pares por espécimen y voltaje (V)", ["Sample", "Voltage"]),
-    ("Pares por microscopio y voltaje", ["SEM", "Voltage"]),
-    ("Pares por microscopio y detector", ["SEM", "Detector"]),
-    ("Pares por espécimen y ataque", ["Sample", "Etching"]),
-    ("Pares por espécimen y Kind", ["Sample", "Kind"]),
-    ("Pares por espécimen y dwell cat", ["Sample", "Dwell Time cat"]),
-    ("Pares por espécimen y magnificación", ["Sample", "Magnification"]),
-    ("Tamaño de imagen (alto×ancho) por microscopio", ["SEM", "height", "width"]),
+    ("Pairs by specimen (Sample) and microscope", ["Sample", "SEM"]),
+    ("Pairs by specimen and detector", ["Sample", "Detector"]),
+    ("Pairs by specimen and voltage (V)", ["Sample", "Voltage"]),
+    ("Pairs by microscope and voltage", ["SEM", "Voltage"]),
+    ("Pairs by microscope and detector", ["SEM", "Detector"]),
+    ("Pairs by specimen and etching", ["Sample", "Etching"]),
+    ("Pairs by specimen and Kind", ["Sample", "Kind"]),
+    ("Pairs by specimen and dwell cat", ["Sample", "Dwell Time cat"]),
+    ("Pairs by specimen and magnification", ["Sample", "Magnification"]),
+    ("Image size (height×width) by microscope", ["SEM", "height", "width"]),
 ]:
     lines += [f"## {title}", "", table(cols), ""]
-lines += ["## Dwell numérico (s) por microscopio", "",
+lines += ["## Numeric dwell (s) by microscope", "",
           pairs.groupby(["SEM", "Dwell Time cat"])["Dwell Time"].unique().to_frame().to_markdown(), ""]
 (out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
 print("\n".join(lines))

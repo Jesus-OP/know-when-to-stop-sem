@@ -1,14 +1,14 @@
-"""ANÁLISIS POST HOC — regla DISEÑADA DESPUÉS DE VER TEST (2026-12-16). No sustituye a nada pre-registrado.
+"""POST HOC ANALYSIS — rule DESIGNED AFTER SEEING TEST (2026-12-16). Does not replace anything pre-registered.
 
-Motivación (vista en test): en cambio de dominio always_high gana a las reglas pre-registradas, pero se
-hunde en el VEGA3 (imagen casi ruido), donde la calibrated_rule acierta al abstenerse.
-Regla `high_gate@t`: adquirir bse_low y bse_high (como always_high); aceptar la fracción de bse_high si
-P(ok|bse_high) de la logística pre-registrada del fold (cross-fit, sin held-out) ≥ t; si no, abstenerse.
-Se barre t ∈ {0, 0.1, ..., 2/3} y se reporta la curva entera (no se elige t con test: cualquier t
-"óptimo" aquí estaría ajustado con test).
+Motivation (seen on test): under domain shift always_high beats the pre-registered rules, but it
+collapses on VEGA3 (almost pure-noise image), where calibrated_rule is right to abstain.
+Rule `high_gate@t`: acquire bse_low and bse_high (like always_high); accept the bse_high fraction if
+P(ok|bse_high) from the fold's pre-registered logistic (cross-fit, no held-out) ≥ t; otherwise abstain.
+t ∈ {0, 0.1, ..., 2/3} is swept and the whole curve is reported (t is not chosen with test: any
+"optimal" t here would be tuned on test).
 
-Uso: python eval/posthoc/posthoc_rule.py --config subset_v1
-Salida: results/domain_shift/<cfg>/posthoc/{summary.json, episode_results.csv}
+Usage: python eval/posthoc/posthoc_rule.py --config subset_v1
+Output: results/domain_shift/<cfg>/posthoc/{summary.json, episode_results.csv}
 """
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def main():
     out = DS / a.config / "posthoc"
     out.mkdir(exist_ok=True)
     df.to_csv(out / "episode_results.csv", index=False)
-    summ = {"label": "POST HOC: diseñada después de ver test", "config": a.config, "sets": {}}
+    summ = {"label": "POST HOC: designed after seeing test", "config": a.config, "sets": {}}
     sets = {"starter_tiles": df.stratum == "starter_tiles", "shifted": df.stratum == "shifted", "llm_subset": df.llm_subset}
     for name, m in sets.items():
         res = {}

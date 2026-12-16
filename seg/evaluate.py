@@ -1,12 +1,12 @@
-"""Evalúa el ensemble U-Net por fold y genera predicciones cross-fitted para calibración.
+"""Evaluates the per-fold U-Net ensemble and generates cross-fitted predictions for calibration.
 
-- role=test: ensemble entrenado con la pareja de especímenes → ROIs del held-out (vía Replay).
-- role=crossfit: ensemble entrenado con UN espécimen → ROIs de otro espécimen. Para el fold
-  con held-out S solo se usan las filas crossfit cuyos especímenes (modelo y ROI) ≠ S.
-Etiquetas: solo para puntuar, después de predecir.
+- role=test: ensemble trained on the pair of specimens → ROIs of the held-out (via Replay).
+- role=crossfit: ensemble trained on ONE specimen → ROIs of another specimen. For the fold
+  with held-out S, only crossfit rows whose specimens (model and ROI) ≠ S are used.
+Labels: only for scoring, after predicting.
 
-Uso: python seg/evaluate.py --config subset_v1
-Salida: results/seg/<config>/{predictions.csv, summary.json}; mapas en results/seg/<config>/preds/ (ignorado)
+Usage: python seg/evaluate.py --config subset_v1
+Output: results/seg/<config>/{predictions.csv, summary.json}; maps in results/seg/<config>/preds/ (ignored)
 """
 
 from __future__ import annotations
@@ -53,19 +53,19 @@ def main():
     preds_dir = out / "preds"
     preds_dir.mkdir(parents=True, exist_ok=True)
     rows = []
-    # Folds externos
+    # Outer folds
     for held_out, train, test in ds.folds():
         pair = sorted({r["specimen"] for r in train})
         assert held_out not in pair
         ens = Ensemble(a.config, pair)
         rows += predict_rois(ens, test, ds, preds_dir, "test", held_out)
         print(f"test  {held_out:12s} <- {'+'.join(pair)}", flush=True)
-    # Cross-fit: modelo de un espécimen U → ROIs del espécimen T
+    # Cross-fit: model from one specimen U → ROIs of specimen T
     for u, t in itertools.permutations(SPECIMENS, 2):
         ens = Ensemble(a.config, [u])
         rows += predict_rois(ens, [r for r in ds.regions if r["specimen"] == t], ds, preds_dir, "crossfit", None)
         print(f"cross {t:12s} <- {u}", flush=True)
-    # Puntuación (solo aquí se leen etiquetas)
+    # Scoring (labels are only read here)
     for r in rows:
         truth = ds.label(r["roi"])
         r["ref_fraction"] = float(truth.mean())
@@ -84,7 +84,7 @@ def main():
         "test_iou_by_view_macro": test.groupby(["view", "specimen"]).iou.mean().unstack().mean(1).round(3).to_dict(),
         "test_within_tol_by_view": test.assign(ok=test.error_pp <= TOL).groupby("view").ok.sum().to_dict(),
     }
-    # Correlación incertidumbre-error en cross-fit (lo que se podrá usar para calibrar) y en test (solo diagnóstico)
+    # Uncertainty-error correlation in cross-fit (what can be used for calibration) and in test (diagnostic only)
     for role in ("crossfit", "test"):
         d = df[df.role == role]
         summary[f"spearman_std_vs_error_{role}"] = float(d[["fraction_std", "error_pp"]].corr("spearman").iloc[0, 1])

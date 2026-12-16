@@ -1,4 +1,4 @@
-"""Figura: utilidad@0.1 del agente (media y rango de 3 repeticiones) frente a los controles en llm_subset."""
+"""Figure: agent utility@0.1 (mean and range over 3 repetitions) versus the controls in llm_subset."""
 import argparse
 import json
 from pathlib import Path
@@ -27,11 +27,11 @@ for i, (lab, m, lo, hi, col) in enumerate(rows):
     ax.text((max(m, hi) if hi is not None else m) + 0.01 if m >= 0 else m - 0.01, i, f"{m:+.2f}", va="center", ha="left" if m >= 0 else "right", fontsize=8)
 ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows], fontsize=8)
 ax.axvline(S["prereg_bar"], color="#b00020", ls="--", lw=1)
-ax.text(S["prereg_bar"], -0.9, " listón pre-registrado", color="#b00020", fontsize=8)
+ax.text(S["prereg_bar"], -0.9, " pre-registered bar", color="#b00020", fontsize=8)
 ax.axvline(0, color="#666666", lw=0.8)
-ax.set_xlabel("utilidad media @λ=0.1 (macro por espécimen); barra negra = rango de 3 repeticiones")
+ax.set_xlabel("mean utility @λ=0.1 (macro per specimen); black bar = range over 3 repetitions")
 for s in ("top", "right"):
     ax.spines[s].set_visible(False)
-ax.set_title(f"Agente LLM en llm_subset (48 ep. con cambio de instrumento) · {a.config}", loc="left", fontsize=10)
+ax.set_title(f"LLM agent on llm_subset (48 ep. with instrument change) · {a.config}", loc="left", fontsize=10)
 fig.tight_layout()
 out = ROOT / f"figures/agent_{a.config}.png"; fig.savefig(out, dpi=130); print(out)

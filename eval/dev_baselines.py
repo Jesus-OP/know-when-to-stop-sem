@@ -1,6 +1,6 @@
-"""Controles en el split DEV (especímenes de entrenamiento; etiquetas permitidas) para comparar iteraciones
-del prompt: always_low, always_high, mejor vista según crossfit_view_accuracy, oráculo. Lee la caché label-free.
-Uso: python eval/dev_baselines.py [--run <tag>]
+"""Controls on the DEV split (training specimens; labels allowed) to compare prompt iterations:
+always_low, always_high, best view according to crossfit_view_accuracy, oracle. Reads the label-free cache.
+Usage: python eval/dev_baselines.py [--run <tag>]
 """
 import argparse
 import json

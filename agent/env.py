@@ -1,11 +1,11 @@
-"""Sesión secuencial por región: herramientas comunes para el agente LLM y la rule_policy.
+"""Sequential per-region session: shared tools for the LLM agent and the rule_policy.
 
-ReplaySession: test real. Imágenes SOLO vía `Replay` del starter; segmentación con el ensemble
-               del fold (entrenado sin el held-out). Nunca toca etiquetas.
-TableSession:  simulación sobre predicciones cross-fit de especímenes de ENTRENAMIENTO (para
-               ajustar umbrales de la regla sin mirar el held-out).
-Ambas exponen: available_views, cost, budget, request_view(view), segment(view), compare_views(a,b),
-decide(action, fraction, confidence, rationale) y trace.
+ReplaySession: real test. Images ONLY via the starter's `Replay`; segmentation with the fold's
+               ensemble (trained without the held-out). Never touches labels.
+TableSession:  simulation over cross-fit predictions of TRAINING specimens (to
+               tune the rule's thresholds without looking at the held-out).
+Both expose: available_views, cost, budget, request_view(view), segment(view), compare_views(a,b),
+decide(action, fraction, confidence, rationale) and trace.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ ACTIONS = ("accept", "abstain")
 
 
 def view_cost(region, view):
-    """Coste proxy del starter: dwell µs × píxeles del recorte registrado."""
+    """Starter proxy cost: dwell µs × pixels of the registered crop."""
     h, w = region["crop_yxhw"][-2:]
     return float(region["views"][view]["dwell_s"]) * 1e6 * h * w
 
@@ -92,7 +92,7 @@ class ReplaySession(_Base):
         return list(self._replay.requested)
 
     def request_view(self, view):
-        obs = self._replay.request(view)  # cobra y valida presupuesto
+        obs = self._replay.request(view)  # charges cost and validates budget
         self._obs[view] = obs
         res = {"view": view, "dwell_us": obs.dwell_s * 1e6, "cost_charged_total": self.cost,
                "shape": list(obs.image.shape)}
@@ -135,10 +135,10 @@ class ReplaySession(_Base):
 
 
 class TableSession(_Base):
-    """Reproduce la sesión desde filas de predicción cross-fit (sin imágenes ni máscaras).
+    """Reproduces the session from cross-fit prediction rows (no images or masks).
 
-    `rows` = {view: dict(fraction, fraction_std, fraction_soft, uncertain_px)} de UNA ROI de un
-    espécimen de entrenamiento, predicha por un modelo que no la vio.
+    `rows` = {view: dict(fraction, fraction_std, fraction_soft, uncertain_px)} of ONE ROI of a
+    training specimen, predicted by a model that did not see it.
     """
 
     def __init__(self, region, rows, budget=float("inf")):

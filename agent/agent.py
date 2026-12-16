@@ -1,13 +1,13 @@
-"""Agente LLM (Claude, tool use con bucle manual) para decidir aceptar / pedir vista / abstenerse.
+"""LLM agent (Claude, tool use with a manual loop) to decide whether to accept / request a view / abstain.
 
-Una conversación por episodio. Herramientas: request_view, segment, compare_views, look (visión),
-literature (Valency, respuestas cacheadas) y decide. El agente nunca ve etiquetas.
-La clave se lee al crear el cliente (agent/keyfile.py: archivo fuera del repo); nunca se imprime ni se escribe en el repo.
+One conversation per episode. Tools: request_view, segment, compare_views, look (vision),
+literature (Valency, cached responses) and decide. The agent never sees labels.
+The key is read when the client is created (agent/keyfile.py: file outside the repo); it is never printed nor written to the repo.
 
-Ablaciones (flags): no_vision (sin look), no_literature (sin literature), no_metadata (sin estado,
-ataque, SEM ni kV; se mantienen vistas y costes).
-`MockClient` reproduce la calibrated_rule con la misma interfaz de mensajes para probar la
-fontanería sin API.
+Ablations (flags): no_vision (no look), no_literature (no literature), no_metadata (no state,
+attack, SEM nor kV; views and costs are kept).
+`MockClient` reproduces the calibrated_rule with the same message interface to test the
+plumbing without the API.
 """
 
 from __future__ import annotations
@@ -122,7 +122,7 @@ def look_png(session, view):
     m = prob > 0.5
     edge = m ^ np.roll(m, 1, 0) | m ^ np.roll(m, 1, 1)
     ov = np.stack([g, g, g], -1)
-    ov[m] = 0.6 * ov[m] + 0.4 * np.array([1.0, 0.15, 0.15])  # carburo predicho = tinte rojo
+    ov[m] = 0.6 * ov[m] + 0.4 * np.array([1.0, 0.15, 0.15])  # predicted carbide = red tint
     ov[edge] = [1.0, 0.1, 0.1]
     npz = np.load(session._cache_dir / f"{session.train_tag}__{session.roi}__{view}.npz")
     std = np.clip(npz["std"].astype(np.float32) / 0.5, 0, 1)
@@ -175,8 +175,8 @@ def episode_prompt(ep, cfg: AgentConfig, cost_unit, context=None):
 
 
 def run_episode(client, session, ep, cfg: AgentConfig, p_ok_fn, cost_unit, literature, context=None):
-    """Bucle manual de tool use. Devuelve (decisión, log). `context`: metadatos derivados SOLO de
-    especímenes de entrenamiento (condiciones del segmentador, fracciones de regiones parecidas)."""
+    """Manual tool-use loop. Returns (decision, log). `context`: metadata derived ONLY from
+    training specimens (segmenter conditions, fractions of similar regions)."""
     log = EpisodeLog(ep["roi"])
     messages = [{"role": "user", "content": episode_prompt(ep, cfg, cost_unit, context)}]
     tools = cfg.tools()
@@ -207,7 +207,7 @@ def run_episode(client, session, ep, cfg: AgentConfig, p_ok_fn, cost_unit, liter
                 if b.name == "decide":
                     decided = session.decision
                 results.append({"type": "tool_result", "tool_use_id": b.id, "content": content})
-            except Exception as exc:  # error de herramienta → se devuelve al modelo
+            except Exception as exc:  # tool error → returned to the model
                 results.append({"type": "tool_result", "tool_use_id": b.id, "content": f"Error: {exc}",
                                 "is_error": True})
         messages.append({"role": "user", "content": results})
@@ -269,17 +269,17 @@ def make_literature(enabled=True):
     def literature(query):
         if not enabled or not cache:
             return "Literature service unavailable."
-        # Devuelve todas las notas cacheadas (pocas, preparadas de antemano) para no depender del matching.
+        # Returns all cached notes (few, prepared in advance) so as not to depend on matching.
         return json.dumps(cache, ensure_ascii=False)[:6000]
     return literature
 
 
 class AnthropicClient:
-    """Envoltorio fino del SDK oficial (beta endpoint por los fallbacks)."""
+    """Thin wrapper around the official SDK (beta endpoint because of the fallbacks)."""
 
     def __init__(self):
         from agent.keyfile import make_client
-        self._c = make_client(max_retries=8)  # 429/5xx con backoff del SDK
+        self._c = make_client(max_retries=8)  # 429/5xx with SDK backoff
 
     def create(self, **kw):
         for attempt in range(4):
@@ -287,7 +287,7 @@ class AnthropicClient:
                 if "betas" in kw:
                     return self._c.beta.messages.create(**kw)
                 return self._c.messages.create(**kw)
-            except Exception as exc:  # noqa: BLE001 — los reintentos 429/5xx los hace el SDK; aquí solo conexión
+            except Exception as exc:  # noqa: BLE001 — 429/5xx retries are done by the SDK; here only connection
                 import anthropic
                 if isinstance(exc, (anthropic.APIConnectionError, anthropic.RateLimitError)) and attempt < 3:
                     time.sleep(10 * (attempt + 1))
@@ -295,7 +295,7 @@ class AnthropicClient:
                 raise
 
 
-# ------------------------------------------------------------------ cliente simulado (sin API)
+# ------------------------------------------------------------------ mock client (no API)
 class _B:
     def __init__(self, **kw):
         self.__dict__.update(kw)
@@ -305,10 +305,10 @@ class _B:
 
 
 class MockClient:
-    """Imita al modelo con la lógica de la calibrated_rule (λ dado) para probar la fontanería."""
+    """Imitates the model with the calibrated_rule logic (given λ) to test the plumbing."""
 
     def __init__(self, prior_fn):
-        self.prior, self.ep = prior_fn, None  # ep se fija antes de cada episodio
+        self.prior, self.ep = prior_fn, None  # ep is set before each episode
 
     def create(self, **kw):
         msgs = kw["messages"]
@@ -320,7 +320,7 @@ class MockClient:
                 for b in m["content"]:
                     if b.type == "tool_use" and b.name == "request_view":
                         requested.add(b.input["view"])
-        # rehidratar vista de cada resultado segment
+        # rehydrate the view from each segment result
         def call(name, inp):
             return _B(type="tool_use", id=f"t{len(msgs)}_{name}", name=name, input=inp)
         last = msgs[-1]

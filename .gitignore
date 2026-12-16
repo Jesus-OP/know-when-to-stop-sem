@@ -1,21 +1,40 @@
-# Datos y artefactos pesados (fuera de git)
+# Data and heavy artifacts (kept out of git)
 data/
 *.npy
 *.npz
 *.zip
+*.h5
+*.hdf5
+*.tif
+*.tiff
+# Model weights and training outputs
 *.pt
 *.pth
 *.ckpt
 *.onnx
+*.safetensors
 weights/
 checkpoints/
 runs/
-# results grandes: se versionan solo resúmenes pequeños (csv/json/md)
+# Large results: only small summaries (csv/json/md) are versioned
 results/**/*.png
-results/**/*.npy
 results/**/raw/
 results/**/preds/
 results/**/cache/
+# Large domain-shift results: the .gz version is versioned
+results/domain_shift/**/episode_results.csv
+results/domain_shift/**/traces.jsonl
+results/agent/**/dev/
+# Secrets and API keys: never commit
+.env
+.env.*
+*.key
+*.pem
+*key*.txt
+*secret*
+*credentials*
+anthropic_key*
+.claude/settings.local.json
 # Python / editor
 __pycache__/
 *.pyc
@@ -23,10 +42,3 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .venv/
-.env
-.claude/settings.local.json
-
-# resultados grandes del cambio de dominio: se versiona la versión .gz
-results/domain_shift/**/episode_results.csv
-results/domain_shift/**/traces.jsonl
-results/agent/**/dev/

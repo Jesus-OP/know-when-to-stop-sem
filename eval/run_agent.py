@@ -1,15 +1,15 @@
-"""Ejecuta el agente LLM sobre episodios del cambio de dominio.
+"""Runs the LLM agent on domain-shift episodes.
 
---split dev : 24 episodios shifted de especímenes de entrenamiento (semilla 1), segmentados por el
-              ensemble de UN espécimen distinto (régimen cross-fit). Sirve para iterar el prompt.
-              Nota: su calibrador P(ok) se ajusta con el cross-fit del fold cuyo held-out es el tercer
-              espécimen, que incluye estos episodios → dev es optimista; NO se reporta como resultado.
---split test: llm_subset (48 episodios shifted del held-out), ensemble de la pareja sin el held-out,
-              calibrador del fold. Es el conjunto pre-registrado.
---mock      : cliente simulado (lógica de calibrated_rule), sin API.
+--split dev : 24 shifted episodes from training specimens (seed 1), segmented by the
+              ensemble of ONE different specimen (cross-fit regime). Used to iterate on the prompt.
+              Note: its P(ok) calibrator is fit with the cross-fit of the fold whose held-out is the third
+              specimen, which includes these episodes → dev is optimistic; it is NOT reported as a result.
+--split test: llm_subset (48 shifted held-out episodes), ensemble of the pair without the held-out,
+              fold calibrator. This is the pre-registered set.
+--mock      : simulated client (calibrated_rule logic), no API.
 
-Uso: python eval/run_agent.py --config subset_v1 --split dev --model claude-sonnet-5-5 --lam 0.1 --reps 1
-Salida: results/agent/<config>/<split>/<tag>/rep<k>.jsonl
+Usage: python eval/run_agent.py --config subset_v1 --split dev --model claude-sonnet-5-5 --lam 0.1 --reps 1
+Output: results/agent/<config>/<split>/<tag>/rep<k>.jsonl
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def main():
     ap.add_argument("--no-literature", action="store_true")
     ap.add_argument("--no-metadata", action="store_true")
     ap.add_argument("--mock", action="store_true")
-    ap.add_argument("--workers", type=int, default=4, help="episodios en paralelo (hilos; la API es el cuello)")
+    ap.add_argument("--workers", type=int, default=4, help="parallel episodes (threads; the API is the bottleneck)")
     a = ap.parse_args()
 
     cfg = AgentConfig(model="mock" if a.mock else a.model, effort=a.effort, lam=a.lam, no_vision=a.no_vision,
@@ -67,7 +67,7 @@ def main():
     eps = load_episodes()
     by_roi = {e["roi"]: e for e in eps}
     loader = make_loader(eps)
-    if a.split in ("test", "round2"):  # round2: subconjunto nuevo pre-registrado (PREREG §8), mismo régimen
+    if a.split in ("test", "round2"):  # round2: new pre-registered subset (PREREG §8), same regime
         flag = "llm_subset" if a.split == "test" else "round2_subset"
         jobs = [(e, pair_for(e["specimen"]), e["specimen"]) for e in eps if e[flag]]
     else:
@@ -93,8 +93,8 @@ def main():
     (out / "config.json").write_text(json.dumps({**vars(a), "agent_config": cfg.__dict__}, indent=1))
     literature = make_literature(not a.no_literature)
     client = None if a.mock else AnthropicClient()
-    # Precalentar: calibradores y segmentación de todas las vistas en caché (secuencial, GPU), para que
-    # los hilos solo esperen a la API. Es label-free; no cambia nada de lo que ve el agente.
+    # Warm up: calibrators and segmentation of all cached views (sequential, GPU), so that
+    # the threads only wait on the API. It is label-free; changes nothing of what the agent sees.
     for e, train, fold in jobs:
         calibrator(fold)
         s = session(e, loader, a.config, train, ensemble=ensemble(train))
@@ -115,7 +115,7 @@ def main():
         t0 = time.time()
         ctx = None if a.no_metadata else episode_context(e, list(train), a.config, cal)
         dec, log = run_episode(cl, s, e, cfg, p_ok, TILE_COST_UNIT, literature, ctx)
-        ref = float(tile_label(e).mean())  # puntuación tras decidir
+        ref = float(tile_label(e).mean())  # scoring after deciding
         rec = {"roi": e["roi"], "specimen": e["specimen"], "sem": e["sem"], "kv": e["kv"], "split": a.split,
                "train": train, "decision": dec, "reference_fraction": ref,
                "error_pp": abs(dec["fraction"] - ref) * 100 if dec["action"] == "accept" else None,
@@ -137,7 +137,7 @@ def main():
         with path.open("a", encoding="utf-8") as fh, ThreadPoolExecutor(max(1, a.workers)) as pool:
             futs = [pool.submit(one, rep, e, train, fold, fh) for e, train, fold in todo]
             for f in futs:
-                f.result()  # propaga excepciones (p. ej. clave ausente o créditos agotados)
+                f.result()  # propagates exceptions (e.g. missing key or exhausted credits)
 
 
 if __name__ == "__main__":

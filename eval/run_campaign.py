@@ -1,13 +1,13 @@
-"""Campaña completa del agente con UN comando (clave leída de un archivo fuera del repo: agent/keyfile.py).
+"""Full agent campaign with ONE command (key read from a file outside the repo: agent/keyfile.py).
 
-  python eval/run_campaign.py                 # dev (Sonnet ×1) → test subset_v1 (Opus: full + 3 ablaciones, ×3)
+  python eval/run_campaign.py                 # dev (Sonnet ×1) → test subset_v1 (Opus: full + 3 ablations, ×3)
   python eval/run_campaign.py --optional      # + full_v1 Opus full ×3 + subset_v1 Sonnet full ×3
-  python eval/run_campaign.py --max-usd 80    # se detiene antes de un tramo si el gasto medido lo supera
+  python eval/run_campaign.py --max-usd 80    # stops before a stage if the measured spend exceeds it
 
-Es reanudable: cada tramo omite los episodios ya escritos. Tras dev hay una puerta de FONTANERÍA
-(no de rendimiento, para no ajustar nada con dev de forma implícita): si >10 % de episodios terminan con
-error/refusal o sin `decide`, se detiene. Al final resume y dibuja.
-Nada de esto cambia el pre-registro: λ=0.1, llm_subset, 3 repeticiones, ablaciones.
+It is resumable: each stage skips episodes already written. After dev there is a PLUMBING gate
+(not a performance gate, so as not to implicitly tune anything on dev): if >10 % of episodes end with
+error/refusal or without `decide`, it stops. At the end it summarizes and plots.
+None of this changes the pre-registration: λ=0.1, llm_subset, 3 repetitions, ablations.
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def plumbing_ok(cfg, split, tag):
     recs = [json.loads(l) for f in (ROOT / "results/agent" / cfg / split / tag).glob("rep*.jsonl")
             for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
     bad = sum(1 for r in recs if r.get("error") or r["decision"]["rationale"].startswith("forced"))
-    print(f"[puerta] {tag}: {bad}/{len(recs)} episodios con error o sin decide")
+    print(f"[gate] {tag}: {bad}/{len(recs)} episodes with error or without decide")
     return len(recs) > 0 and bad / len(recs) <= 0.10
 
 
@@ -68,26 +68,26 @@ def main():
     a = ap.parse_args()
     from agent.keyfile import key_available
     if not key_available():
-        sys.exit("No hay clave de API (ver agent/keyfile.py).")
+        sys.exit("No API key found (see agent/keyfile.py).")
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     subprocess.run([PY, str(ROOT / "eval/estimate_cost.py"), "--exact"], env=env, check=False)
     for split, cfg, model, abl, reps in stages(a.optional):
         s = spent()
         if s > a.max_usd:
-            sys.exit(f"Gasto medido {s:.2f} USD > --max-usd {a.max_usd}; me detengo antes de {split}/{cfg}/{model} {abl}.")
-        print(f"\n=== {split} · {cfg} · {model} · {' '.join(abl) or 'full'} · ×{reps}  (gastado hasta ahora {s:.2f} USD)", flush=True)
+            sys.exit(f"Measured spend {s:.2f} USD > --max-usd {a.max_usd}; stopping before {split}/{cfg}/{model} {abl}.")
+        print(f"\n=== {split} · {cfg} · {model} · {' '.join(abl) or 'full'} · ×{reps}  (spent so far {s:.2f} USD)", flush=True)
         subprocess.run([PY, str(ROOT / "eval/run_agent.py"), "--config", cfg, "--split", split, "--model", model,
                         "--lam", "0.1", "--reps", str(reps), "--workers", str(a.workers), *abl], env=env, check=True)
         if split == "dev":
             tag = f"{model}__lam0.1__full"
             subprocess.run([PY, str(ROOT / "eval/summarize_agent.py"), "--config", cfg, "--split", "dev"], env=env, check=True)
             if not plumbing_ok(cfg, "dev", tag):
-                sys.exit("La puerta de fontanería de dev falló: revisa las trazas antes de gastar en test.")
+                sys.exit("The dev plumbing gate failed: check the traces before spending on test.")
     for cfg in ("subset_v1", "full_v1"):
         if (ROOT / "results/agent" / cfg / "test").exists():
             subprocess.run([PY, str(ROOT / "eval/summarize_agent.py"), "--config", cfg, "--split", "test"], env=env, check=True)
             subprocess.run([PY, str(ROOT / "eval/plot_agent.py"), "--config", cfg], env=env, check=True)
-    print(f"\nHecho. Gasto total medido: {spent():.2f} USD")
+    print(f"\nDone. Total measured spend: {spent():.2f} USD")
 
 
 if __name__ == "__main__":

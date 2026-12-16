@@ -1,9 +1,9 @@
-"""Segmenta (label-free) todos los episodios del cambio de dominio, vía Replay, y cachea.
+"""Segments (label-free) all domain-shift episodes, via Replay, and caches the results.
 
-- test: ensemble de la pareja sin el held-out → episodios del held-out.
-- crossfit: ensemble de UN espécimen → episodios de los otros dos (para calibrar reglas).
-Salida: results/domain_shift/<cfg>/seg_{test,crossfit}.csv (sin etiquetas).
-Uso: python eval/ds_segment.py --config subset_v1
+- test: ensemble of the pair without the held-out → held-out episodes.
+- crossfit: ensemble of ONE specimen → episodes of the other two (to calibrate rules).
+Output: results/domain_shift/<cfg>/seg_{test,crossfit}.csv (no labels).
+Usage: python eval/ds_segment.py --config subset_v1
 """
 import argparse
 import sys

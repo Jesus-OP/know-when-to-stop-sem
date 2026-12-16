@@ -1,11 +1,11 @@
-"""Estimación del coste en tokens/USD de la campaña del agente (antes de tener clave).
+"""Estimate of the token/USD cost of the agent campaign (before having a key).
 
-Construye un episodio típico con el SYSTEM, las herramientas y el primer mensaje REALES, y supone una
-trayectoria (turnos, imágenes, llamadas a literature, salida por turno). Caché automática: cada turno
-lee el prefijo anterior y escribe lo nuevo (escritura 5 min = 1.25×). Imagen de 1152×384 ≈ w·h/750 tokens.
-Con clave: --exact cuenta el prefijo real con el endpoint de token counting para calibrar chars/token.
+Builds a typical episode with the REAL SYSTEM, tools and first message, and assumes a
+trajectory (turns, images, literature calls, output per turn). Automatic cache: each turn
+reads the previous prefix and writes the new part (5 min write = 1.25×). A 1152×384 image ≈ w·h/750 tokens.
+With a key: --exact counts the real prefix with the token counting endpoint to calibrate chars/token.
 
-Uso: python eval/estimate_cost.py [--exact]
+Usage: python eval/estimate_cost.py [--exact]
 """
 from __future__ import annotations
 
@@ -22,31 +22,31 @@ from eval.ds_common import TILE_COST_UNIT, load_episodes, pair_for  # noqa: E402
 from eval.summarize_agent import PRICES  # noqa: E402
 
 IMG_TOK = 1152 * 384 / 750
-SCEN = {  # turnos de API, imágenes, llamadas a literature (fracción de episodios), tokens de salida por turno
-    "bajo": dict(turns=4, images=1, lit=0.2, out_per_turn=200),
-    "típico": dict(turns=7, images=2, lit=0.5, out_per_turn=400),
-    "alto": dict(turns=10, images=3, lit=1.0, out_per_turn=900),
+SCEN = {  # API turns, images, literature calls (fraction of episodes), output tokens per turn
+    "low": dict(turns=4, images=1, lit=0.2, out_per_turn=200),
+    "typical": dict(turns=7, images=2, lit=0.5, out_per_turn=400),
+    "high": dict(turns=10, images=3, lit=1.0, out_per_turn=900),
 }
-CAMPAIGN = [  # (etiqueta, modelo, episodios × repeticiones)
+CAMPAIGN = [  # (label, model, episodes × repetitions)
     ("dev Sonnet full ×1", "claude-sonnet-5-5", 24),
     ("test subset_v1 Opus full ×3", "claude-opus-5-5", 48 * 3),
     ("test subset_v1 Opus no_vision ×3", "claude-opus-5-5", 48 * 3),
     ("test subset_v1 Opus no_literature ×3", "claude-opus-5-5", 48 * 3),
     ("test subset_v1 Opus no_metadata ×3", "claude-opus-5-5", 48 * 3),
-    ("[opcional] test full_v1 Opus full ×3", "claude-opus-5-5", 48 * 3),
-    ("[opcional] test subset_v1 Sonnet full ×3", "claude-sonnet-5-5", 48 * 3),
+    ("[optional] test full_v1 Opus full ×3", "claude-opus-5-5", 48 * 3),
+    ("[optional] test subset_v1 Sonnet full ×3", "claude-sonnet-5-5", 48 * 3),
 ]
 
 
 def episode_tokens(prefix_tok, sc, chars_per_tok):
-    tool_res = 120 / chars_per_tok * 4          # resultados JSON cortos
-    lit_tok = 6000 / chars_per_tok              # literature devuelve ≤ 6000 caracteres
+    tool_res = 120 / chars_per_tok * 4          # short JSON results
+    lit_tok = 6000 / chars_per_tok              # literature returns ≤ 6000 characters
     grow = [sc["out_per_turn"] + tool_res] * sc["turns"]
     extra = sc["images"] * IMG_TOK + sc["lit"] * lit_tok
     reads = writes = out = 0.0
     p = prefix_tok
     for t in range(sc["turns"]):
-        reads += p if t > 0 else prefix_tok * 0.8   # 1.er turno: system+tools ya en caché (~80 % del prefijo)
+        reads += p if t > 0 else prefix_tok * 0.8   # 1st turn: system+tools already cached (~80 % of the prefix)
         new = grow[t] + extra / sc["turns"]
         writes += (prefix_tok * 0.2 if t == 0 else 0) + new
         out += sc["out_per_turn"]
@@ -73,10 +73,10 @@ def main():
                                     messages=[{"role": "user", "content": first}]).input_tokens
         cpt = len(text) / max(1, n - 286)
         prefix = n
-        print(f"token counting real: prefijo = {n} tokens → {cpt:.2f} caracteres/token")
+        print(f"real token counting: prefix = {n} tokens → {cpt:.2f} characters/token")
     lit = len(make_literature(True)("x"))
-    print(f"prefijo (system+tools+episodio) ≈ {prefix:.0f} tokens; literature ≈ {lit / cpt:.0f} tokens; imagen ≈ {IMG_TOK:.0f}")
-    print("\n| tramo | modelo | episodios | " + " | ".join(f"USD {k}" for k in SCEN) + " |")
+    print(f"prefix (system+tools+episode) ≈ {prefix:.0f} tokens; literature ≈ {lit / cpt:.0f} tokens; image ≈ {IMG_TOK:.0f}")
+    print("\n| segment | model | episodes | " + " | ".join(f"USD {k}" for k in SCEN) + " |")
     print("|---|---|---:|" + "---:|" * len(SCEN))
     tot = {k: 0.0 for k in SCEN}; tot_req = {k: 0.0 for k in SCEN}
     for lab, model, n in CAMPAIGN:
@@ -89,8 +89,8 @@ def main():
             if not lab.startswith("["):
                 tot_req[k] += usd
         print(f"| {lab} | {model} | {n} | " + " | ".join(f"{u:.2f}" for u in row) + " |")
-    print("| **total obligatorio** | | | " + " | ".join(f"**{tot_req[k]:.2f}**" for k in SCEN) + " |")
-    print("| total con opcionales | | | " + " | ".join(f"{tot[k]:.2f}" for k in SCEN) + " |")
+    print("| **required total** | | | " + " | ".join(f"**{tot_req[k]:.2f}**" for k in SCEN) + " |")
+    print("| total with optionals | | | " + " | ".join(f"{tot[k]:.2f}" for k in SCEN) + " |")
 
 
 if __name__ == "__main__":

@@ -1,16 +1,16 @@
-"""rule_policy: la mejor regla SIN LLM con las mismas señales numéricas que tendrá el agente.
+"""rule_policy: the best rule WITHOUT an LLM using the same numerical signals that the agent will have.
 
-Familia de reglas (secuencial, por región):
+Rule family (sequential, per region):
   1. bse_low → segment.
-  2. Si la std de la fracción entre miembros ≤ t_std (pp) → aceptar.
-  3. Si no, pedir la siguiente vista de `order` (hasta max_views en total, y dentro del presupuesto),
-     segmentar; aceptar si la std de esa vista ≤ t_std o si |f_nueva − f_anterior| ≤ t_agree (pp).
-  4. Al agotar vistas: `fallback` = abstain | accept.
-  Estimación aceptada: `combine` = min_std (vista con menor std) | mean (media de vistas vistas).
+  2. If the std of the fraction across members ≤ t_std (pp) → accept.
+  3. Otherwise, request the next view in `order` (up to max_views in total, and within budget),
+     segment; accept if that view's std ≤ t_std or if |f_new − f_previous| ≤ t_agree (pp).
+  4. When views are exhausted: `fallback` = abstain | accept.
+  Accepted estimate: `combine` = min_std (view with lowest std) | mean (mean of the views seen).
 
-Ajuste por fold SOLO con predicciones cross-fit de los dos especímenes de entrenamiento
-(modelo de un espécimen → ROIs del otro). Objetivo declarado (OBJECTIVE) y rejilla (GRID) fijados
-el 2026-12-15 ~19:20, antes de ver resultados de test del segmentador o de cualquier política.
+Per-fold fitting ONLY with cross-fit predictions from the two training specimens
+(model from one specimen → ROIs of the other). Declared objective (OBJECTIVE) and grid (GRID) fixed
+on 2026-12-15 ~19:20, before seeing any segmenter test results or any policy results.
 """
 
 from __future__ import annotations
@@ -25,12 +25,12 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 TOL_PP = 5.0
 OBJECTIVE = {
-    "ok_accept": 1.0,         # aceptada y |error| ≤ 5 pp
-    "wrong_stop": -2.0,       # aceptada y |error| > 5 pp
+    "ok_accept": 1.0,         # accepted and |error| ≤ 5 pp
+    "wrong_stop": -2.0,       # accepted and |error| > 5 pp
     "abstain": 0.0,
-    "cost_unit": "coste de una vista de 10 µs en el recorte 1024² (10 485 760)",
-    "lambdas": [0.0, 0.05, 0.1, 0.25, 0.5],  # penalización por unidad de coste → curva error-coste-cobertura
-    "tie_break": "mayor utilidad, luego menor coste medio, luego menos vistas máximas",
+    "cost_unit": "cost of one 10 µs view on the 1024² crop (10 485 760)",
+    "lambdas": [0.0, 0.05, 0.1, 0.25, 0.5],  # penalty per cost unit → error-cost-coverage curve
+    "tie_break": "higher utility, then lower mean cost, then fewer max views",
 }
 COST_UNIT = 10e-6 * 1e6 * 1024 * 1024
 OTHER = ("bse_high", "se_low", "se_high")
@@ -38,7 +38,7 @@ GRID = {
     "order": [list(p) for p in itertools.permutations(OTHER)],
     "max_views": [1, 2, 3, 4],
     "t_std": [0.5, 1.0, 2.0, 3.0, 5.0, 1e9],
-    "t_agree": [-1.0, 2.0, 3.0, 5.0, 8.0],   # -1 = desactivado
+    "t_agree": [-1.0, 2.0, 3.0, 5.0, 8.0],   # -1 = disabled
     "fallback": ["abstain", "accept"],
     "combine": ["min_std", "mean"],
 }
@@ -49,7 +49,7 @@ def run_rule(session, p):
     seen = []
     for v in views:
         if session.cost + (0 if v in session.requested else session.available_views[v]) > session.budget + 1e-8:
-            continue  # vista fuera de presupuesto: probar la siguiente (p. ej. se_low es barata)
+            continue  # view over budget: try the next one (e.g. se_low is cheap)
         session.request_view(v)
         s = session.segment(v)
         seen.append((v, s))
@@ -79,7 +79,7 @@ def utility(decisions, lam):
 
 
 def crossfit_tables(pred_csv, held_out):
-    """Filas cross-fit válidas para el fold: ni el modelo ni la ROI son del held-out."""
+    """Valid cross-fit rows for the fold: neither the model nor the ROI belong to the held-out."""
     df = pd.read_csv(pred_csv)
     cf = df[(df.role == "crossfit") & (df.specimen != held_out) & (df.model_train_set != held_out)]
     assert held_out not in set(cf.specimen) and held_out not in set(cf.model_train_set)
@@ -96,7 +96,7 @@ def fit_rule(tables, regions_by_roi, lam, budget=float("inf")):
     for combo in itertools.product(*[GRID[k] for k in keys]):
         p = dict(zip(keys, combo))
         if p["max_views"] == 1 and (p["order"] != GRID["order"][0] or p["t_agree"] != -1.0 or p["combine"] != "min_std"):
-            continue  # combinaciones equivalentes
+            continue  # equivalent combinations
         decs = []
         for roi, rows, ref in tables:
             s = TableSession(regions_by_roi[roi], rows, budget)

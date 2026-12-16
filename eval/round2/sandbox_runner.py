@@ -1,10 +1,10 @@
-"""Ejecuta código escrito por el diseñador (Claude) en un proceso aparte, SOLO con datos de entrenamiento.
+"""Runs code written by the designer (Claude) in a separate process, ONLY with training data.
 
-Modos:
-  analyze  <code.py> <data.json> <out.json>  → ejecuta el código con `episodes` (datos del fold) y captura stdout.
-  evaluate <code.py> <data.json> <out.json>  → la política (fit/act) en validación cruzada dentro de los
-                                               dos especímenes de entrenamiento (ajusta en uno, evalúa en el otro).
-No hay etiquetas del espécimen held-out en data.json: lo construye design_policy.fold_data().
+Modes:
+  analyze  <code.py> <data.json> <out.json>  → runs the code with `episodes` (fold data) and captures stdout.
+  evaluate <code.py> <data.json> <out.json>  → the policy (fit/act) in cross-validation within the
+                                               two training specimens (fit on one, evaluate on the other).
+There are no held-out specimen labels in data.json: design_policy.fold_data() builds it.
 """
 from __future__ import annotations
 
@@ -25,13 +25,13 @@ class Budget(Exception):
 
 
 def public_episode(ep):
-    """Lo que la política ve en `act`: metadatos y costes, nunca segmentaciones ni la referencia."""
+    """What the policy sees in `act`: metadata and costs, never segmentations or the reference."""
     return {k: ep[k] for k in ("sem", "kv", "etching", "kind", "specimen_state", "condition_seen_by_segmenter",
                                "lam")} | {"views": {v: {"cost_units": d["cost_units"]} for v, d in ep["views"].items()}}
 
 
 def run_policy(ns, state, ep):
-    """Devuelve (decisión, vistas pedidas, coste en unidades C)."""
+    """Returns (decision, requested views, cost in C units)."""
     requested = ["bse_low"]
 
     def observe(view):
@@ -133,7 +133,7 @@ def main():
                 if "fit" not in ns or "act" not in ns:
                     raise ValueError("the code must define fit(train_episodes) and act(state, episode, observe)")
                 res["evaluation"] = evaluate(ns, episodes)
-    except Exception:  # noqa: BLE001 — el error se devuelve al diseñador
+    except Exception:  # noqa: BLE001 — the error is returned to the designer
         res["error"] = traceback.format_exc(limit=4)[-3000:]
     res["stdout"] = buf.getvalue()[-6000:]
     json.dump(res, open(out_p, "w", encoding="utf-8"), indent=1, default=str)

@@ -1,16 +1,16 @@
-"""Políticas sin LLM sobre el segmentador U-Net, por fold. Imágenes de test SOLO vía Replay.
+"""Non-LLM policies on the U-Net segmenter, per fold. Test images ONLY via Replay.
 
-Políticas:
-  unet_always_low      bse_low, aceptar siempre
-  unet_always_high     bse_low + bse_high, aceptar bse_high
-  unet_random_up@f     bse_high en round(f·4) ROIs al azar (semillas 0-19), aceptar siempre
-  unet_random_matched  mismo coste extra total por fold que rule_policy@λ, vistas al azar (semillas 0-19),
-                       estimación = vista con menor std, aceptar siempre
-  rule_policy@λ        eval/rule_policy.py ajustada con cross-fit de los especímenes de entrenamiento
-  training_mean        control del starter
+Policies:
+  unet_always_low      bse_low, always accept
+  unet_always_high     bse_low + bse_high, accept bse_high
+  unet_random_up@f     bse_high on round(f·4) random ROIs (seeds 0-19), always accept
+  unet_random_matched  same total extra cost per fold as rule_policy@λ, random views (seeds 0-19),
+                       estimate = view with lowest std, always accept
+  rule_policy@λ        eval/rule_policy.py fitted with cross-fit of the training specimens
+  training_mean        starter control
 
-Uso: python eval/run_policies.py --config subset_v1
-Salida: results/policies/<config>/{roi_results.csv, summary.json, rule_params.json, traces.jsonl}
+Usage: python eval/run_policies.py --config subset_v1
+Output: results/policies/<config>/{roi_results.csv, summary.json, rule_params.json, traces.jsonl}
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def main():
         ens = Ensemble(a.config, pair)
         mk = lambda region: ReplaySession(region, ds.image, a.config, pair, ensemble=ens)  # noqa: E731
 
-        # Pre-segmentar (cache) vía Replay; las sesiones de política se crean después, cada una con su coste.
+        # Pre-segment (cache) via Replay; policy sessions are created afterwards, each with its own cost.
         for region in test:
             s = mk(region)
             for v in region["views"]:
@@ -89,7 +89,7 @@ def main():
                 add(f"rule_policy@{lam}", region, s, d, held_out)
                 traces.append({"policy": f"rule_policy@{lam}", "roi": region["roi"], "trace": s.trace})
                 extra += s.cost - view_cost(region, "bse_low")
-            # Comparador aleatorio con el mismo coste extra total en el fold.
+            # Random comparator with the same total extra cost in the fold.
             for seed in SEEDS:
                 rng = np.random.default_rng(seed)
                 cands = [(i, v) for i in range(len(test)) for v in ("bse_high", "se_low", "se_high")]
@@ -110,9 +110,9 @@ def main():
         for region in test:
             s = mk(region); s.request_view("bse_low")
             add("training_mean", region, s, s.decide("accept", tm), held_out)
-        print(f"fold {held_out} hecho", flush=True)
+        print(f"fold {held_out} done", flush=True)
 
-    # Puntuación: solo aquí se leen etiquetas del held-out.
+    # Scoring: held-out labels are read only here.
     rows = []
     for d in decisions:
         truth = ds.label(d["region"]["roi"])

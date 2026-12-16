@@ -1,7 +1,7 @@
-"""¿El dataset completo son las mismas 12 regiones? Agrupa por (Sample, Kind, Etching)
-y compara la máscara binaria de carburo (magenta) de todas sus adquisiciones.
+"""Is the full dataset the same 12 regions? Group by (Sample, Kind, Etching)
+and compare the binary carbide mask (magenta) across all of their acquisitions.
 
-Uso: python -I eval/inventory_regions.py data/hcci_full/HCCI_Dataset.zip
+Usage: python -I eval/inventory_regions.py data/hcci_full/HCCI_Dataset.zip
 """
 import hashlib, io, sys, zipfile
 from pathlib import Path

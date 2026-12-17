@@ -1,6 +1,6 @@
-# high_gate@2/3 is confirmed on new data; learned policies do not transfer across specimens
+# Claude ran the microscope and lost to "always buy the good scan"; a simple abstention gate beat both, mostly on near-noise images
 
-**Microscopy Hackathon 3 · Challenge 3.19 "Know when to stop" · one-person project** · code, lab notebook (`BITACORA.md`) and pre-registration (`eval/PREREG_domain_shift.md`) are in this repository.
+**Microscopy Hackathon 3 · Challenge 3.19 "Know when to stop" · one-person project, built with Claude Code (see end)** · code, lab notebook (`BITACORA.md`), pre-registration (`eval/PREREG_domain_shift.md`) and a results notebook (`notebooks/results.ipynb`) are in this repository.
 
 ## Problem and rules
 - **Measurement.** We measure the area fraction of eutectic carbides in SEM images of high-chromium white cast iron.
@@ -9,7 +9,7 @@
 - **Rules followed.**
   - Folds are by specimen (3 specimens); nothing from the held-out specimen tunes anything.
   - At evaluation, images come only through the starter's `Replay`.
-  - Tolerance, objective, seeds and test sets were pre-registered, with file hashes, before each test run.
+  - Tolerance, objective, seeds and test sets were pre-registered, with file hashes, before each test run. Post hoc and exploratory analyses are labelled.
   - Random baselines use seeds 0–19, with the full distribution reported.
 
 ## 1 · Segmenter (declared primary result)
@@ -22,7 +22,7 @@
 - **Effect.** `bse_low` alone now gives 43 % wrong stops.
 - **Confidence lies.** One prediction reads 0.0 % carbide against a 20.9 % reference, with 0.02 pp ensemble spread. All members share the blind spot, so ensemble agreement is not reliability.
 
-**Two pre-registered rounds, each on 48 shifted episodes (one per region × tile, seeded, no overlap).** Round 2 was decided after round 1 and frozen before it was evaluated. Utility is at λ = 0.1, macro over specimens; spreads are mean [min, max].
+**Two pre-registered rounds, each on 48 shifted episodes (one per region × tile, seeded, no overlapping episodes, but the same 12 regions and 48 tiles under different conditions).** Round 2 was decided after round 1 and frozen before it was evaluated. Utility is at λ = 0.1, macro over specimens; spreads are mean [min, max].
 
 | policy | round 1 | round 2 |
 |---|---:|---:|
@@ -48,13 +48,13 @@
   - Total API cost: 26.85 USD.
 - `high_gate@2/3` was designed *after* seeing round 1 and is labelled post hoc there.
 
-**Round 2 · Claude as protocol designer** (pre-registered confirmation).
+**Round 2 · Claude as protocol designer** (pre-registered).
 - **How it works.**
   - In clean API sessions, with no access to round-1 results, Claude Opus 5.5 saw only the cross-fit data of each fold's two training specimens.
   - It cross-validated drafts between them and submitted deterministic, auditable Python (`fit`, `act`).
   - There are two arms, with and without the Valency notes (frozen before round 1), with 3 designs each, run in 18 sessions. Total cost: 8.45 USD.
 - **Pre-registered verdicts:**
-  - `high_gate@2/3` beats the trivial control on new episodes (+0.40 vs +0.32): **confirmed**.
+  - `high_gate@2/3` beats the trivial control again (+0.40 vs +0.32), but see the robustness check below.
   - The Claude-designed rules do not beat it (+0.24); they only marginally beat the pre-registered rules.
   - **Literature: no effect.** The two arms score exactly the same (+0.24 each), although the `lit` designs cite the notes in their rules.
   - The frozen round-1 agent does **not replicate** (+0.14).
@@ -66,15 +66,23 @@
   - Their internal cross-validation looked best exactly on that fold (0.78–0.82).
 - This matches round 1, where the calibrator fitted across specimens also failed to transfer.
 
+**Robustness check (post hoc, after an external review; saved results only).** `high_gate@2/3` − `always_high`:
+- Round 2: +0.08, 95 % bootstrap CI over regions [−0.19, +0.38]: it avoids 7 wrong stops and rejects 10 correct answers. Round 1: +0.04 [−0.17, +0.27].
+- **Almost all of the gain is on the VEGA3**, whose images are near noise; without it the gap is −0.01 (round 2) and +0.02 (all 496).
+- **It depends on the −2 penalty**: with −1 the gate loses (−0.06 in round 2) or ties (496); with −3 it wins clearly (+0.23).
+- On all 496 shifted episodes the gap is +0.18 [+0.05, +0.29], but that is where the gate was designed.
+
 ## Takeaways
-1. **The rule that survives is the simplest one.** Buy the good view, and abstain when calibrated confidence is low. It held up on fresh episodes; everything more flexible did not.
-2. **Learned policies do not transfer across specimens** when only two training specimens are available. This held whether the policy was a calibrated rule, an LLM operator or LLM-written code. Cross-validation between two similar specimens gave false confidence. The bottleneck is specimen diversity, not model capacity.
+1. **A simple gate beat always buying the good scan in both rounds, mostly by refusing near-noise VEGA3 images.** Same 12 regions and 3 specimens throughout: suggestive, not conclusive.
+2. **Nothing more flexible transferred to the held-out specimen** with two training specimens: not the calibrated rule's view choice, not the LLM operator, not LLM-written code. Cross-validation between two similar specimens gave false confidence. The gate itself uses a calibrator learned on two specimens, so what failed was mainly *which view to buy*. We did not test whether more specimens or more instruments would fix it; both are candidates.
 3. **Claude did real scientific work, and we measured it honestly.**
-   - It ran the instrument, and its value came from refusing on unreadable images.
+   - It ran the instrument, and its value came from refusing unreadable images.
    - It wrote auditable policies whose failure can be read line by line.
-   - Vision and literature did not change decisions; training-derived context did.
+   - Training-derived metadata mattered most. Vision changed actions (19 % vs 8 % between repetitions) and cut wrong stops, but did not improve utility. Literature changed nothing measurable (9 % vs 8 %; equal scores with and without it).
 
 **Limitations.**
-- Only 3 specimens and 12 distinct regions, with correlated tiles: we use macro averages and no per-episode significance tests.
+- Only 3 specimens and 12 distinct regions, with correlated tiles: we use macro averages, and per-region bootstrap intervals are wide.
 - The reference masks are approximate.
-- The shift extension and round 2 were decided after earlier results; this is declared, and both were pre-registered before their test runs.
+- The shift extension and round 2 were decided after earlier results; this is declared, and both were pre-registered before their test runs. Header times in the lab notebook were approximate; git times are authoritative and confirm the order (PREREG §11; `eval/verify_hashes.py` checks all 14 pre-registered hashes).
+
+**Use of AI tools.** Claude Code (Claude Opus 5.5) wrote most of the code, ran the experiments and analyses, and drafted and translated the documentation. Jesús chose the challenge and design, set the rules, made the logged decisions (extension, post hoc labelling, round 2, what to freeze and report), wrote the microscopist heuristics and reviewed results. Claude via the API is also the object of study (operator and designer); Valency supplied the literature notes. Details in the README.

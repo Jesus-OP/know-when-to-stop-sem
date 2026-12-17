@@ -1,7 +1,9 @@
 # Know when to stop: an SEM acquisition agent for carbide fractions in HCCI
 
-Microscopy Hackathon 3, challenge 3.19 ("Know when to stop"). One-person project.
-Everything here is reproducible from the scripts. The full lab notebook is [`BITACORA.md`](BITACORA.md); it records every number, decision and correction with its date. It and the pre-registration were written in Spanish and translated to English before publication; the Spanish originals are kept verbatim in [`docs/original_es/`](docs/original_es).
+Microscopy Hackathon 3, challenge 3.19 ("Know when to stop"). One-person project, built with heavy use of Claude Code; see [Use of AI tools](#use-of-ai-tools).
+
+**In one sentence.** We put Claude in charge of the acquisition decision, measured it carefully, and it lost to the trivial control "always buy the good scan". A simple abstention gate (`high_gate@2/3`: buy `bse_high`, abstain if calibrated P(ok) < 2/3) beat that control in both rounds (+0.49 vs +0.44, +0.40 vs +0.32), mostly by rejecting near-noise VEGA3 images. Same 12 regions and 3 specimens in both rounds: **suggestive, not conclusive** (round-2 gap +0.08, 95 % CI [−0.19, +0.38]; see [Robustness](#robustness-of-the-high_gate-result-post-hoc-2026-12-17)).
+Everything here is reproducible from the scripts. The full lab notebook is [`BITACORA.md`](BITACORA.md); it records every number, decision and correction with its date (header times there are approximate; git commit times are authoritative, see PREREG §11). It and the pre-registration were written in Spanish and translated to English before publication; the Spanish originals are kept verbatim in [`docs/original_es/`](docs/original_es).
 
 ## The problem
 
@@ -17,6 +19,7 @@ A wrong accepted answer (more than 5 pp from the reference mask) is worse than a
   - Folds are by specimen. Nothing from the held-out specimen (images or masks) is used to train or tune anything: thresholds, gates, calibrators, prompts.
   - At evaluation time, images come only through the starter's `Replay`.
   - Tolerance, objective, grids, seeds and the LLM test set were **pre-registered before any test inference** ([`eval/PREREG_domain_shift.md`](eval/PREREG_domain_shift.md)).
+  - Not everything is pre-registered. Post hoc and exploratory analyses (`high_gate` in round 1, the per-fold look at round 2, the robustness tables) are labelled as such where they appear.
 
 ## Main result: the starter's standard evaluation (declared primary result)
 
@@ -57,7 +60,7 @@ Values are macro-averaged over specimens. The `llm_subset` column covers 48 shif
 
 Findings:
 - **In domain, knowing when to stop works.** The calibrated rule beats every control, including the equal-cost random control.
-- **Under instrument shift, both pre-registered rules lose to the trivial `always_high` control.** The calibrator was fit with single-specimen models. With `subset_v1` it is too cautious; with `full_v1` it becomes over-confident. *Confidence calibrated across specimens does not transfer* when there are only 3 specimens.
+- **Under instrument shift, both pre-registered rules lose to the trivial `always_high` control.** The calibrator was fit with single-specimen models. With `subset_v1` it is too cautious; with `full_v1` it becomes over-confident. What fails to transfer is mostly the *view choice*: the same calibrator, used only as an abstention gate on `bse_high` (`high_gate`, below), does better than `always_high`.
 - **Training on the full dataset mitigates the shift.** `bse_low` MAE under shift drops from 12.2 pp to 5.1 pp ([figure](figures/domain_shift_full_v1.png)).
 
 ![domain shift](figures/domain_shift_subset_v1.png)
@@ -102,14 +105,17 @@ What this shows:
 - **Where the agent helps.** On the near-noise VEGA3 images it abstains in 61 % of episodes and scores +0.13, against −0.10 for `always_high`.
 - **Where it hurts.** On the Helios NanoLab at 5 and 20 kV it abstains when it didn't need to (+0.52 against +0.90).
 - **Ablations.** The training-only metadata matter most: without them the agent buys far fewer views and makes twice as many wrong stops.
-- **Vision does not help.** Without images the score is the same or better, with fewer wrong stops.
-- **The literature tool was used in only 1 % of episodes.** The gap with the no-literature run is noise between repetitions, not an effect of Valency.
+- **Vision changes decisions but does not improve utility.** Without `look`, the action changes in 19 % of episodes, against 8 % between repetitions of the same configuration. Wrong stops drop from 8 % to 1 % and coverage drops too; utility is +0.44 vs +0.42. With the image, the agent talks itself into accepting more often.
+- **The literature tool was used in only 1 % of episodes.** Removing it changes the action in 9 % of episodes, the same as the 8 % between repetitions: the gap with the no-literature run is noise, not an effect of Valency.
 
 Example traces were picked by a fixed rule: `results/agent/subset_v1/test/claude-opus-5-5__lam0.1__full/example_traces.md`.
 
 ![agent](figures/agent_subset_v1.png)
 
-### Round 2: Claude as protocol designer (pre-registered confirmation on 48 new episodes)
+### Round 2: Claude as protocol designer (pre-registered, 48 different episodes)
+
+The round-2 episodes are new (region, tile, condition) triples, but **the same 12 regions and the same 48 tiles**, each under a different microscope or voltage than in round 1. Also, `high_gate@2/3` had already been seen to beat `always_high` on all 496 shifted episodes (+0.43 vs +0.25), which include the round-2 episodes. Both facts are in the pre-registration; they limit how independent round 2 is.
+
 
 Pre-registered in [`eval/PREREG_domain_shift.md`](eval/PREREG_domain_shift.md) §8, frozen before any evaluation on the new subset.
 - **Setup.** In clean API sessions (no access to round-1 results), Claude Opus 5.5 gets only the cross-fit data of the two training specimens of each fold.
@@ -127,9 +133,23 @@ Pre-registered in [`eval/PREREG_domain_shift.md`](eval/PREREG_domain_shift.md) �
 
 - **The designed rules do not beat the trivial control.** On the two heat-treated held-out specimens they do beat it (+0.35 to +0.51 against +0.33). On the as-cast specimen they collapse (−0.16 against +0.32): designed on two similar specimens, they learned that SE views are reliable, which is false on the third. Their internal cross-validation looked best exactly on that fold.
 - **Literature: no effect** (0.00 difference between arms).
-- **The round-1 agent does not replicate** on new episodes.
-- **`high_gate@2/3` is confirmed out of sample.** It is the only positive result of round 2.
+- **The round-1 agent does not replicate** on the round-2 episodes.
+- **`high_gate@2/3` held** (+0.40 vs +0.32), the only positive result of round 2. The gap is small and uncertain (next section).
 - Cost of round 2: 8.45 USD.
+
+## Robustness of the `high_gate` result (post hoc, 2026-12-17)
+
+Added after an external review, from saved per-episode results only (no training, no API calls): [`eval/posthoc/robustness.py`](eval/posthoc/robustness.py) → [`results/posthoc/robustness.md`](results/posthoc/robustness.md). Not pre-registered.
+
+| set | `high_gate@2/3` − `always_high` | 95 % CI (bootstrap over regions) | wrong stops avoided / correct rejected | gap without VEGA3 | gap with penalty −1 / −3 |
+|---|---:|---|---:|---:|---|
+| round 1 (48) | +0.04 | [−0.17, +0.27] | 6 / 10 | −0.06 | −0.08 / +0.17 |
+| round 2 (48) | +0.08 | [−0.19, +0.38] | 7 / 10 | −0.01 | −0.06 / +0.23 |
+| all shifted (496) | +0.18 | [+0.05, +0.29] | 88 / 88 | +0.02 | +0.00 / +0.35 |
+
+- **The gain comes almost entirely from one microscope, the VEGA3**, whose images are close to noise (`always_high` makes 51 % wrong stops there over the 496 episodes). Without it the gap is about zero. The gate is a useful detector of unreadable images, not a better policy in general.
+- **It depends on the −2 penalty**, which the challenge fixes. With −1 it loses or ties; with −3 it wins clearly.
+- **The 496-episode interval excludes zero, but that set is where the gate was designed** (post hoc on round 1), so it is not independent evidence.
 
 ## Error analysis
 
@@ -164,6 +184,9 @@ python eval/ds_manifest.py
 python eval/ds_segment.py --config subset_v1 ; python eval/ds_policies.py --config subset_v1
 python eval/plot_domain_shift.py --config subset_v1
 python eval/posthoc/posthoc_rule.py --config subset_v1   # POST HOC analysis
+python eval/posthoc/robustness.py                         # POST HOC: bootstrap, per microscope, penalty (saved results only)
+python eval/verify_hashes.py                              # check the pre-registered sha256 hashes against the named commits
+# notebook: notebooks/results.ipynb reads saved results only (trace, tables, error-cost-coverage curve)
 
 # error analysis
 python eval/error_analysis.py
@@ -182,12 +205,26 @@ python eval/rehearse.py --i 0 --calls "[]"         # play the agent by hand on a
 - `results/`: small summaries (large files are git-ignored).
 - `figures/`: figures.
 - `starter/`: the challenge starter, as a submodule.
+- `notebooks/`: a short notebook that reads saved results (no GPU, no API key needed).
 
 ## Limitations
 
 - Only 3 specimens and 12 distinct regions, and tiles and conditions are strongly correlated. We report macro averages per specimen and no per-episode significance tests.
 - The reference masks are approximate (WEKA + manual correction).
 - The domain-shift extension was decided after seeing that the standard setting is nearly trivial. That motivation is post hoc and is declared as such.
+- Round 2 reuses the same regions and tiles as round 1, and the round-2 margin of `high_gate` is within noise (see Robustness). A truly independent test needs new specimens.
+- We did not test *why* nothing learned transfers. More specimens is one candidate; more instruments is another (training on all instruments of the same specimens cut the `bse_low` shift error from 12.2 to 5.1 pp).
+- Times in the lab notebook and pre-registration headers were approximate and some are wrong; the git commit times are authoritative (PREREG §11).
+
+## Use of AI tools
+
+This is a one-person project built with extensive help from AI, declared here in full.
+
+- **Claude Code** (Anthropic's coding agent, Claude Opus 5.5) wrote most of the code in this repository, ran the training and evaluation scripts, computed the analyses, drafted the README, summary, lab notebook entries and video script, and translated the documentation from Spanish to English. The local instructions file it worked from (`CLAUDE.md`) was removed from the public history (PREREG §10); its content is the project rules summarised in this README and the lab notebook.
+- **Jesús** chose the challenge and the overall design (agent with tools, ablations, LLM-free baseline as the success criterion), set the non-negotiable rules (folds by specimen, `Replay` only, pre-registration, seeds 0–19), took the decisions logged in `BITACORA.md` (domain-shift extension, post hoc labelling, round 2, when to freeze and what to report), wrote the microscopist heuristics in the agent prompt, set up the API key and the Valency MCP, and reviewed the results.
+- **Claude (API)** is also the object of study: Opus 5.5 and Sonnet 5.5 act as the operator agent (round 1) and as the policy designer (round 2). Their cost is reported with each result.
+- **Valency** (MCP) supplied the literature notes in `agent/literature_cache.json`, with citations.
+- An independent review of the submission by a teammate's Claude session (2026-12-17) prompted the robustness section and the corrections in PREREG §11.
 
 ## License
 

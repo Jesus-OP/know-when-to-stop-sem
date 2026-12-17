@@ -2,6 +2,9 @@
 
 Rewritten on 2026-12-17 after an external review: the headline no longer claims confirmation on new data, the vision claim is corrected, and the close no longer says every number is pre-registered. Narration is ~140 words/min, 270 words (~1:55, tight: speak briskly or cut the 0:15 block); times are cumulative; v1-v3 are in git history.
 
+
+**Slides:** [`docs/slides/video_deck.pptx`](slides/video_deck.pptx), 8 slides that follow the blocks below (blocks 1 and 6 take two slides each). The narration is in each slide's speaker notes. Rebuild with `node docs/slides/build_deck.js` (see its header).
+
 ---
 
 ### 0:00–0:15 · Headline (screen: title card with the headline, then the two-round table from `docs/SUMMARY.md`)

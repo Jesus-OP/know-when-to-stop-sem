@@ -139,3 +139,32 @@ On the same day the repository was published, its history was rewritten to remov
 | `1d4f3cd` | `881f3f8` |
 | `3996cb3` | `6c0ecd7` |
 | `505cc2e` | `eaf533e` |
+
+## 11. Note on times, hashes and claims (2026-12-17, after an external review; nothing above is changed)
+An independent review of the repository (a teammate's Claude session) found three problems with how this record reads. They are corrected here; earlier sections are left as written.
+
+**11.1 Times.** The times in the headers of §7 and §8 ("~16:30", "~17:00") and in the lab notebook were approximate and written after the fact; several are wrong. Read literally, §7 looks as if the agent was frozen *after* its test result. **The authoritative times are the git commit times and the modification times of the saved result files**, and they show the intended order:
+
+| step | evidence | time (2026-12-16) |
+|---|---|---|
+| prompt iterations on dev (training specimens only) | `results/agent/subset_v1/dev/*/rep0.jsonl` | 11:42–11:46 |
+| agent frozen, hashes and test plan committed (§7) | commit `a8ea68c` | 11:47:29 |
+| agent runs on test (Opus ×3 × 4 configurations, Sonnet ×3) | `results/agent/subset_v1/test/*/rep*.jsonl` | 11:52–12:42 |
+| test result committed | commit `9a579b0` | 12:44:36 |
+| round 2 pre-registered and frozen (§8) | commit `674ec1b` | 16:57:13 |
+| technical fix before designing (§8.7) | commit `881f3f8` | 16:57:54 |
+| 18 design sessions and frozen agent on `round2_subset` | `results/round2/designs/`, `results/round2/*.log` | 16:59–17:05 |
+| designs committed | commit `db64e4a` | 17:05:43 |
+| round-2 evaluation written | `results/round2/design_episode_results__round2_subset.csv` | 17:06:31 |
+| round-2 result committed | commit `2585dad` | 17:07:43 |
+
+Note: `high_gate@t` (commit `eaf533e`, 11:04) was designed after seeing the domain-shift results of the pre-registered policies on all 496 shifted episodes, before the agent was frozen.
+
+**11.2 Hashes.** The hashes in §7-§8 were computed on Windows (`core.autocrlf=true`) on the bytes on disk at that moment. Files checked out by git had CRLF line endings; files just written had LF. So some hashes match the CRLF form and others the LF form of the committed file, which is why a check with a single form fails for some files. `python eval/verify_hashes.py` reads each file from the named commit and accepts either form: **all 14 hashes match** (agent files, `ds_manifest.py`, `run_agent.py`, `manifest.json` and `literature_cache.json` as CRLF; the three round-2 scripts as LF).
+
+**11.3 Claims that went beyond the data** (corrected in README and summary):
+- Round 2 was described as "confirmation on new data". It uses the same 12 regions and the same 48 tiles as round 1, each under a different condition, and `high_gate@2/3` had already been seen to win on the 496 shifted episodes that contain them. Round 2 was new episodes, not new samples.
+- The round-2 gap of `high_gate@2/3` over `always_high` (+0.08) has a 95 % bootstrap interval over regions of [−0.19, +0.38]; it comes almost entirely from the VEGA3 microscope and reverses with a −1 penalty. Post hoc analysis: `eval/posthoc/robustness.py`, `results/posthoc/robustness.md`.
+- "Vision did not change decisions" was wrong: removing vision changes the action in 19 % of episodes (8 % between identical repetitions). It did not improve utility.
+- "Learned policies do not transfer" was too broad: `high_gate` itself uses the calibrator learned on two specimens. What failed to transfer was mainly the choice of which view to buy.
+- "The bottleneck is specimen diversity" was not tested. Instrument diversity is an equally open candidate (training on all instruments of the same specimens cut the `bse_low` shift error from 12.2 to 5.1 pp).

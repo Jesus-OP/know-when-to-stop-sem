@@ -572,3 +572,22 @@ At the user's request, `CLAUDE.md` (local assistant instructions) is no longer t
 - Before the rewrite, a full backup bundle was saved outside the repo (`D:\Proyectos\MicHackaton-3.19_backup_before_rewrite.bundle`).
 - Checks: same 37 commits, with the same messages, dates and order, and no commit in `main` touches `CLAUDE.md`.
 - Commit references in this lab notebook and in the pre-registration were updated (old → new table in PREREG §10, full map in `docs/original_es/commit_id_map.txt`). The Spanish originals keep the old IDs verbatim.
+
+## 2026-12-17 12:10 · External review (Jorge's Claude) and corrections, all from saved results
+From now on, entry times are taken from the clock when the entry is written, not estimated.
+- **Review received** (a teammate's Claude session cloned the repo and recomputed from saved predictions). Verdict 7/10: method is serious, but the headline "confirmed on new data" does not hold. I checked every number it gave; **all of them reproduce**.
+- **New post hoc analysis** `eval/posthoc/robustness.py` → `results/posthoc/robustness.{json,md}` (no training, no API). `high_gate@2/3` − `always_high`, U@0.1, macro by specimen:
+  - round 1: +0.04, 95 % bootstrap over regions [−0.17, +0.27], avoids 6 wrong stops / rejects 10 correct;
+  - round 2: +0.08 [−0.19, +0.38], 7 / 10;
+  - 496 shifted: +0.18 [+0.05, +0.29], 88 / 88 (but this is where the gate was designed).
+  - Without VEGA3: −0.06 / −0.01 / +0.02. With penalty −1: −0.08 / −0.06 / +0.00; with −3: +0.17 / +0.23 / +0.35.
+  - VEGA3 over 496: `always_high` −0.63 (51 % wrong stops), `high_gate` +0.01.
+  - Agent (Opus, round 1): action disagreement full vs full between reps 8 %, vs no_vision 19 %, vs no_literature 9 %, vs no_metadata 19 %. Wrong stops: full 8 %, no_vision 1 %, no_literature 11 %, no_metadata 15 %.
+- **Times checked.** The "~" times in this notebook and in PREREG §7-§8 were wrong (e.g. "agent frozen ~16:30", "agent result ~19:00"). Git commits and file mtimes give the real, clean order: dev iterations 11:42-11:46, freeze `a8ea68c` 11:47, test runs 11:52-12:42, result `9a579b0` 12:44; round 2 prereg `674ec1b` 16:57, designs 16:59-17:05, committed `db64e4a` 17:05:43, evaluation 17:06:31, result `2585dad` 17:07. Recorded in PREREG §11 (old sections untouched).
+- **Hashes checked.** `eval/verify_hashes.py`: all 14 pre-registered sha256 match the files in the named commits; 11 as CRLF, 3 (round-2 scripts) as LF, because they were hashed on Windows with whatever line endings were on disk.
+- **Docs corrected** (README, SUMMARY, video script v4): new headline ("Claude lost to always-buy-the-good-scan; a simple gate beat both, mostly on near-noise VEGA3 images; suggestive, not conclusive"); round 2 described as same regions/tiles under other conditions; "vision did not change decisions" → "changed actions, not utility"; "learned policies do not transfer" narrowed to view choice; "bottleneck is specimen diversity" → untested, instrument diversity equally possible; script no longer says every number is pre-registered.
+- **Use of AI tools declared** in README and SUMMARY (Claude Code wrote most code/docs; Jesús's decisions listed). **Jesús must check that paragraph.**
+- **Deliverables added:** `notebooks/results.ipynb` (built by `notebooks/make_results_notebook.py`, executed, reads saved results only: tables, one trace, error-cost-coverage curve, robustness); `docs/SUMMARY.pdf` (2 pages, `docs/build_summary_pdf.py`, Edge headless; `pip install markdown==3.7` in `mic319`, docs only).
+- Posthoc per-episode CSVs are now versioned as `.csv.gz` so `robustness.py` runs on a fresh clone.
+- Not done, on purpose: no round 3 (same three specimens).
+- Pending: Jesús reviews the AI-use paragraph and the script; record the video; submit (export SUMMARY.pdf or paste into Google Doc).

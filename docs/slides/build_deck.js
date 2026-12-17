@@ -27,6 +27,23 @@ const THEME = {
 };
 const HEX = THEME.colors;
 
+
+// ---------- speaker notes from narration.json (same source as docs/VIDEO_SCRIPT.md)
+const NARR = JSON.parse(require("fs").readFileSync(path.join(__dirname, "narration.json"), "utf8"));
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`;
+const NOTE = (() => {
+  let t = 0;
+  const out = NARR.slides.map((sl, i) => {
+    const w = sl.text.split(/\s+/);
+    const t1 = t + (w.length / NARR.wpm) * 60 + NARR.pause_s;
+    const cue = i < NARR.slides.length - 1 ? `NEXT SLIDE AFTER: "…${w.slice(-4).join(" ")}"` : "END: stop recording.";
+    const n = `${mmss(t)}–${mmss(t1)}\n\n${sl.text}\n\n${cue}`;
+    t = t1;
+    return n;
+  });
+  return (i) => out[i];
+})();
+
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
 pres.title = "Know when to stop · MicroSapiens";
@@ -83,7 +100,7 @@ tb(s, [{ text: "Team MicroSapiens", options: { bold: true, color: HEX.lt1, break
   { x: 0.8, y: 5.55, w: 11.9, h: 0.75, fontSize: 13, color: C.accent3, objectName: "team" });
 tb(s, "Microscopy Hackathon 3 · Challenge 3.19 “Know when to stop”", { x: 0.8, y: 6.45, w: 11.7, h: 0.4, fontSize: 14,
   color: C.accent1, objectName: "event" });
-s.addNotes("0:00–0:08. We put Claude in charge of an electron microscope, measured it carefully, and it lost to the dumbest control: always buy the good scan.");
+s.addNotes(NOTE(0));
 
 // ---------- 2 · two-round table
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Headline" });
@@ -105,7 +122,7 @@ s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [6.1, 3.0, 3.0], fontFace: "+m
   rowH: 0.55, border: { type: "solid", pt: 0.75, color: "DDE2E6" }, valign: "middle", objectName: "two-round table" });
 tb(s, "Utility at λ = 0.1, macro over 3 specimens. Both rounds use the same 12 regions under other microscopes and voltages.",
   { x: 0.6, y: 6.15, w: 12.1, h: 0.4, fontSize: 12, italic: true, color: C.accent3, objectName: "caption" });
-s.addNotes("0:08–0:15. What beat that control, in both rounds, was a simple gate: buy the good scan, and refuse when calibrated confidence is low.");
+s.addNotes(NOTE(1));
 
 // ---------- 3 · task
 pres.addSection({ title: "Task" });
@@ -124,7 +141,7 @@ tb(s, [
   { text: "Buy better views, or accept a fraction, or abstain", options: { bullet: true, breakLine: true } },
   { text: "Folds by specimen; everything frozen before test", options: { bullet: true } },
 ], { x: 7.35, y: 5.15, w: 5.3, h: 1.5, fontSize: 16, color: C.text1, paraSpaceAfter: 6, objectName: "rules" });
-s.addNotes("0:15–0:35. The task: measure the carbide fraction in cast iron with an electron microscope. Start with a cheap noisy scan, buy better ones, then accept or abstain. Right scores plus one, wrong minus two, abstaining zero, and every scan costs. Folds by specimen, everything frozen before test.");
+s.addNotes(NOTE(2));
 
 // ---------- 4 · why hard
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Task" });
@@ -140,7 +157,7 @@ s.addImage({ path: FIG("error_confident.png"), x: 5.3, y: 1.75, w: 7.4, h: 3.26,
 tb(s, [{ text: "Confidence lies: ", options: { bold: true, color: HEX.accent1 } },
   { text: "the network says 0.0 % carbide with 0.02 pp spread; the truth is 20.9 %. All five ensemble members share the blind spot." }],
   { x: 5.3, y: 5.3, w: 7.4, h: 0.9, fontSize: 16, color: C.text1, objectName: "caption" });
-s.addNotes("0:35–0:55. Our U-Net cuts the error from fourteen points to 2.4. But on other microscopes the cheap scan fails 43 percent of the time, and confidence lies: here the network says zero percent carbide with almost no uncertainty. The truth is twenty-one.");
+s.addNotes(NOTE(3));
 
 // ---------- 5 · round 1
 pres.addSection({ title: "Rounds" });
@@ -161,7 +178,7 @@ s.addChart(pres.charts.BAR, [{ name: "round 1", labels: ["always good scan", "Cl
   x: 6.6, y: 1.5, w: 6.1, h: 5.2, barDir: "bar", catAxisOrientation: "maxMin", valAxisMinVal: 0, valAxisMaxVal: 60,
   chartColors: [HEX.accent3, HEX.accent1, HEX.accent1, HEX.accent1, "C3CAD0", HEX.accent2], barGapWidthPct: 60,
   ...chartBase("Round 1 utility (48 shifted episodes, mean of 3 runs)"), objectName: "round 1 chart" });
-s.addNotes("0:55–1:20. In round one, Claude ran the microscope. It cleared our pre-registered bar, 0.42 against 0.34, but not always-buy-the-good-scan at 0.44. Vision changed its decisions but did not raise its score; literature changed nothing. On a second set of episodes it dropped to 0.14.");
+s.addNotes(NOTE(4));
 
 // ---------- 6 · round 2
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Rounds" });
@@ -182,7 +199,7 @@ s.addChart(pres.charts.BAR, [{ name: "round 2", labels: ["always good scan", "Cl
   x: 6.6, y: 1.5, w: 6.1, h: 5.2, barDir: "bar", catAxisOrientation: "maxMin", valAxisMinVal: 0, valAxisMaxVal: 60,
   chartColors: [HEX.accent3, HEX.accent1, HEX.accent1, HEX.accent1, HEX.accent2], barGapWidthPct: 60,
   ...chartBase("Round 2 utility (48 other episodes, same regions)"), objectName: "round 2 chart" });
-s.addNotes("1:20–1:45. In round two, Claude wrote the stopping rule as code, from training data only. Its rules scored 0.24 against 0.32. An exploratory per-fold look suggests why: they learned that SE scans are reliable on two heat-treated specimens, and that failed on the third. The gate we designed after round one scored 0.40.");
+s.addNotes(NOTE(5));
 
 // ---------- 7 · robustness
 pres.addSection({ title: "Close" });
@@ -203,7 +220,7 @@ s.addChart(pres.charts.BAR, [
 ], { x: 5.3, y: 1.5, w: 7.4, h: 5.2, barDir: "col", barGrouping: "clustered", valAxisMinVal: -80, valAxisMaxVal: 100,
   chartColors: [HEX.accent3, HEX.accent2], barGapWidthPct: 70, ...chartBase("Utility per microscope (all 496 shifted episodes)"),
   showLegend: true, legendPos: "b", legendFontFace: "+mn-lt", legendFontSize: 12, legendColor: HEX.dk2, objectName: "per-microscope chart" });
-s.addNotes("1:45–1:55. But be careful: the gain comes almost all from one near-noise microscope, and the interval crosses zero. Same twelve regions, three specimens: suggestive, not conclusive.");
+s.addNotes(NOTE(6));
 
 // ---------- 8 · close
 s = pres.addSlide({ masterName: "DARK", sectionTitle: "Close" });
@@ -212,7 +229,7 @@ s.addText("Pre-registered tests, post hoc parts labelled, negative results inclu
 tb(s, "github.com/Jesus-OP/know-when-to-stop-sem", { x: 0.8, y: 5.9, w: 11.7, h: 0.6, fontSize: 24, bold: true, color: C.accent1,
   hyperlink: { url: "https://github.com/Jesus-OP/know-when-to-stop-sem" }, objectName: "repo" });
 tb(s, "Team MicroSapiens · Microscopy Hackathon 3", { x: 0.8, y: 6.5, w: 11.7, h: 0.4, fontSize: 14, color: C.accent3, objectName: "team" });
-s.addNotes("1:55–2:00. The tests were pre-registered, the post hoc parts are labelled, and every number, negatives included, is reproducible.");
+s.addNotes(NOTE(7));
 
 (async () => {
   await pres.writeFile({ fileName: OUT });

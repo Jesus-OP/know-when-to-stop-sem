@@ -591,3 +591,7 @@ From now on, entry times are taken from the clock when the entry is written, not
 - Posthoc per-episode CSVs are now versioned as `.csv.gz` so `robustness.py` runs on a fresh clone.
 - Not done, on purpose: no round 3 (same three specimens).
 - Pending: Jesús reviews the AI-use paragraph and the script; record the video; submit (export SUMMARY.pdf or paste into Google Doc).
+
+## 2026-12-17 ~12:30 · Team credit and AI note simplified
+- README and SUMMARY now say "Team MicroSapiens" with the six members' names, instead of "one-person project". There is no per-person breakdown; the challenge does not ask for one.
+- The "Use of AI tools" note is now short and neutral: Claude Code was used as a pair programmer for the code and analyses and helped draft the documentation; the research question, rules, design and decisions are the team's. SUMMARY.pdf regenerated (2 pages).

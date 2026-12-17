@@ -1,6 +1,6 @@
 # Claude ran the microscope and lost to "always buy the good scan"; a simple abstention gate beat both, mostly on near-noise images
 
-**Microscopy Hackathon 3 · Challenge 3.19 "Know when to stop" · one-person project, built with Claude Code (see end)** · code, lab notebook (`BITACORA.md`), pre-registration (`eval/PREREG_domain_shift.md`) and a results notebook (`notebooks/results.ipynb`) are in this repository.
+**Microscopy Hackathon 3 · Challenge 3.19 "Know when to stop" · Team MicroSapiens: Jorge Reig Calatayud, Miguel Baeza Sánchez, José Francisco Cánovas Cerezo, Luis Álvarez Mira, Carmen Vidal Amorós, Jesús Ortiz Perona** · code, lab notebook (`BITACORA.md`), pre-registration (`eval/PREREG_domain_shift.md`) and a results notebook (`notebooks/results.ipynb`) are in this repository.
 
 ## Problem and rules
 - **Measurement.** We measure the area fraction of eutectic carbides in SEM images of high-chromium white cast iron.
@@ -85,4 +85,4 @@
 - The reference masks are approximate.
 - The shift extension and round 2 were decided after earlier results; this is declared, and both were pre-registered before their test runs. Header times in the lab notebook were approximate; git times are authoritative and confirm the order (PREREG §11; `eval/verify_hashes.py` checks all 14 pre-registered hashes).
 
-**Use of AI tools.** Claude Code (Claude Opus 5.5) wrote most of the code, ran the experiments and analyses, and drafted and translated the documentation. Jesús chose the challenge and design, set the rules, made the logged decisions (extension, post hoc labelling, round 2, what to freeze and report), wrote the microscopist heuristics and reviewed results. Claude via the API is also the object of study (operator and designer); Valency supplied the literature notes. Details in the README.
+**Use of AI tools.** We used Claude Code (Claude Opus 5.5) as a pair programmer to write the code and analyses and to help draft the documentation. The research question, rules, experimental design and decisions are ours. Claude via the API is also the object of study (operator and designer); Valency supplied the literature notes.

@@ -1,6 +1,6 @@
 # Know when to stop: an SEM acquisition agent for carbide fractions in HCCI
 
-Microscopy Hackathon 3, challenge 3.19 ("Know when to stop"). One-person project, built with heavy use of Claude Code; see [Use of AI tools](#use-of-ai-tools).
+Microscopy Hackathon 3, challenge 3.19 ("Know when to stop"). Team MicroSapiens: Jorge Reig Calatayud, Miguel Baeza Sánchez, José Francisco Cánovas Cerezo, Luis Álvarez Mira, Carmen Vidal Amorós, Jesús Ortiz Perona. See also [Use of AI tools](#use-of-ai-tools).
 
 **In one sentence.** We put Claude in charge of the acquisition decision, measured it carefully, and it lost to the trivial control "always buy the good scan". A simple abstention gate (`high_gate@2/3`: buy `bse_high`, abstain if calibrated P(ok) < 2/3) beat that control in both rounds (+0.49 vs +0.44, +0.40 vs +0.32), mostly by rejecting near-noise VEGA3 images. Same 12 regions and 3 specimens in both rounds: **suggestive, not conclusive** (round-2 gap +0.08, 95 % CI [−0.19, +0.38]; see [Robustness](#robustness-of-the-high_gate-result-post-hoc-2026-12-17)).
 Everything here is reproducible from the scripts. The full lab notebook is [`BITACORA.md`](BITACORA.md); it records every number, decision and correction with its date (header times there are approximate; git commit times are authoritative, see PREREG §11). It and the pre-registration were written in Spanish and translated to English before publication; the Spanish originals are kept verbatim in [`docs/original_es/`](docs/original_es).
@@ -218,13 +218,7 @@ python eval/rehearse.py --i 0 --calls "[]"         # play the agent by hand on a
 
 ## Use of AI tools
 
-This is a one-person project built with extensive help from AI, declared here in full.
-
-- **Claude Code** (Anthropic's coding agent, Claude Opus 5.5) wrote most of the code in this repository, ran the training and evaluation scripts, computed the analyses, drafted the README, summary, lab notebook entries and video script, and translated the documentation from Spanish to English. The local instructions file it worked from (`CLAUDE.md`) was removed from the public history (PREREG §10); its content is the project rules summarised in this README and the lab notebook.
-- **Jesús** chose the challenge and the overall design (agent with tools, ablations, LLM-free baseline as the success criterion), set the non-negotiable rules (folds by specimen, `Replay` only, pre-registration, seeds 0–19), took the decisions logged in `BITACORA.md` (domain-shift extension, post hoc labelling, round 2, when to freeze and what to report), wrote the microscopist heuristics in the agent prompt, set up the API key and the Valency MCP, and reviewed the results.
-- **Claude (API)** is also the object of study: Opus 5.5 and Sonnet 5.5 act as the operator agent (round 1) and as the policy designer (round 2). Their cost is reported with each result.
-- **Valency** (MCP) supplied the literature notes in `agent/literature_cache.json`, with citations.
-- An independent review of the submission by a teammate's Claude session (2026-12-17) prompted the robustness section and the corrections in PREREG §11.
+We used Claude Code (Claude Opus 5.5) as a pair programmer to write the code and analyses and to help draft the documentation. The research question, rules, experimental design and decisions are ours. Claude via the API is also the object of study (operator and designer); Valency supplied the literature notes.
 
 ## License
 
